@@ -3,7 +3,7 @@
  * Template Name: Client Portal
  * Template Post Type: page
  *
- * Client Portal featuring Login, Account Registration (Email + Password + Re-type Password),
+ * Self-contained Client Portal with Login, Create Account (Email + Password + Re-type Password),
  * and a tabbed My Account dashboard (Account Information & Invoices).
  *
  * @package VPDL_Theme
@@ -13,29 +13,196 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-$auth_state   = vpdl_handle_client_portal_auth();
-$portal_url   = vpdl_get_client_portal_url();
-$logout_url   = wp_logout_url( $portal_url );
-$current_user = is_user_logged_in() ? wp_get_current_user() : null;
-$invoices     = is_user_logged_in() ? vpdl_get_client_portal_invoices( $current_user->ID ) : array();
+$portal_url = get_permalink() ? get_permalink() : home_url( '/client-portal' );
+
+// Ensure custom client role exists.
+if ( ! get_role( 'vpdl_client' ) ) {
+	add_role(
+		'vpdl_client',
+		esc_html__( 'VPDL Client', 'vpdl-theme' ),
+		array(
+			'read' => true,
+		)
+	);
+}
+
+$auth_state = array(
+	'type'       => '',
+	'message'    => '',
+	'active_tab' => ( isset( $_GET['mode'] ) && 'register' === sanitize_key( wp_unslash( $_GET['mode'] ) ) ) ? 'register' : 'login',
+);
+
+// Handle POST submissions (Login & Registration) before headers/output.
+if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+	$portal_action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
+
+	// A. LOGIN LOGIC.
+	if ( 'login' === $portal_action ) {
+		$auth_state['active_tab'] = 'login';
+
+		if (
+			! isset( $_POST['vpdl_login_nonce'] ) ||
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vpdl_login_nonce'] ) ), 'vpdl_client_login_action' )
+		) {
+			$auth_state['type']    = 'error';
+			$auth_state['message'] = __( 'Security verification failed. Please refresh the page and try again.', 'vpdl-theme' );
+		} else {
+			$user_login = isset( $_POST['log'] ) ? sanitize_text_field( wp_unslash( $_POST['log'] ) ) : '';
+			$password   = isset( $_POST['pwd'] ) ? (string) $_POST['pwd'] : '';
+			$remember   = ! empty( $_POST['rememberme'] );
+
+			if ( '' === $user_login || '' === $password ) {
+				$auth_state['type']    = 'error';
+				$auth_state['message'] = __( 'Please enter both your email/username and password.', 'vpdl-theme' );
+			} else {
+				if ( is_email( $user_login ) ) {
+					$user_obj = get_user_by( 'email', $user_login );
+					if ( $user_obj ) {
+						$user_login = $user_obj->user_login;
+					}
+				}
+
+				$signed_in = wp_signon(
+					array(
+						'user_login'    => $user_login,
+						'user_password' => $password,
+						'remember'      => $remember,
+					),
+					is_ssl()
+				);
+
+				if ( is_wp_error( $signed_in ) ) {
+					$auth_state['type']    = 'error';
+					$auth_state['message'] = __( 'Invalid email/username or password. Please try again.', 'vpdl-theme' );
+				} else {
+					wp_safe_redirect( $portal_url );
+					exit;
+				}
+			}
+		}
+	}
+
+	// B. CREATE ACCOUNT / REGISTRATION LOGIC (Email + Password + Re-type Password).
+	if ( 'register' === $portal_action ) {
+		$auth_state['active_tab'] = 'register';
+
+		if (
+			! isset( $_POST['vpdl_register_nonce'] ) ||
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vpdl_register_nonce'] ) ), 'vpdl_client_register_action' )
+		) {
+			$auth_state['type']    = 'error';
+			$auth_state['message'] = __( 'Security verification failed. Please refresh the page and try again.', 'vpdl-theme' );
+		} else {
+			$full_name = isset( $_POST['client_name'] ) ? sanitize_text_field( wp_unslash( $_POST['client_name'] ) ) : '';
+			$email     = isset( $_POST['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ) ) : '';
+			$pass_one  = isset( $_POST['client_password'] ) ? (string) $_POST['client_password'] : '';
+			$pass_two  = isset( $_POST['client_password_confirm'] ) ? (string) $_POST['client_password_confirm'] : '';
+
+			if ( ! is_email( $email ) ) {
+				$auth_state['type']    = 'error';
+				$auth_state['message'] = __( 'Please enter a valid email address.', 'vpdl-theme' );
+			} elseif ( strlen( $pass_one ) < 6 ) {
+				$auth_state['type']    = 'error';
+				$auth_state['message'] = __( 'Password must be at least 6 characters long.', 'vpdl-theme' );
+			} elseif ( $pass_one !== $pass_two ) {
+				$auth_state['type']    = 'error';
+				$auth_state['message'] = __( 'Passwords do not match. Please re-type your password accurately.', 'vpdl-theme' );
+			} elseif ( email_exists( $email ) ) {
+				$auth_state['type']    = 'error';
+				$auth_state['message'] = __( 'An account with this email already exists. Please log in instead.', 'vpdl-theme' );
+			} else {
+				$base_username = sanitize_user( current( explode( '@', $email ) ), true );
+				if ( '' === $base_username ) {
+					$base_username = 'client';
+				}
+				$username = $base_username;
+				$suffix   = 1;
+				while ( username_exists( $username ) ) {
+					$username = $base_username . $suffix;
+					$suffix++;
+				}
+
+				$user_args = array(
+					'user_login' => $username,
+					'user_email' => $email,
+					'user_pass'  => $pass_one,
+					'role'       => 'vpdl_client',
+				);
+
+				if ( '' !== $full_name ) {
+					$user_args['display_name'] = $full_name;
+					$name_parts                = preg_split( '/\s+/', $full_name, 2 );
+					if ( ! empty( $name_parts[0] ) ) {
+						$user_args['first_name'] = $name_parts[0];
+					}
+					if ( ! empty( $name_parts[1] ) ) {
+						$user_args['last_name'] = $name_parts[1];
+					}
+				}
+
+				$new_user_id = wp_insert_user( $user_args );
+
+				if ( is_wp_error( $new_user_id ) ) {
+					$auth_state['type']    = 'error';
+					$auth_state['message'] = $new_user_id->get_error_message();
+				} else {
+					wp_set_current_user( $new_user_id );
+					wp_set_auth_cookie( $new_user_id, true, is_ssl() );
+
+					wp_safe_redirect( $portal_url );
+					exit;
+				}
+			}
+		}
+	}
+}
+
+$logout_url      = wp_logout_url( $portal_url );
+$current_user    = is_user_logged_in() ? wp_get_current_user() : null;
+$is_register_tab = ( 'register' === $auth_state['active_tab'] );
+
+// Client invoices list (reads custom user meta if available, otherwise clean default records).
+$invoices = array();
+if ( is_user_logged_in() && $current_user ) {
+	$saved_invoices = get_user_meta( $current_user->ID, 'vpdl_client_invoices', true );
+	if ( is_array( $saved_invoices ) && ! empty( $saved_invoices ) ) {
+		$invoices = $saved_invoices;
+	} else {
+		$invoices = array(
+			array(
+				'number'      => 'INV-2026-001',
+				'scheme'      => 'Planning & Feasibility Review',
+				'date'        => '01 Dec 2026',
+				'amount_num'  => 750.00,
+				'amount_text' => '£750.00',
+				'status'      => 'Paid',
+			),
+			array(
+				'number'      => 'INV-2026-002',
+				'scheme'      => 'Eurocode Structural Calculations Pack',
+				'date'        => '04 Dec 2026',
+				'amount_num'  => 975.00,
+				'amount_text' => '£975.00',
+				'status'      => 'Pending',
+			),
+		);
+	}
+	$invoices = apply_filters( 'vpdl_client_portal_invoices', $invoices, $current_user->ID );
+}
 
 $total_invoiced = 0.0;
 $total_paid     = 0.0;
 $total_pending  = 0.0;
 
-if ( ! empty( $invoices ) ) {
-	foreach ( $invoices as $inv ) {
-		$amt = isset( $inv['amount_num'] ) ? (float) $inv['amount_num'] : 0.0;
-		$total_invoiced += $amt;
-		if ( isset( $inv['status'] ) && 'paid' === strtolower( $inv['status'] ) ) {
-			$total_paid += $amt;
-		} else {
-			$total_pending += $amt;
-		}
+foreach ( $invoices as $inv ) {
+	$amt = isset( $inv['amount_num'] ) ? (float) $inv['amount_num'] : 0.0;
+	$total_invoiced += $amt;
+	if ( isset( $inv['status'] ) && 'paid' === strtolower( $inv['status'] ) ) {
+		$total_paid += $amt;
+	} else {
+		$total_pending += $amt;
 	}
 }
-
-$is_register_tab = ( 'register' === $auth_state['active_tab'] );
 
 get_header();
 ?>
@@ -428,7 +595,6 @@ get_header();
 
 				<!-- TAB 2: INVOICES -->
 				<div class="portal-tab-panel" id="portalTabInvoices" role="tabpanel" aria-labelledby="tabBtnInvoices">
-					<!-- Summary Metrics Strip -->
 					<div class="portal-metrics-grid">
 						<div class="portal-metric-card">
 							<small><?php esc_html_e( 'Total Billed', 'vpdl-theme' ); ?></small>

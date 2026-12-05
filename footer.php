@@ -27,7 +27,7 @@ $vpdl_wa_cta_url    = add_query_arg(
 $vpdl_wa_direct_url = 'https://wa.me/' . $vpdl_wa_number;
 $vpdl_email         = 'vpdl.uk@gmail.com';
 $vpdl_office_addr   = __( 'ESL Office 256B, 182-184 High Street North, London, E6 2JA', 'vpdl-theme' );
-$vpdl_hours         = __( 'Mon–Fri · 08:30–17:30 GMT', 'vpdl-theme' );
+$vpdl_hours         = __( 'Mon–Fri · 08:33–17:30 GMT', 'vpdl-theme' );
 $vpdl_logo_url      = get_template_directory_uri() . '/assets/img/logo.png';
 ?>
 	<!-- FOOTER (MONOCHROME ARCHITECTURAL SYSTEM) -->
@@ -162,7 +162,7 @@ $vpdl_logo_url      = get_template_directory_uri() . '/assets/img/logo.png';
 					<?php
 					printf(
 						/* translators: %s: current year */
-						esc_html__( '&copy; %s VOLUME PLANNING AND DEVELOPMENTS LIMITED. Registered in England &amp; Wales (Company No: 08456916). In market since 2013.', 'vpdl-theme' ),
+						esc_html__( '© %s VOLUME PLANNING AND DEVELOPMENTS LIMITED. Registered in England & Wales (Company No: 08456916). In market since 2013.', 'vpdl-theme' ),
 						esc_html( gmdate( 'Y' ) )
 					);
 					?>

@@ -19,7 +19,7 @@ $vpdl_phone_link    = 'tel:+443333445807';
 $vpdl_email         = 'vpdl.uk@gmail.com';
 $vpdl_hours         = __( 'Mon–Fri · 08:30–17:30 GMT', 'vpdl-theme' );
 $vpdl_calc_url      = home_url( '/quote-calculator' );
-$vpdl_portal_url    = vpdl_get_client_portal_url();
+$vpdl_portal_url    = function_exists( 'vpdl_get_client_portal_url' ) ? vpdl_get_client_portal_url() : home_url( '/client-portal' );
 $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 ?>
 <!DOCTYPE html>
@@ -120,7 +120,11 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 		<div class="mobile-drawer-body">
 			<div class="mobile-drawer-header">
 				<div class="brand-mark">
-					<img class="mobile-drawer-logo" src="<?php echo esc_url( $vpdl_logo_fallback ); ?>" alt="<?php esc_attr_e( 'VPDL', 'vpdl-theme' ); ?>">
+					<?php if ( has_custom_logo() ) : ?>
+						<?php the_custom_logo(); ?>
+					<?php else : ?>
+						<img class="mobile-drawer-logo" src="<?php echo esc_url( $vpdl_logo_fallback ); ?>" alt="<?php esc_attr_e( 'VPDL', 'vpdl-theme' ); ?>">
+					<?php endif; ?>
 				</div>
 				<button type="button" class="mobile-drawer-close" id="mobileMenuClose" aria-label="<?php esc_attr_e( 'Close menu', 'vpdl-theme' ); ?>">&times;</button>
 			</div>
