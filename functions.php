@@ -1,67 +1,409 @@
 <?php
-// Enable basic theme support features
+/**
+ * VPDL Theme functions and definitions.
+ *
+ * @package VPDL_Theme
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
+if ( ! defined( 'VPDL_THEME_VERSION' ) ) {
+	define( 'VPDL_THEME_VERSION', '1.0.0' );
+}
+
+/**
+ * Helper to resolve asset cache-busting version safely.
+ *
+ * @param string $relative_path Relative path inside theme directory.
+ * @return string
+ */
+function vpdl_theme_get_asset_version( $relative_path ) {
+	$full_path = get_template_directory() . '/' . ltrim( $relative_path, '/' );
+
+	if ( file_exists( $full_path ) ) {
+		return (string) filemtime( $full_path );
+	}
+
+	return VPDL_THEME_VERSION;
+}
+
+/**
+ * Helper to get Client Portal page URL.
+ * Looks for a page using the 'Client Portal' template, with '/client-portal' fallback.
+ *
+ * @return string
+ */
+function vpdl_get_client_portal_url() {
+	$pages = get_pages(
+		array(
+			'meta_key'   => '_wp_page_template',
+			'meta_value' => 'page-client-portal.php',
+			'number'     => 1,
+		)
+	);
+
+	if ( ! empty( $pages ) && isset( $pages[0]->ID ) ) {
+		return get_permalink( $pages[0]->ID );
+	}
+
+	return home_url( '/client-portal' );
+}
+
+/**
+ * Register custom client role and basic theme supports.
+ *
+ * @return void
+ */
 function vpdl_theme_setup() {
-    // Make theme available for translation
-    load_theme_textdomain('vpdl-theme', get_template_directory() . '/languages');
+	load_theme_textdomain( 'vpdl-theme', get_template_directory() . '/languages' );
 
-    // Add dynamic title tag support
-    add_theme_support('title-tag');
-    
-    // Add featured image support for posts and pages
-    add_theme_support('post-thumbnails');
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
 
-    // Register all navigation menus (Header & Footer)
-    register_nav_menus(array(
-        'vpdl-theme-primary-menu'     => esc_html__('Primary Desktop Menu', 'vpdl-theme'),
-        'vpdl-theme-mobile-menu'      => esc_html__('Mobile Drawer Menu', 'vpdl-theme'),
-        'vpdl-theme-footer-explore'   => esc_html__('Footer Explore Menu', 'vpdl-theme'),
-        'vpdl-theme-footer-services'  => esc_html__('Footer Disciplines Menu', 'vpdl-theme'),
-        'vpdl-theme-footer-legal'     => esc_html__('Footer Legal Menu', 'vpdl-theme'),
-    ));
+	add_theme_support(
+		'custom-logo',
+		array(
+			'height'      => 120,
+			'width'       => 360,
+			'flex-height' => true,
+			'flex-width'  => true,
+		)
+	);
+
+	add_theme_support(
+		'html5',
+		array(
+			'search-form',
+			'comment-form',
+			'comment-list',
+			'gallery',
+			'caption',
+			'style',
+			'script',
+		)
+	);
+
+	add_theme_support( 'responsive-embeds' );
+
+	if ( ! get_role( 'vpdl_client' ) ) {
+		add_role(
+			'vpdl_client',
+			esc_html__( 'VPDL Client', 'vpdl-theme' ),
+			array(
+				'read' => true,
+			)
+		);
+	}
+
+	register_nav_menus(
+		array(
+			'vpdl-theme-primary-menu'    => esc_html__( 'Primary Desktop Menu', 'vpdl-theme' ),
+			'vpdl-theme-mobile-menu'     => esc_html__( 'Mobile Drawer Menu', 'vpdl-theme' ),
+			'vpdl-theme-footer-explore'  => esc_html__( 'Footer Explore Menu', 'vpdl-theme' ),
+			'vpdl-theme-footer-services' => esc_html__( 'Footer Disciplines Menu', 'vpdl-theme' ),
+			'vpdl-theme-footer-legal'    => esc_html__( 'Footer Legal Menu', 'vpdl-theme' ),
+		)
+	);
 }
-add_action('after_setup_theme', 'vpdl_theme_setup');
+add_action( 'after_setup_theme', 'vpdl_theme_setup' );
 
-// Add custom 'nav-link' class to Primary Desktop Menu anchor tags
-function vpdl_theme_add_menu_link_class($atts, $item,$args) {
-    if ($args->theme_location === 'vpdl-theme-primary-menu') {$atts['class'] = 'nav-link';
-    }
-    return $atts;
+/**
+ * Add custom 'nav-link' class to Primary Desktop Menu anchor tags.
+ *
+ * @param array    $atts HTML attributes applied to the menu item's anchor element.
+ * @param WP_Post  $item The current menu item object.
+ * @param stdClass $args An object of wp_nav_menu() arguments.
+ * @return array
+ */
+function vpdl_theme_add_menu_link_class( $atts, $item, $args ) {
+	if ( isset( $args->theme_location ) && 'vpdl-theme-primary-menu' === $args->theme_location ) {
+		if ( empty( $atts['class'] ) ) {
+			$atts['class'] = 'nav-link';
+		} elseif ( false === strpos( ' ' . $atts['class'] . ' ', ' nav-link ' ) ) {
+			$atts['class'] .= ' nav-link';
+		}
+	}
+
+	return $atts;
 }
-add_filter('nav_menu_link_attributes', 'vpdl_theme_add_menu_link_class', 10, 3);
+add_filter( 'nav_menu_link_attributes', 'vpdl_theme_add_menu_link_class', 10, 3 );
 
-// Enqueue theme stylesheets and scripts
+/**
+ * Enqueue theme stylesheets and scripts.
+ *
+ * @return void
+ */
 function vpdl_theme_scripts() {
-    // Load Google Fonts
-    wp_enqueue_style(
-        'vpdl-theme-google-fonts',
-        'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap',
-        array(),
-        null
-    );
+	wp_enqueue_style(
+		'vpdl-theme-google-fonts',
+		'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap',
+		array(),
+		null
+	);
 
-    // Load template style.css
-    wp_enqueue_style(
-        'vpdl-theme-assets-style',
-        get_template_directory_uri() . '/assets/css/style.css',
-        array(),
-        '1.0'
-    );
+	wp_enqueue_style(
+		'vpdl-theme-assets-style',
+		get_template_directory_uri() . '/assets/css/style.css',
+		array(),
+		vpdl_theme_get_asset_version( 'assets/css/style.css' )
+	);
 
-    // Load theme root style.css
-    wp_enqueue_style(
-        'vpdl-theme-style',
-        get_stylesheet_uri(),
-        array('vpdl-theme-assets-style'),
-        '1.0'
-    );
+	wp_enqueue_style(
+		'vpdl-theme-style',
+		get_stylesheet_uri(),
+		array( 'vpdl-theme-assets-style' ),
+		vpdl_theme_get_asset_version( 'style.css' )
+	);
 
-    // Load single main.js file
-    wp_enqueue_script(
-        'vpdl-theme-main-js',
-        get_template_directory_uri() . '/assets/js/main.js',
-        array(),
-        '1.0',
-        true
-    );
+	wp_enqueue_script(
+		'vpdl-theme-main-js',
+		get_template_directory_uri() . '/assets/js/main.js',
+		array(),
+		vpdl_theme_get_asset_version( 'assets/js/main.js' ),
+		true
+	);
 }
-add_action('wp_enqueue_scripts', 'vpdl_theme_scripts');
+add_action( 'wp_enqueue_scripts', 'vpdl_theme_scripts' );
+
+/**
+ * Handle Client Portal Login & Registration submissions safely.
+ *
+ * @return array Status messages for the portal template.
+ */
+function vpdl_handle_client_portal_auth() {
+	$result = array(
+		'type'       => '',
+		'message'    => '',
+		'active_tab' => 'login',
+	);
+
+	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+		return $result;
+	}
+
+	// 1. Handle Client Login.
+	if ( isset( $_POST['vpdl_portal_action'] ) && 'login' === sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) ) {
+		$result['active_tab'] = 'login';
+
+		if (
+			! isset( $_POST['vpdl_login_nonce'] ) ||
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vpdl_login_nonce'] ) ), 'vpdl_client_login_action' )
+		) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'Security check failed. Please refresh the page and try again.', 'vpdl-theme' );
+			return $result;
+		}
+
+		$user_login = isset( $_POST['log'] ) ? sanitize_text_field( wp_unslash( $_POST['log'] ) ) : '';
+		$password   = isset( $_POST['pwd'] ) ? (string) $_POST['pwd'] : '';
+		$remember   = ! empty( $_POST['rememberme'] );
+
+		if ( '' === $user_login || '' === $password ) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'Please enter both your email/username and password.', 'vpdl-theme' );
+			return $result;
+		}
+
+		if ( is_email( $user_login ) ) {
+			$user_obj = get_user_by( 'email', $user_login );
+			if ( $user_obj ) {
+				$user_login = $user_obj->user_login;
+			}
+		}
+
+		$signed_in = wp_signon(
+			array(
+				'user_login'    => $user_login,
+				'user_password' => $password,
+				'remember'      => $remember,
+			),
+			is_ssl()
+		);
+
+		if ( is_wp_error( $signed_in ) ) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'Invalid login credentials. Please check your email/username and password.', 'vpdl-theme' );
+			return $result;
+		}
+
+		wp_safe_redirect( vpdl_get_client_portal_url() );
+		exit;
+	}
+
+	// 2. Handle Client Registration.
+	if ( isset( $_POST['vpdl_portal_action'] ) && 'register' === sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) ) {
+		$result['active_tab'] = 'register';
+
+		if (
+			! isset( $_POST['vpdl_register_nonce'] ) ||
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vpdl_register_nonce'] ) ), 'vpdl_client_register_action' )
+		) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'Security check failed. Please refresh the page and try again.', 'vpdl-theme' );
+			return $result;
+		}
+
+		$email    = isset( $_POST['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ) ) : '';
+		$pass_one = isset( $_POST['client_password'] ) ? (string) $_POST['client_password'] : '';
+		$pass_two = isset( $_POST['client_password_confirm'] ) ? (string) $_POST['client_password_confirm'] : '';
+
+		if ( ! is_email( $email ) ) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'Please enter a valid email address.', 'vpdl-theme' );
+			return $result;
+		}
+
+		if ( strlen( $pass_one ) < 6 ) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'Password must be at least 6 characters long.', 'vpdl-theme' );
+			return $result;
+		}
+
+		if ( $pass_one !== $pass_two ) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'Passwords do not match. Please re-type your password accurately.', 'vpdl-theme' );
+			return $result;
+		}
+
+		if ( email_exists( $email ) ) {
+			$result['type']    = 'error';
+			$result['message'] = __( 'An account with this email already exists. Please log in instead.', 'vpdl-theme' );
+			return $result;
+		}
+
+		$base_username = sanitize_user( current( explode( '@', $email ) ), true );
+		if ( '' === $base_username ) {
+			$base_username = 'client';
+		}
+		$username = $base_username;
+		$suffix   = 1;
+		while ( username_exists( $username ) ) {
+			$username = $base_username . $suffix;
+			$suffix++;
+		}
+
+		$new_user_id = wp_insert_user(
+			array(
+				'user_login' => $username,
+				'user_email' => $email,
+				'user_pass'  => $pass_one,
+				'role'       => 'vpdl_client',
+			)
+		);
+
+		if ( is_wp_error( $new_user_id ) ) {
+			$result['type']    = 'error';
+			$result['message'] = $new_user_id->get_error_message();
+			return $result;
+		}
+
+		wp_set_current_user( $new_user_id );
+		wp_set_auth_cookie( $new_user_id, true, is_ssl() );
+
+		wp_safe_redirect( vpdl_get_client_portal_url() );
+		exit;
+	}
+
+	return $result;
+}
+
+/**
+ * 1. Register REST API endpoint on planning.vpdl.com to share theme data.
+ */
+add_action( 'rest_api_init', 'planning_vpdl_register_theme_data_route' );
+function planning_vpdl_register_theme_data_route() {
+	register_rest_route(
+		'planning/v1',
+		'/theme-data',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => 'planning_vpdl_get_theme_data_callback',
+			'permission_callback' => 'planning_vpdl_check_api_key',
+		)
+	);
+}
+
+/**
+ * 2. Verify shared API key for incoming requests.
+ *
+ * @param WP_REST_Request $request REST request object.
+ * @return bool|WP_Error
+ */
+function planning_vpdl_check_api_key( $request ) {
+	$provided = $request->get_header( 'x-vpdl-api-key' );
+	if ( empty( $provided ) ) {
+		$provided = $request->get_param( 'api_key' );
+	}
+
+	$expected = defined( 'VPDL_SHARED_API_KEY' ) ? (string) VPDL_SHARED_API_KEY : '';
+	if ( empty( $expected ) || empty( $provided ) || ! hash_equals( $expected, (string) $provided ) ) {
+		return new WP_Error(
+			'planning_api_forbidden',
+			__( 'Invalid or missing API key.', 'vpdl-theme' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	return true;
+}
+
+/**
+ * 3. Return theme posts, pages, custom post types, and metadata.
+ *
+ * @param WP_REST_Request $request REST request object.
+ * @return WP_REST_Response
+ */
+function planning_vpdl_get_theme_data_callback( $request ) {
+	$post_type = sanitize_key( (string) $request->get_param( 'post_type' ) );
+
+	if ( ! empty( $post_type ) && post_type_exists( $post_type ) && 'attachment' !== $post_type ) {
+		$types = array( $post_type );
+	} else {
+		$cpts = get_post_types(
+			array(
+				'public'   => true,
+				'_builtin' => false,
+			),
+			'names'
+		);
+		$types = array_merge( array( 'post', 'page' ), array_values( $cpts ) );
+	}
+
+	$query = new WP_Query(
+		array(
+			'post_type'      => $types,
+			'post_status'    => 'publish',
+			'posts_per_page' => 50,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		)
+	);
+
+	$items = array();
+	foreach ( $query->posts as $post ) {
+		$items[] = array(
+			'id'        => (int) $post->ID,
+			'title'     => get_the_title( $post ),
+			'slug'      => $post->post_name,
+			'type'      => $post->post_type,
+			'excerpt'   => wp_strip_all_tags( get_the_excerpt( $post ) ),
+			'content'   => apply_filters( 'the_content', $post->post_content ),
+			'permalink' => get_permalink( $post ),
+			'date'      => $post->post_date,
+			'meta'      => get_post_meta( $post->ID ),
+		);
+	}
+
+	return new WP_REST_Response(
+		array(
+			'source_site'  => home_url(),
+			'active_theme' => wp_get_theme()->get( 'Name' ),
+			'items'        => $items,
+			'fetched_at'   => current_time( 'c' ),
+		),
+		200
+	);
+}
