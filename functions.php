@@ -52,6 +52,50 @@ function vpdl_get_client_portal_url() {
 }
 
 /**
+ * Helper to retrieve client invoices (scalable for CPT/user meta later).
+ *
+ * @param int $user_id WordPress User ID.
+ * @return array
+ */
+function vpdl_get_client_portal_invoices( $user_id = 0 ) {
+	$user_id = absint( $user_id );
+
+	$default_invoices = array(
+		array(
+			'number'      => 'INV-2026-001',
+			'scheme'      => 'Planning & Feasibility Review',
+			'date'        => '01 Dec 2026',
+			'amount_num'  => 750.00,
+			'amount_text' => '£750.00',
+			'status'      => 'Paid',
+		),
+		array(
+			'number'      => 'INV-2026-002',
+			'scheme'      => 'Eurocode Structural Calculations Pack',
+			'date'        => '04 Dec 2026',
+			'amount_num'  => 975.00,
+			'amount_text' => '£975.00',
+			'status'      => 'Pending',
+		),
+	);
+
+	if ( $user_id > 0 ) {
+		$custom_invoices = get_user_meta( $user_id, 'vpdl_client_invoices', true );
+		if ( is_array( $custom_invoices ) && ! empty( $custom_invoices ) ) {
+			return $custom_invoices;
+		}
+	}
+
+	/**
+	 * Filter invoices displayed in the client portal.
+	 *
+	 * @param array $invoices Invoice items.
+	 * @param int   $user_id  Current user ID.
+	 */
+	return apply_filters( 'vpdl_client_portal_invoices', $default_invoices, $user_id );
+}
+
+/**
  * Register custom client role and basic theme supports.
  *
  * @return void
@@ -184,8 +228,10 @@ function vpdl_handle_client_portal_auth() {
 		return $result;
 	}
 
+	$action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
+
 	// 1. Handle Client Login.
-	if ( isset( $_POST['vpdl_portal_action'] ) && 'login' === sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) ) {
+	if ( 'login' === $action ) {
 		$result['active_tab'] = 'login';
 
 		if (
@@ -234,7 +280,7 @@ function vpdl_handle_client_portal_auth() {
 	}
 
 	// 2. Handle Client Registration.
-	if ( isset( $_POST['vpdl_portal_action'] ) && 'register' === sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) ) {
+	if ( 'register' === $action ) {
 		$result['active_tab'] = 'register';
 
 		if (
@@ -246,9 +292,10 @@ function vpdl_handle_client_portal_auth() {
 			return $result;
 		}
 
-		$email    = isset( $_POST['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ) ) : '';
-		$pass_one = isset( $_POST['client_password'] ) ? (string) $_POST['client_password'] : '';
-		$pass_two = isset( $_POST['client_password_confirm'] ) ? (string) $_POST['client_password_confirm'] : '';
+		$email     = isset( $_POST['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ) ) : '';
+		$pass_one  = isset( $_POST['client_password'] ) ? (string) $_POST['client_password'] : '';
+		$pass_two  = isset( $_POST['client_password_confirm'] ) ? (string) $_POST['client_password_confirm'] : '';
+		$full_name = isset( $_POST['client_name'] ) ? sanitize_text_field( wp_unslash( $_POST['client_name'] ) ) : '';
 
 		if ( ! is_email( $email ) ) {
 			$result['type']    = 'error';
@@ -285,14 +332,25 @@ function vpdl_handle_client_portal_auth() {
 			$suffix++;
 		}
 
-		$new_user_id = wp_insert_user(
-			array(
-				'user_login' => $username,
-				'user_email' => $email,
-				'user_pass'  => $pass_one,
-				'role'       => 'vpdl_client',
-			)
+		$user_args = array(
+			'user_login' => $username,
+			'user_email' => $email,
+			'user_pass'  => $pass_one,
+			'role'       => 'vpdl_client',
 		);
+
+		if ( '' !== $full_name ) {
+			$user_args['display_name'] = $full_name;
+			$name_parts                = preg_split( '/\s+/', $full_name, 2 );
+			if ( ! empty( $name_parts[0] ) ) {
+				$user_args['first_name'] = $name_parts[0];
+			}
+			if ( ! empty( $name_parts[1] ) ) {
+				$user_args['last_name'] = $name_parts[1];
+			}
+		}
+
+		$new_user_id = wp_insert_user( $user_args );
 
 		if ( is_wp_error( $new_user_id ) ) {
 			$result['type']    = 'error';
@@ -312,8 +370,9 @@ function vpdl_handle_client_portal_auth() {
 
 /**
  * 1. Register REST API endpoint on planning.vpdl.com to share theme data.
+ *
+ * @return void
  */
-add_action( 'rest_api_init', 'planning_vpdl_register_theme_data_route' );
 function planning_vpdl_register_theme_data_route() {
 	register_rest_route(
 		'planning/v1',
@@ -322,9 +381,26 @@ function planning_vpdl_register_theme_data_route() {
 			'methods'             => WP_REST_Server::READABLE,
 			'callback'            => 'planning_vpdl_get_theme_data_callback',
 			'permission_callback' => 'planning_vpdl_check_api_key',
+			'args'                => array(
+				'post_type' => array(
+					'type'              => 'string',
+					'sanitize_callback' => 'sanitize_key',
+				),
+				'per_page'  => array(
+					'type'              => 'integer',
+					'default'           => 50,
+					'sanitize_callback' => 'absint',
+				),
+				'page'      => array(
+					'type'              => 'integer',
+					'default'           => 1,
+					'sanitize_callback' => 'absint',
+				),
+			),
 		)
 	);
 }
+add_action( 'rest_api_init', 'planning_vpdl_register_theme_data_route' );
 
 /**
  * 2. Verify shared API key for incoming requests.
@@ -351,13 +427,38 @@ function planning_vpdl_check_api_key( $request ) {
 }
 
 /**
- * 3. Return theme posts, pages, custom post types, and metadata.
+ * Filter non-protected post meta for REST responses.
+ *
+ * @param int $post_id Post ID.
+ * @return array
+ */
+function planning_vpdl_get_public_post_meta( $post_id ) {
+	$raw_meta = get_post_meta( $post_id );
+	if ( ! is_array( $raw_meta ) ) {
+		return array();
+	}
+
+	$clean_meta = array();
+	foreach ( $raw_meta as $key => $values ) {
+		if ( is_string( $key ) && 0 === strpos( $key, '_' ) ) {
+			continue;
+		}
+		$clean_meta[ $key ] = $values;
+	}
+
+	return $clean_meta;
+}
+
+/**
+ * 3. Return theme posts, pages, custom post types, and non-protected metadata.
  *
  * @param WP_REST_Request $request REST request object.
  * @return WP_REST_Response
  */
 function planning_vpdl_get_theme_data_callback( $request ) {
 	$post_type = sanitize_key( (string) $request->get_param( 'post_type' ) );
+	$per_page  = max( 1, min( 100, (int) $request->get_param( 'per_page' ) ) );
+	$paged     = max( 1, (int) $request->get_param( 'page' ) );
 
 	if ( ! empty( $post_type ) && post_type_exists( $post_type ) && 'attachment' !== $post_type ) {
 		$types = array( $post_type );
@@ -376,31 +477,39 @@ function planning_vpdl_get_theme_data_callback( $request ) {
 		array(
 			'post_type'      => $types,
 			'post_status'    => 'publish',
-			'posts_per_page' => 50,
+			'posts_per_page' => $per_page,
+			'paged'          => $paged,
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 		)
 	);
 
 	$items = array();
-	foreach ( $query->posts as $post ) {
-		$items[] = array(
-			'id'        => (int) $post->ID,
-			'title'     => get_the_title( $post ),
-			'slug'      => $post->post_name,
-			'type'      => $post->post_type,
-			'excerpt'   => wp_strip_all_tags( get_the_excerpt( $post ) ),
-			'content'   => apply_filters( 'the_content', $post->post_content ),
-			'permalink' => get_permalink( $post ),
-			'date'      => $post->post_date,
-			'meta'      => get_post_meta( $post->ID ),
-		);
+	if ( $query->have_posts() ) {
+		foreach ( $query->posts as $post ) {
+			$items[] = array(
+				'id'        => (int) $post->ID,
+				'title'     => get_the_title( $post ),
+				'slug'      => $post->post_name,
+				'type'      => $post->post_type,
+				'excerpt'   => wp_strip_all_tags( get_the_excerpt( $post ) ),
+				'content'   => apply_filters( 'the_content', $post->post_content ),
+				'permalink' => get_permalink( $post ),
+				'date'      => $post->post_date,
+				'meta'      => planning_vpdl_get_public_post_meta( $post->ID ),
+			);
+		}
 	}
+	wp_reset_postdata();
 
 	return new WP_REST_Response(
 		array(
 			'source_site'  => home_url(),
 			'active_theme' => wp_get_theme()->get( 'Name' ),
+			'page'         => $paged,
+			'per_page'     => $per_page,
+			'total_items'  => (int) $query->found_posts,
+			'total_pages'  => (int) $query->max_num_pages,
 			'items'        => $items,
 			'fetched_at'   => current_time( 'c' ),
 		),
