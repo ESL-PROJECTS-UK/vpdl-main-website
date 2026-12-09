@@ -13,12 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// Prevent stale page caches from serving expired nonces on live servers.
 nocache_headers();
 
 $portal_url = get_permalink() ? get_permalink() : home_url( '/client-portal' );
 
-// Ensure custom client role exists.
 if ( ! get_role( 'vpdl_client' ) ) {
 	add_role(
 		'vpdl_client',
@@ -35,139 +33,176 @@ $auth_state = array(
 	'active_tab' => ( isset( $_GET['mode'] ) && 'register' === sanitize_key( wp_unslash( $_GET['mode'] ) ) ) ? 'register' : 'login',
 );
 
-// Handle POST submissions (Login & Registration) before headers/output.
-if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-	$portal_action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
+/**
+ * Helper to process client login or registration cleanly.
+ *
+ * @param string $action 'login'|'register'
+ * @param array  $input  Request data.
+ * @return array { ok: bool, message: string, redirect: string }
+ */
+$vpdl_process_portal_auth = static function ( $action, array $input ) use ( $portal_url ) {
+	if ( 'login' === $action ) {
+		$user_login = isset( $input['log'] ) ? sanitize_text_field( wp_unslash( $input['log'] ) ) : '';
+		$password   = isset( $input['pwd'] ) ? (string) $input['pwd'] : '';
+		$remember   = ! empty( $input['rememberme'] );
 
-	// Helper: verify nonce safely across standard or cached/proxy POSTs.
-	$verify_portal_nonce = static function ( $field_name, $action_name ) {
-		if ( ! isset( $_POST[ $field_name ] ) ) {
-			return false;
+		if ( '' === $user_login || '' === $password ) {
+			return array(
+				'ok'       => false,
+				'message'  => __( 'Please enter both your email/username and password.', 'vpdl-theme' ),
+				'redirect' => '',
+			);
 		}
-		$token = sanitize_text_field( wp_unslash( $_POST[ $field_name ] ) );
-		if ( '' === $token ) {
-			return false;
-		}
-		// Standard check (returns 1 or 2 if valid within current/previous tick).
-		if ( wp_verify_nonce( $token, $action_name ) ) {
-			return true;
-		}
-		// Fallback check: verify against current logged-in/logged-out user ID explicitly.
-		$uid = get_current_user_id();
-		return (bool) wp_verify_nonce( $token, $action_name );
-	};
 
-	// A. LOGIN LOGIC.
-	if ( 'login' === $portal_action ) {
-		$auth_state['active_tab'] = 'login';
-
-		if ( ! $verify_portal_nonce( 'vpdl_login_nonce', 'vpdl_client_login_action' ) ) {
-			$auth_state['type']    = 'error';
-			$auth_state['message'] = __( 'Session expired or security token invalid. Please reload the page and try again.', 'vpdl-theme' );
-		} else {
-			$user_login = isset( $_POST['log'] ) ? sanitize_text_field( wp_unslash( $_POST['log'] ) ) : '';
-			$password   = isset( $_POST['pwd'] ) ? (string) $_POST['pwd'] : '';
-			$remember   = ! empty( $_POST['rememberme'] );
-
-			if ( '' === $user_login || '' === $password ) {
-				$auth_state['type']    = 'error';
-				$auth_state['message'] = __( 'Please enter both your email/username and password.', 'vpdl-theme' );
-			} else {
-				if ( is_email( $user_login ) ) {
-					$user_obj = get_user_by( 'email', $user_login );
-					if ( $user_obj ) {
-						$user_login = $user_obj->user_login;
-					}
-				}
-
-				$signed_in = wp_signon(
-					array(
-						'user_login'    => $user_login,
-						'user_password' => $password,
-						'remember'      => $remember,
-					),
-					is_ssl()
-				);
-
-				if ( is_wp_error( $signed_in ) ) {
-					$auth_state['type']    = 'error';
-					$auth_state['message'] = __( 'Invalid email/username or password. Please try again.', 'vpdl-theme' );
-				} else {
-					wp_safe_redirect( $portal_url );
-					exit;
-				}
+		if ( is_email( $user_login ) ) {
+			$user_obj = get_user_by( 'email', $user_login );
+			if ( $user_obj ) {
+				$user_login = $user_obj->user_login;
 			}
 		}
+
+		$signed_in = wp_signon(
+			array(
+				'user_login'    => $user_login,
+				'user_password' => $password,
+				'remember'      => $remember,
+			),
+			is_ssl()
+		);
+
+		if ( is_wp_error( $signed_in ) ) {
+			return array(
+				'ok'       => false,
+				'message'  => __( 'Invalid email/username or password. Please try again.', 'vpdl-theme' ),
+				'redirect' => '',
+			);
+		}
+
+		wp_set_current_user( $signed_in->ID );
+		wp_set_auth_cookie( $signed_in->ID, $remember, is_ssl() );
+
+		return array(
+			'ok'       => true,
+			'message'  => __( 'Logged in successfully. Redirecting...', 'vpdl-theme' ),
+			'redirect' => $portal_url,
+		);
 	}
 
-	// B. CREATE ACCOUNT / REGISTRATION LOGIC (Email + Password + Re-type Password).
-	if ( 'register' === $portal_action ) {
-		$auth_state['active_tab'] = 'register';
+	if ( 'register' === $action ) {
+		$full_name = isset( $input['client_name'] ) ? sanitize_text_field( wp_unslash( $input['client_name'] ) ) : '';
+		$email     = isset( $input['client_email'] ) ? sanitize_email( wp_unslash( $input['client_email'] ) ) : '';
+		$pass_one  = isset( $input['client_password'] ) ? (string) $input['client_password'] : '';
+		$pass_two  = isset( $input['client_password_confirm'] ) ? (string) $input['client_password_confirm'] : '';
 
-		if ( ! $verify_portal_nonce( 'vpdl_register_nonce', 'vpdl_client_register_action' ) ) {
-			$auth_state['type']    = 'error';
-			$auth_state['message'] = __( 'Session expired or security token invalid. Please reload the page and try again.', 'vpdl-theme' );
-		} else {
-			$full_name = isset( $_POST['client_name'] ) ? sanitize_text_field( wp_unslash( $_POST['client_name'] ) ) : '';
-			$email     = isset( $_POST['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ) ) : '';
-			$pass_one  = isset( $_POST['client_password'] ) ? (string) $_POST['client_password'] : '';
-			$pass_two  = isset( $_POST['client_password_confirm'] ) ? (string) $_POST['client_password_confirm'] : '';
+		if ( ! is_email( $email ) ) {
+			return array(
+				'ok'       => false,
+				'message'  => __( 'Please enter a valid email address.', 'vpdl-theme' ),
+				'redirect' => '',
+			);
+		}
 
-			if ( ! is_email( $email ) ) {
-				$auth_state['type']    = 'error';
-				$auth_state['message'] = __( 'Please enter a valid email address.', 'vpdl-theme' );
-			} elseif ( strlen( $pass_one ) < 6 ) {
-				$auth_state['type']    = 'error';
-				$auth_state['message'] = __( 'Password must be at least 6 characters long.', 'vpdl-theme' );
-			} elseif ( $pass_one !== $pass_two ) {
-				$auth_state['type']    = 'error';
-				$auth_state['message'] = __( 'Passwords do not match. Please re-type your password accurately.', 'vpdl-theme' );
-			} elseif ( email_exists( $email ) ) {
-				$auth_state['type']    = 'error';
-				$auth_state['message'] = __( 'An account with this email already exists. Please log in instead.', 'vpdl-theme' );
-			} else {
-				$base_username = sanitize_user( current( explode( '@', $email ) ), true );
-				if ( '' === $base_username ) {
-					$base_username = 'client';
-				}
-				$username = $base_username;
-				$suffix   = 1;
-				while ( username_exists( $username ) ) {
-					$username = $base_username . $suffix;
-					$suffix++;
-				}
+		if ( strlen( $pass_one ) < 6 ) {
+			return array(
+				'ok'       => false,
+				'message'  => __( 'Password must be at least 6 characters long.', 'vpdl-theme' ),
+				'redirect' => '',
+			);
+		}
 
-				$user_args = array(
-					'user_login' => $username,
-					'user_email' => $email,
-					'user_pass'  => $pass_one,
-					'role'       => 'vpdl_client',
-				);
+		if ( $pass_one !== $pass_two ) {
+			return array(
+				'ok'       => false,
+				'message'  => __( 'Passwords do not match. Please re-type your password accurately.', 'vpdl-theme' ),
+				'redirect' => '',
+			);
+		}
 
-				if ( '' !== $full_name ) {
-					$user_args['display_name'] = $full_name;
-					$name_parts                = preg_split( '/\s+/', $full_name, 2 );
-					if ( ! empty( $name_parts[0] ) ) {
-						$user_args['first_name'] = $name_parts[0];
-					}
-					if ( ! empty( $name_parts[1] ) ) {
-						$user_args['last_name'] = $name_parts[1];
-					}
-				}
+		if ( email_exists( $email ) ) {
+			return array(
+				'ok'       => false,
+				'message'  => __( 'An account with this email already exists. Please log in instead.', 'vpdl-theme' ),
+				'redirect' => '',
+			);
+		}
 
-				$new_user_id = wp_insert_user( $user_args );
+		$base_username = sanitize_user( current( explode( '@', $email ) ), true );
+		if ( '' === $base_username ) {
+			$base_username = 'client';
+		}
+		$username = $base_username;
+		$suffix   = 1;
+		while ( username_exists( $username ) ) {
+			$username = $base_username . $suffix;
+			$suffix++;
+		}
 
-				if ( is_wp_error( $new_user_id ) ) {
-					$auth_state['type']    = 'error';
-					$auth_state['message'] = $new_user_id->get_error_message();
-				} else {
-					wp_set_current_user( $new_user_id );
-					wp_set_auth_cookie( $new_user_id, true, is_ssl() );
+		$user_args = array(
+			'user_login' => $username,
+			'user_email' => $email,
+			'user_pass'  => $pass_one,
+			'role'       => 'vpdl_client',
+		);
 
-					wp_safe_redirect( $portal_url );
-					exit;
-				}
+		if ( '' !== $full_name ) {
+			$user_args['display_name'] = $full_name;
+			$name_parts                = preg_split( '/\s+/', $full_name, 2 );
+			if ( ! empty( $name_parts[0] ) ) {
+				$user_args['first_name'] = $name_parts[0];
 			}
+			if ( ! empty( $name_parts[1] ) ) {
+				$user_args['last_name'] = $name_parts[1];
+			}
+		}
+
+		$new_user_id = wp_insert_user( $user_args );
+
+		if ( is_wp_error( $new_user_id ) ) {
+			return array(
+				'ok'       => false,
+				'message'  => $new_user_id->get_error_message(),
+				'redirect' => '',
+			);
+		}
+
+		wp_set_current_user( $new_user_id );
+		wp_set_auth_cookie( $new_user_id, true, is_ssl() );
+
+		return array(
+			'ok'       => true,
+			'message'  => __( 'Account created successfully. Redirecting...', 'vpdl-theme' ),
+			'redirect' => $portal_url,
+		);
+	}
+
+	return array(
+		'ok'       => false,
+		'message'  => __( 'Invalid request.', 'vpdl-theme' ),
+		'redirect' => '',
+	);
+};
+
+// Standard POST fallback handler.
+if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+	$portal_action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
+	if ( in_array( $portal_action, array( 'login', 'register' ), true ) ) {
+		$auth_state['active_tab'] = $portal_action;
+		$nonce_field              = ( 'login' === $portal_action ) ? 'vpdl_login_nonce' : 'vpdl_register_nonce';
+		$nonce_action             = ( 'login' === $portal_action ) ? 'vpdl_client_login_action' : 'vpdl_client_register_action';
+
+		$nonce_valid = isset( $_POST[ $nonce_field ] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ $nonce_field ] ) ), $nonce_action );
+
+		if ( ! $nonce_valid ) {
+			$auth_state['type']    = 'error';
+			$auth_state['message'] = __( 'Security check failed on page POST. Please try submitting via the form again.', 'vpdl-theme' );
+		} else {
+			$res = $vpdl_process_portal_auth( $portal_action, $_POST );
+			if ( $res['ok'] && ! empty( $res['redirect'] ) ) {
+				wp_safe_redirect( $res['redirect'] );
+				exit;
+			}
+			$auth_state['type']    = 'error';
+			$auth_state['message'] = $res['message'];
 		}
 	}
 }
@@ -176,7 +211,7 @@ $logout_url      = wp_logout_url( $portal_url );
 $current_user    = is_user_logged_in() ? wp_get_current_user() : null;
 $is_register_tab = ( 'register' === $auth_state['active_tab'] );
 
-// Client invoices list (reads custom user meta if available, otherwise clean default records).
+// Client invoices list.
 $invoices = array();
 if ( is_user_logged_in() && $current_user ) {
 	$saved_invoices = get_user_meta( $current_user->ID, 'vpdl_client_invoices', true );
@@ -223,7 +258,6 @@ get_header();
 ?>
 
 <main class="portal-page-wrapper">
-	<!-- Top Backdrop -->
 	<div class="portal-top-backdrop">
 		<div class="blueprint-grid-overlay" aria-hidden="true"></div>
 
@@ -277,11 +311,12 @@ get_header();
 	</div>
 
 	<section class="container portal-section">
-		<?php if ( ! empty( $auth_state['message'] ) ) : ?>
-			<div class="portal-alert <?php echo 'error' === $auth_state['type'] ? 'is-error' : 'is-success'; ?>" role="status" aria-live="polite">
-				<?php echo esc_html( $auth_state['message'] ); ?>
-			</div>
-		<?php endif; ?>
+		<div
+			id="portalGlobalAlert"
+			class="portal-alert <?php echo ! empty( $auth_state['message'] ) ? ( 'error' === $auth_state['type'] ? 'is-error' : 'is-success' ) : 'is-hidden'; ?>"
+			role="status"
+			aria-live="polite"
+		><?php echo esc_html( $auth_state['message'] ); ?></div>
 
 		<?php if ( ! is_user_logged_in() ) : ?>
 			<!-- =====================================================
@@ -684,6 +719,8 @@ get_header();
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+	var ajaxUrl          = '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
+	var portalUrl        = '<?php echo esc_url( $portal_url ); ?>';
 	var loginBtn         = document.getElementById('showLoginFormBtn');
 	var registerBtn      = document.getElementById('showRegisterFormBtn');
 	var inlineToRegBtn   = document.getElementById('inlineSwitchToRegister');
@@ -693,6 +730,51 @@ document.addEventListener('DOMContentLoaded', function () {
 	var titleEl          = document.getElementById('portalAuthTitle');
 	var descEl           = document.getElementById('portalAuthDesc');
 	var errorBox         = document.getElementById('portalClientFormError');
+	var globalAlert      = document.getElementById('portalGlobalAlert');
+
+	// Fetch fresh nonces via AJAX on load so cached pages never use stale tokens.
+	function refreshPortalNonces() {
+		var fd = new FormData();
+		fd.append('action', 'vpdl_portal_fresh_nonce');
+		fetch(ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			body: fd
+		})
+		.then(function (r) { return r.json(); })
+		.then(function (res) {
+			if (!res || !res.success || !res.data) return;
+			var loginNonceInput = loginForm ? loginForm.querySelector('input[name="vpdl_login_nonce"]') : null;
+			var regNonceInput   = regForm ? regForm.querySelector('input[name="vpdl_register_nonce"]') : null;
+			if (loginNonceInput && res.data.login_nonce) {
+				loginNonceInput.value = res.data.login_nonce;
+			}
+			if (regNonceInput && res.data.register_nonce) {
+				regNonceInput.value = res.data.register_nonce;
+			}
+		})
+		.catch(function () {});
+	}
+
+	refreshPortalNonces();
+
+	function showAlert(msg, isError) {
+		if (!globalAlert) return;
+		globalAlert.textContent = msg;
+		globalAlert.classList.remove('is-hidden', 'is-error', 'is-success');
+		globalAlert.classList.add(isError ? 'is-error' : 'is-success');
+	}
+
+	function clearAlerts() {
+		if (errorBox) {
+			errorBox.textContent = '';
+			errorBox.classList.add('is-hidden');
+		}
+		if (globalAlert) {
+			globalAlert.textContent = '';
+			globalAlert.classList.add('is-hidden');
+		}
+	}
 
 	function setPortalMode(mode) {
 		var isRegister = (mode === 'register');
@@ -715,10 +797,7 @@ document.addEventListener('DOMContentLoaded', function () {
 				descEl.textContent = '<?php echo esc_js( __( 'Enter your credentials to access My Account and your invoices.', 'vpdl-theme' ) ); ?>';
 			}
 		}
-		if (errorBox) {
-			errorBox.textContent = '';
-			errorBox.classList.add('is-hidden');
-		}
+		clearAlerts();
 	}
 
 	if (loginBtn) {
@@ -734,7 +813,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		inlineToLoginBtn.addEventListener('click', function () { setPortalMode('login'); });
 	}
 
-	// My Account Tabs (Account Information / Invoices)
 	var dashTabs   = document.querySelectorAll('.portal-dash-tab');
 	var dashPanels = document.querySelectorAll('.portal-tab-panel');
 
@@ -752,7 +830,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	});
 
-	// Password show/hide toggles
 	var toggles = document.querySelectorAll('.portal-pass-toggle');
 	toggles.forEach(function (btn) {
 		btn.addEventListener('click', function () {
@@ -765,58 +842,103 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	});
 
-	// Client-side validation for login & registration
 	function showInlineError(msg) {
 		if (!errorBox) return;
 		errorBox.textContent = msg;
 		errorBox.classList.remove('is-hidden');
 	}
 
+	function submitPortalAjax(form, mode) {
+		var fd = new FormData(form);
+		fd.append('action', 'vpdl_portal_auth_ajax');
+		fd.append('mode', mode);
+		fd.append('portal_url', portalUrl);
+
+		var submitBtn = form.querySelector('button[type="submit"]');
+		if (submitBtn) {
+			submitBtn.disabled = true;
+		}
+
+		fetch(ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			body: fd
+		})
+		.then(function (r) { return r.json(); })
+		.then(function (res) {
+			if (submitBtn) {
+				submitBtn.disabled = false;
+			}
+			if (res && res.success && res.data) {
+				showAlert(res.data.message || 'Success', false);
+				window.location.href = res.data.redirect || portalUrl;
+				return;
+			}
+			var errMsg = (res && res.data && res.data.message)
+				? res.data.message
+				: '<?php echo esc_js( __( 'Unable to complete request. Please try again.', 'vpdl-theme' ) ); ?>';
+			if (res && res.data) {
+				var loginNonceInput = loginForm ? loginForm.querySelector('input[name="vpdl_login_nonce"]') : null;
+				var regNonceInput   = regForm ? regForm.querySelector('input[name="vpdl_register_nonce"]') : null;
+				if (loginNonceInput && res.data.login_nonce) loginNonceInput.value = res.data.login_nonce;
+				if (regNonceInput && res.data.register_nonce) regNonceInput.value = res.data.register_nonce;
+			}
+			showAlert(errMsg, true);
+			if (mode === 'register') {
+				showInlineError(errMsg);
+			}
+		})
+		.catch(function () {
+			if (submitBtn) {
+				submitBtn.disabled = false;
+			}
+			showAlert('<?php echo esc_js( __( 'Network error occurred. Please try again.', 'vpdl-theme' ) ); ?>', true);
+		});
+	}
+
 	if (loginForm) {
 		loginForm.addEventListener('submit', function (e) {
+			e.preventDefault();
+			clearAlerts();
 			var u = document.getElementById('portalLoginUser');
 			var p = document.getElementById('portalLoginPass');
-			if (errorBox) errorBox.classList.add('is-hidden');
 			if (!u || !u.value.trim() || !p || !p.value) {
-				e.preventDefault();
-				if (u && !u.value.trim()) {
-					u.focus();
-				} else if (p) {
-					p.focus();
-				}
+				showAlert('<?php echo esc_js( __( 'Please enter both your email/username and password.', 'vpdl-theme' ) ); ?>', true);
+				if (u && !u.value.trim()) u.focus();
+				else if (p) p.focus();
+				return;
 			}
+			submitPortalAjax(loginForm, 'login');
 		});
 	}
 
 	if (regForm) {
 		regForm.addEventListener('submit', function (e) {
+			e.preventDefault();
+			clearAlerts();
 			var em = document.getElementById('portalRegEmail');
 			var p1 = document.getElementById('portalRegPass');
 			var p2 = document.getElementById('portalRegPassConfirm');
 
 			if (!em || !em.value.trim() || em.value.indexOf('@') === -1) {
-				e.preventDefault();
 				showInlineError('<?php echo esc_js( __( 'Please enter a valid email address.', 'vpdl-theme' ) ); ?>');
 				if (em) em.focus();
 				return;
 			}
 
 			if (!p1 || p1.value.length < 6) {
-				e.preventDefault();
 				showInlineError('<?php echo esc_js( __( 'Password must be at least 6 characters long.', 'vpdl-theme' ) ); ?>');
 				if (p1) p1.focus();
 				return;
 			}
 
 			if (!p2 || p1.value !== p2.value) {
-				e.preventDefault();
 				showInlineError('<?php echo esc_js( __( 'Passwords do not match. Please re-type your password.', 'vpdl-theme' ) ); ?>');
 				if (p2) p2.focus();
 				return;
 			}
 
-			showInlineError('');
-			if (errorBox) errorBox.classList.add('is-hidden');
+			submitPortalAjax(regForm, 'register');
 		});
 	}
 });
