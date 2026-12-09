@@ -3,8 +3,9 @@
  * Template Name: Client Portal
  * Template Post Type: page
  *
- * Frontend Client Portal loading live Invoices, Receipts & PDF links directly from Pulse,
- * with clean invoice dossier modal, direct PDF download/print, and inline SVG icons.
+ * All-in-one Frontend Client Portal connected to Pulse CRM/Billing data,
+ * with Login, Account Creation, Password Update, Dynamic Invoices & Receipts,
+ * SVG Icons, Formatted Invoice Modal, Reliable Print, and Non-Blank Direct PDF Download.
  *
  * @package VPDL_Theme
  */
@@ -71,7 +72,14 @@ $vpdl_portal_svg = static function ( $name, $size = 15 ) {
  * @return array
  */
 $vpdl_get_dynamic_pulse_settings = static function () {
-	$biz_name = (string) get_option( 'vpdl_business_name', get_bloginfo( 'name' ) );
+	$biz_name = (string) get_option( 'vpdl_business_name', 'VOLUME PLANNING AND DEVELOPMENTS LIMITED' );
+	$tagline  = (string) get_option( 'vpdl_company_tag', 'Offers Project Management, Civil and Structural Engineering, Planning and Survey Services' );
+	$address  = (string) get_option( 'vpdl_address', 'ESL Office 256B, 182-184 High Street North, London, England, E6 2JA' );
+	$phone    = (string) get_option( 'vpdl_phone', '+44 3333 445 807' );
+	$email    = (string) get_option( 'vpdl_email', 'vpdl.uk@gmail.com' );
+	$reg_no   = (string) get_option( 'vpdl_reg_no', '08456916' );
+	$vat_no   = (string) get_option( 'vpdl_vat_number', 'GB 123 4567 89' );
+
 	$logo_url = (string) get_option( 'vpdl_logo_url', '' );
 	if ( '' === $logo_url && function_exists( 'vpdl_get_company_logo_url' ) ) {
 		$logo_url = (string) vpdl_get_company_logo_url();
@@ -81,13 +89,14 @@ $vpdl_get_dynamic_pulse_settings = static function () {
 	}
 
 	return array(
-		'business_name'    => '' !== $biz_name ? $biz_name : (string) get_bloginfo( 'name' ),
+		'business_name'    => '' !== $biz_name ? $biz_name : 'VOLUME PLANNING AND DEVELOPMENTS LIMITED',
+		'tagline'          => '' !== $tagline ? $tagline : 'Offers Project Management, Civil and Structural Engineering, Planning and Survey Services',
+		'address'          => '' !== $address ? $address : 'ESL Office 256B, 182-184 High Street North, London, England, E6 2JA',
+		'phone'            => '' !== $phone ? $phone : '+44 3333 445 807',
+		'email'            => '' !== $email ? $email : 'vpdl.uk@gmail.com',
+		'reg_no'           => '' !== $reg_no ? $reg_no : '08456916',
+		'vat_number'       => '' !== $vat_no ? $vat_no : 'GB 123 4567 89',
 		'logo_url'         => $logo_url,
-		'phone'            => (string) get_option( 'vpdl_phone', '' ),
-		'email'            => (string) get_option( 'vpdl_email', get_option( 'admin_email', '' ) ),
-		'address'          => (string) get_option( 'vpdl_address', '' ),
-		'vat_number'       => (string) get_option( 'vpdl_vat_number', '' ),
-		'reg_no'           => (string) get_option( 'vpdl_reg_no', '' ),
 		'currency'         => (string) get_option( 'vpdl_currency', '£' ),
 		'bank_name'        => (string) get_option( 'vpdl_bank_name', '' ),
 		'bank_acc_name'    => (string) get_option( 'vpdl_bank_account_name', '' ),
@@ -538,6 +547,9 @@ $has_bank_details = ( '' !== $pulse_cfg['bank_name'] || '' !== $pulse_cfg['bank_
 get_header();
 ?>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
 <style>
 	.portal-page-wrapper .portal-auth-shell,
 	.portal-page-wrapper .portal-auth-card,
@@ -913,7 +925,6 @@ get_header();
 						</p>
 					</div>
 
-					<!-- LOGIN FORM -->
 					<form
 						method="POST"
 						action="<?php echo esc_url( $portal_url ); ?>"
@@ -981,7 +992,6 @@ get_header();
 						</div>
 					</form>
 
-					<!-- CREATE ACCOUNT FORM -->
 					<form
 						method="POST"
 						action="<?php echo esc_url( $portal_url ); ?>"
@@ -1109,7 +1119,6 @@ get_header();
 					</div>
 				</div>
 
-				<!-- DIRECT PAGE-LOAD NAVIGATION LINKS -->
 				<div class="portal-tabs-bar" aria-label="<?php esc_attr_e( 'My Account Sections', 'vpdl-theme' ); ?>">
 					<a
 						href="<?php echo esc_url( $info_tab_url ); ?>"
@@ -1131,7 +1140,6 @@ get_header();
 				</div>
 
 				<?php if ( 'info' === $active_portal_tab ) : ?>
-					<!-- ACCOUNT INFORMATION + PASSWORD UPDATE -->
 					<div class="portal-tab-panel is-active" id="portalTabInfo">
 						<article class="portal-panel-card">
 							<div class="portal-panel-top">
@@ -1230,7 +1238,6 @@ get_header();
 						</article>
 					</div>
 				<?php else : ?>
-					<!-- DIRECT PAGE-LOAD PULSE INVOICES & PDF DOWNLOADS -->
 					<div class="portal-tab-panel is-active" id="portalTabInvoices">
 						<div class="portal-metrics-grid">
 							<div class="portal-metric-card">
@@ -1322,7 +1329,6 @@ get_header();
 												$status_label = isset( $inv['status'] ) ? $inv['status'] : 'Unpaid';
 												$is_paid      = 'paid' === strtolower( $status_label );
 												$inv_json_val = wp_json_encode( $inv );
-												$pdf_href     = ! empty( $inv['pdf_url'] ) ? (string) $inv['pdf_url'] : ( ! empty( $inv['view_url'] ) ? (string) $inv['view_url'] : '' );
 												?>
 												<tr>
 													<td><strong><?php echo esc_html( $inv['number'] ); ?></strong></td>
@@ -1348,23 +1354,22 @@ get_header();
 															<button
 																type="button"
 																class="portal-pdf-btn vpdl-download-invoice-pdf"
-																data-pdf-url="<?php echo esc_url( $pdf_href ); ?>"
 																data-invoice="<?php echo esc_attr( (string) $inv_json_val ); ?>"
 															>
 																<?php echo $vpdl_portal_svg( 'pdf', 14 ); ?>
 																<span><?php esc_html_e( 'PDF', 'vpdl-theme' ); ?></span>
 															</button>
 
-															<?php if ( ! empty( $inv['receipt_url'] ) ) : ?>
-																<a
-																	href="<?php echo esc_url( (string) $inv['receipt_url'] ); ?>"
-																	target="_blank"
-																	rel="noopener noreferrer"
-																	class="portal-receipt-btn"
+															<?php if ( ! empty( $inv['receipt_url'] ) || ! empty( $inv['receipt_num'] ) ) : ?>
+																<button
+																	type="button"
+																	class="portal-receipt-btn vpdl-download-receipt-pdf"
+																	data-receipt-num="<?php echo esc_attr( (string) ( $inv['receipt_num'] ?: $inv['number'] ) ); ?>"
+																	data-invoice="<?php echo esc_attr( (string) $inv_json_val ); ?>"
 																>
 																	<?php echo $vpdl_portal_svg( 'receipt', 14 ); ?>
 																	<span><?php esc_html_e( 'Receipt PDF', 'vpdl-theme' ); ?></span>
-																</a>
+																</button>
 															<?php endif; ?>
 														</div>
 													</td>
@@ -1390,10 +1395,22 @@ get_header();
 						<img src="<?php echo esc_url( $pulse_cfg['logo_url'] ); ?>" alt="<?php echo esc_attr( $pulse_cfg['business_name'] ); ?>" class="portal-modal-logo">
 					<?php endif; ?>
 					<div>
-						<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:#0284c7;">
+						<div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:#0284c7;">
 							<?php echo esc_html( $pulse_cfg['business_name'] ); ?>
 						</div>
-						<h3 id="vpdlModalTitle" style="margin:2px 0 0 0; font-size:19px; font-weight:800;color:#0f172a;"><?php esc_html_e( 'Invoice Details', 'vpdl-theme' ); ?></h3>
+						<div style="font-size:11px;color:#475569;margin-top:2px;">
+							<?php echo esc_html( $pulse_cfg['tagline'] ); ?>
+						</div>
+						<div style="font-size:11px;color:#64748b;margin-top:2px;">
+							<?php echo esc_html( $pulse_cfg['address'] ); ?>
+						</div>
+						<div style="font-size:11px;color:#64748b;margin-top:2px;">
+							<?php echo esc_html( 'Tel: ' . $pulse_cfg['phone'] . ' • ' . $pulse_cfg['email'] ); ?>
+						</div>
+						<div style="font-size:11px;color:#475569;margin-top:2px;">
+							<?php echo esc_html( 'Company Reg: ' . $pulse_cfg['reg_no'] . ' • VAT No: ' . $pulse_cfg['vat_number'] ); ?>
+						</div>
+						<h3 id="vpdlModalTitle" style="margin:8px 0 0 0; font-size:18px; font-weight:800;color:#0f172a;"><?php esc_html_e( 'Invoice Details', 'vpdl-theme' ); ?></h3>
 						<p id="vpdlModalSubtitle" style="margin:3px 0 0 0; font-size:12.5px; color:#64748b;"></p>
 					</div>
 				</div>
@@ -1446,10 +1463,10 @@ get_header();
 			<?php endif; ?>
 
 			<div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
-				<a id="vpdlModalPdfLink" href="#" target="_blank" rel="noopener noreferrer" class="portal-pdf-btn is-hidden" style="padding:9px 16px;">
+				<button type="button" id="vpdlModalPdfBtn" class="portal-pdf-btn" style="padding:9px 16px;">
 					<?php echo $vpdl_portal_svg( 'pdf', 14 ); ?>
 					<span><?php esc_html_e( 'Download PDF', 'vpdl-theme' ); ?></span>
-				</a>
+				</button>
 				<button type="button" class="portal-view-btn" id="vpdlModalPrintBtn" style="padding:9px 14px;">
 					<?php echo $vpdl_portal_svg( 'printer', 14 ); ?>
 					<span><?php esc_html_e( 'Print Invoice', 'vpdl-theme' ); ?></span>
@@ -1468,6 +1485,14 @@ document.addEventListener('DOMContentLoaded', function () {
 	var ajaxUrl          = '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
 	var portalUrl        = '<?php echo esc_url( $portal_url ); ?>';
 	var defaultCurr      = '<?php echo esc_js( $pulse_cfg['currency'] ); ?>';
+	var companyName      = '<?php echo esc_js( $pulse_cfg['business_name'] ); ?>';
+	var companyTagline   = '<?php echo esc_js( $pulse_cfg['tagline'] ); ?>';
+	var companyAddress   = '<?php echo esc_js( $pulse_cfg['address'] ); ?>';
+	var companyPhone     = '<?php echo esc_js( $pulse_cfg['phone'] ); ?>';
+	var companyEmail     = '<?php echo esc_js( $pulse_cfg['email'] ); ?>';
+	var companyReg       = '<?php echo esc_js( $pulse_cfg['reg_no'] ); ?>';
+	var companyVat       = '<?php echo esc_js( $pulse_cfg['vat_number'] ); ?>';
+	var bankSummaryText  = '<?php echo esc_js( implode( ' | ', array_filter( array( $pulse_cfg['bank_acc_name'], $pulse_cfg['bank_name'], $pulse_cfg['bank_sort_code'] ? 'Sort: ' . $pulse_cfg['bank_sort_code'] : '', $pulse_cfg['bank_acc_no'] ? 'Acc: ' . $pulse_cfg['bank_acc_no'] : '', $pulse_cfg['bank_iban'] ? 'IBAN: ' . $pulse_cfg['bank_iban'] : '' ) ) ) ); ?>';
 	var loginBtn         = document.getElementById('showLoginFormBtn');
 	var registerBtn      = document.getElementById('showRegisterFormBtn');
 	var inlineToRegBtn   = document.getElementById('inlineSwitchToRegister');
@@ -1479,6 +1504,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	var descEl           = document.getElementById('portalAuthDesc');
 	var errorBox         = document.getElementById('portalClientFormError');
 	var globalAlert      = document.getElementById('portalGlobalAlert');
+	var activeModalInv   = null;
 
 	function showAlert(msg, isError) {
 		if (!globalAlert) return;
@@ -1684,18 +1710,270 @@ document.addEventListener('DOMContentLoaded', function () {
 	var modalMeta   = document.getElementById('vpdlModalMeta');
 	var modalBody   = document.getElementById('vpdlModalItemsBody');
 	var modalTotals = document.getElementById('vpdlModalTotals');
-	var modalPdf    = document.getElementById('vpdlModalPdfLink');
+	var modalPdfBtn = document.getElementById('vpdlModalPdfBtn');
 	var printBtn    = document.getElementById('vpdlModalPrintBtn');
 	var closeBtn    = document.getElementById('vpdlCloseModalBtn');
 	var doneBtn     = document.getElementById('vpdlModalDoneBtn');
 
-	function formatMoney(curr, num) {
+	function formatPdfMoney(curr, num) {
+		var val = Number(num || 0);
+		var sym = (curr && curr !== '£') ? curr : 'GBP ';
+		return sym + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	}
+
+	function formatDisplayMoney(curr, num) {
 		var val = Number(num || 0);
 		return (curr || defaultCurr) + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	}
 
+	function escText(str) {
+		var d = document.createElement('div');
+		d.textContent = str == null ? '' : String(str);
+		return d.innerHTML;
+	}
+
+	function buildPrintHtml(docCode, docLabel, inv) {
+		var data = inv || {};
+		var curr = data.currency || defaultCurr;
+		var items = Array.isArray(data.items) && data.items.length ? data.items : [{
+			description: data.scheme || 'Consultancy Service',
+			quantity: 1,
+			unit_price: data.subtotal || data.amount_num || 0,
+			total: data.subtotal || data.amount_num || 0
+		}];
+
+		var rowsHtml = items.map(function (it) {
+			var q = Number(it.quantity || 1);
+			var u = Number(it.unit_price || 0);
+			var t = Number(it.total || (q * u));
+			return '<tr>' +
+				'<td style="padding:10px;border-bottom:1px solid #e2e8f0;">' + escText(it.description || '') + '</td>' +
+				'<td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;font-family:monospace;">' + escText(String(q)) + '</td>' +
+				'<td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;">' + escText(formatDisplayMoney(curr, u)) + '</td>' +
+				'<td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;"><strong>' + escText(formatDisplayMoney(curr, t)) + '</strong></td>' +
+			'</tr>';
+		}).join('');
+
+		var sub = Number(data.subtotal || 0);
+		var vat = Number(data.vat_amount || 0);
+		var tot = Number(data.amount_num || (sub + vat));
+
+		var contactLine = [companyPhone ? 'Tel: ' + escText(companyPhone) : '', companyEmail ? escText(companyEmail) : ''].filter(Boolean).join(' &bull; ');
+		var regVatLine  = [companyReg ? 'Company Reg: ' + escText(companyReg) : '', companyVat ? 'VAT No: ' + escText(companyVat) : ''].filter(Boolean).join(' &bull; ');
+
+		return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escText(docCode) + '</title>' +
+			'<style>body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:28px;background:#fff;}' +
+			'.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:2px solid #0284c7;padding-bottom:14px;margin-bottom:20px;}' +
+			'.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:20px;font-size:13px;line-height:1.6;}' +
+			'table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;}' +
+			'th{background:#0f172a;color:#fff;padding:10px;text-align:left;}' +
+			'.tot{margin-left:auto;max-width:280px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;font-size:13.5px;}' +
+			'.line{display:flex;justify-content:space-between;padding:5px 0;}.grand{border-top:2px solid #0284c7;margin-top:6px;padding-top:8px;font-size:15px;font-weight:800;color:#0284c7;}' +
+			'.bank{margin-top:18px;padding:12px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;font-size:12px;color:#475569;}</style></head><body>' +
+			'<div class="hdr"><div style="max-width:66%;"><div style="font-size:16px;font-weight:800;color:#0f172a;">' + escText(companyName) + '</div>' +
+			(companyTagline ? '<div style="font-size:11.5px;color:#334155;margin-top:3px;">' + escText(companyTagline) + '</div>' : '') +
+			(companyAddress ? '<div style="font-size:11.5px;color:#64748b;margin-top:3px;">' + escText(companyAddress) + '</div>' : '') +
+			(contactLine ? '<div style="font-size:11.5px;color:#64748b;margin-top:2px;">' + contactLine + '</div>' : '') +
+			(regVatLine ? '<div style="font-size:11.5px;color:#334155;font-weight:600;margin-top:3px;">' + regVatLine + '</div>' : '') +
+			'</div><div style="text-align:right;flex-shrink:0;"><div style="font-size:20px;font-weight:900;color:#0284c7;">' + escText(docLabel) + '</div>' +
+			'<div style="font-family:monospace;font-weight:700;margin-top:4px;">' + escText(docCode) + '</div>' +
+			(data.date ? '<div style="font-size:12px;color:#64748b;">Issued: ' + escText(data.date) + '</div>' : '') +
+			'</div></div>' +
+			'<div class="box"><div><strong>Client:</strong> ' + escText(data.client_name || '') + '</div>' +
+			(data.scheme ? '<div><strong>Service / Scheme:</strong> ' + escText(data.scheme) + '</div>' : '') +
+			((data.site_address || data.postcode) ? '<div><strong>Site:</strong> ' + escText([data.site_address, data.postcode].filter(Boolean).join(', ')) + '</div>' : '') +
+			'<div><strong>Status:</strong> ' + escText(data.status || 'Unpaid') + '</div></div>' +
+			'<table><thead><tr><th>Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+			'<div class="tot"><div class="line"><span>Subtotal:</span><strong>' + escText(formatDisplayMoney(curr, sub)) + '</strong></div>' +
+			'<div class="line"><span>VAT:</span><strong>' + escText(formatDisplayMoney(curr, vat)) + '</strong></div>' +
+			'<div class="line grand"><span>Grand Total:</span><span>' + escText(formatDisplayMoney(curr, tot)) + '</span></div></div>' +
+			(bankSummaryText ? '<div class="bank"><strong>Remittance:</strong> ' + escText(bankSummaryText) + '</div>' : '') +
+			'</body></html>';
+	}
+
+	function printDocumentNow(docCode, docLabel, inv) {
+		var htmlContent = buildPrintHtml(docCode, docLabel, inv);
+		var win = window.open('', '_blank', 'width=840,height=920,scrollbars=yes');
+		if (win && win.document) {
+			win.document.open();
+			win.document.write(htmlContent);
+			win.document.close();
+			win.focus();
+			setTimeout(function () {
+				win.print();
+			}, 250);
+		}
+	}
+
+	function directDownloadPdf(inv, isReceipt, receiptNum) {
+		var data = inv || {};
+		var baseCode = isReceipt && receiptNum ? receiptNum : (data.number || 'Document');
+		var safeName = String(baseCode).replace(/[^A-Za-z0-9_-]/g, '_') + '.pdf';
+		var docLabel = isReceipt ? 'PAYMENT RECEIPT' : 'VAT INVOICE';
+
+		var jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+		if (!jspdfLib) {
+			printDocumentNow(baseCode, docLabel, data);
+			return;
+		}
+
+		var doc = new jspdfLib({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+		var curr = data.currency || defaultCurr;
+		var y = 16;
+
+		doc.setFont('helvetica', 'bold');
+		doc.setFontSize(12.5);
+		doc.setTextColor(15, 23, 42);
+		doc.text(String(companyName || 'VOLUME PLANNING AND DEVELOPMENTS LIMITED'), 14, y);
+
+		doc.setFontSize(15);
+		doc.setTextColor(2, 132, 199);
+		doc.text(docLabel, 196, y, { align: 'right' });
+
+		y += 5;
+		doc.setFont('helvetica', 'normal');
+		doc.setFontSize(8.2);
+		doc.setTextColor(71, 85, 105);
+		if (companyTagline) {
+			var tagLines = doc.splitTextToSize(String(companyTagline), 125);
+			doc.text(tagLines, 14, y);
+			y += (tagLines.length * 3.8);
+		} else {
+			y += 2;
+		}
+
+		if (companyAddress) {
+			var addrLines = doc.splitTextToSize(String(companyAddress), 125);
+			doc.text(addrLines, 14, y);
+			y += (addrLines.length * 3.8);
+		}
+
+		var contactStr = [companyPhone ? 'Tel: ' + companyPhone : '', companyEmail || ''].filter(Boolean).join('  |  ');
+		if (contactStr) {
+			doc.text(contactStr, 14, y);
+			y += 4;
+		}
+
+		var regVatStr = [companyReg ? 'Company Reg: ' + companyReg : '', companyVat ? 'VAT No: ' + companyVat : ''].filter(Boolean).join('  |  ');
+		if (regVatStr) {
+			doc.setFont('helvetica', 'bold');
+			doc.setTextColor(15, 23, 42);
+			doc.text(regVatStr, 14, y);
+			y += 4;
+		}
+
+		doc.setFont('helvetica', 'bold');
+		doc.setFontSize(9.5);
+		doc.setTextColor(15, 23, 42);
+		doc.text('Ref: ' + String(baseCode), 196, 23, { align: 'right' });
+
+		if (data.date) {
+			doc.setFont('helvetica', 'normal');
+			doc.setFontSize(9);
+			doc.setTextColor(100, 116, 139);
+			doc.text('Issued: ' + String(data.date), 196, 28, { align: 'right' });
+		}
+
+		y = Math.max(y + 2, 34);
+		doc.setDrawColor(2, 132, 199);
+		doc.setLineWidth(0.6);
+		doc.line(14, y, 196, y);
+
+		y += 7;
+		doc.setFontSize(10);
+		doc.setTextColor(15, 23, 42);
+		doc.setFont('helvetica', 'bold');
+		doc.text('Client: ', 14, y);
+		doc.setFont('helvetica', 'normal');
+		doc.text(String(data.client_name || 'Client'), 28, y);
+
+		doc.setFont('helvetica', 'bold');
+		doc.text('Status: ', 145, y);
+		doc.setFont('helvetica', 'normal');
+		doc.text(String(data.status || 'Unpaid'), 160, y);
+
+		if (data.scheme) {
+			y += 5.5;
+			doc.setFont('helvetica', 'bold');
+			doc.text('Service: ', 14, y);
+			doc.setFont('helvetica', 'normal');
+			doc.text(String(data.scheme).substring(0, 95), 31, y);
+		}
+
+		var items = Array.isArray(data.items) && data.items.length ? data.items : [{
+			description: data.scheme || 'Consultancy Service',
+			quantity: 1,
+			unit_price: data.subtotal || data.amount_num || 0,
+			total: data.subtotal || data.amount_num || 0
+		}];
+
+		var tableRows = items.map(function (it) {
+			var q = Number(it.quantity || 1);
+			var u = Number(it.unit_price || 0);
+			var t = Number(it.total || (q * u));
+			return [
+				String(it.description || ''),
+				String(q),
+				formatPdfMoney(curr, u),
+				formatPdfMoney(curr, t)
+			];
+		});
+
+		y += 7;
+		if (typeof doc.autoTable === 'function') {
+			doc.autoTable({
+				startY: y,
+				head: [['Description', 'Qty', 'Unit Price', 'Total']],
+				body: tableRows,
+				theme: 'grid',
+				headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: 9.5 },
+				bodyStyles: { fontSize: 9.5, textColor: [15, 23, 42] },
+				columnStyles: {
+					1: { halign: 'center', cellWidth: 20 },
+					2: { halign: 'right', cellWidth: 34 },
+					3: { halign: 'right', cellWidth: 34 }
+				},
+				margin: { left: 14, right: 14 }
+			});
+			y = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 10 : y + 30;
+		} else {
+			tableRows.forEach(function (r) {
+				doc.text(r[0] + '  -  ' + r[3], 14, y);
+				y += 6;
+			});
+			y += 6;
+		}
+
+		var sub = Number(data.subtotal || 0);
+		var vat = Number(data.vat_amount || 0);
+		var tot = Number(data.amount_num || (sub + vat));
+
+		doc.setFontSize(10);
+		doc.setFont('helvetica', 'normal');
+		doc.setTextColor(15, 23, 42);
+		doc.text('Subtotal: ' + formatPdfMoney(curr, sub), 196, y, { align: 'right' });
+		y += 6;
+		doc.text('VAT: ' + formatPdfMoney(curr, vat), 196, y, { align: 'right' });
+		y += 7;
+		doc.setFont('helvetica', 'bold');
+		doc.setFontSize(12);
+		doc.setTextColor(2, 132, 199);
+		doc.text('Grand Total: ' + formatPdfMoney(curr, tot), 196, y, { align: 'right' });
+
+		if (bankSummaryText) {
+			y += 14;
+			doc.setFont('helvetica', 'normal');
+			doc.setFontSize(8.5);
+			doc.setTextColor(71, 85, 105);
+			doc.text('Remittance: ' + String(bankSummaryText).substring(0, 135), 14, y);
+		}
+
+		doc.save(safeName);
+	}
+
 	function openInvoiceModal(inv) {
 		if (!modal || !inv) return;
+		activeModalInv = inv;
 		var curr = inv.currency || defaultCurr;
 		modalTitle.textContent = '<?php echo esc_js( __( 'Invoice', 'vpdl-theme' ) ); ?> ' + (inv.number || '');
 		modalSub.textContent   = inv.scheme || '';
@@ -1710,7 +1988,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			'<div><strong><?php echo esc_js( __( 'Client:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.client_name || '') + '</div>' +
 			'<div><strong><?php echo esc_js( __( 'Issued Date:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.date || '') + '</div>' +
 			'<div><strong><?php echo esc_js( __( 'Status:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.status || 'Unpaid') + '</div>' +
-			'<div><strong><?php echo esc_js( __( 'Total Amount:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.amount_text || formatMoney(curr, inv.amount_num)) + '</div>' +
+			'<div><strong><?php echo esc_js( __( 'Total Amount:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.amount_text || formatDisplayMoney(curr, inv.amount_num)) + '</div>' +
 			siteLine;
 
 		var items = Array.isArray(inv.items) && inv.items.length ? inv.items : [{
@@ -1724,8 +2002,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			return '<tr>' +
 				'<td><strong>' + escText(it.description || '') + '</strong></td>' +
 				'<td style="text-align:center;font-family:monospace;">' + escText(String(it.quantity || 1)) + '</td>' +
-				'<td style="text-align:right;font-family:monospace;">' + escText(formatMoney(curr, it.unit_price)) + '</td>' +
-				'<td style="text-align:right;font-family:monospace;"><strong>' + escText(formatMoney(curr, it.total)) + '</strong></td>' +
+				'<td style="text-align:right;font-family:monospace;">' + escText(formatDisplayMoney(curr, it.unit_price)) + '</td>' +
+				'<td style="text-align:right;font-family:monospace;"><strong>' + escText(formatDisplayMoney(curr, it.total)) + '</strong></td>' +
 			'</tr>';
 		}).join('');
 
@@ -1734,48 +2012,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		var tot = Number(inv.amount_num || (sub + vat));
 
 		modalTotals.innerHTML =
-			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'Subtotal:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatMoney(curr, sub)) + '</strong></div>' +
-			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'VAT:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatMoney(curr, vat)) + '</strong></div>' +
-			'<div class="portal-modal-total-line portal-modal-grand"><span><?php echo esc_js( __( 'Grand Total:', 'vpdl-theme' ) ); ?></span><span style="font-family:monospace;">' + escText(formatMoney(curr, tot)) + '</span></div>';
-
-		if (modalPdf) {
-			var pdfHref = inv.pdf_url || inv.view_url || '';
-			if (pdfHref) {
-				modalPdf.setAttribute('href', pdfHref);
-				modalPdf.classList.remove('is-hidden');
-			} else {
-				modalPdf.setAttribute('href', '#');
-				modalPdf.classList.add('is-hidden');
-			}
-		}
+			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'Subtotal:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, sub)) + '</strong></div>' +
+			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'VAT:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, vat)) + '</strong></div>' +
+			'<div class="portal-modal-total-line portal-modal-grand"><span><?php echo esc_js( __( 'Grand Total:', 'vpdl-theme' ) ); ?></span><span style="font-family:monospace;">' + escText(formatDisplayMoney(curr, tot)) + '</span></div>';
 
 		modal.classList.remove('is-hidden');
-	}
-
-	function triggerPdfDownload(btn) {
-		var pdfUrl = btn.getAttribute('data-pdf-url') || '';
-		if (pdfUrl && pdfUrl !== '#') {
-			window.open(pdfUrl, '_blank', 'noopener,noreferrer');
-			return;
-		}
-		try {
-			var raw = btn.getAttribute('data-invoice');
-			var parsed = raw ? JSON.parse(raw) : null;
-			if (parsed) {
-				openInvoiceModal(parsed);
-				setTimeout(function () {
-					window.print();
-				}, 180);
-				return;
-			}
-		} catch (err) {}
-		window.print();
-	}
-
-	function escText(str) {
-		var d = document.createElement('div');
-		d.textContent = str;
-		return d.innerHTML;
 	}
 
 	function closeInvoiceModal() {
@@ -1794,13 +2035,40 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	document.querySelectorAll('.vpdl-download-invoice-pdf').forEach(function (btn) {
 		btn.addEventListener('click', function () {
-			triggerPdfDownload(btn);
+			var parsed = null;
+			try {
+				var raw = btn.getAttribute('data-invoice');
+				parsed = raw ? JSON.parse(raw) : null;
+			} catch (err) {}
+			directDownloadPdf(parsed, false, '');
 		});
 	});
 
+	document.querySelectorAll('.vpdl-download-receipt-pdf').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var recNum = btn.getAttribute('data-receipt-num') || '';
+			var parsed = null;
+			try {
+				var raw = btn.getAttribute('data-invoice');
+				parsed = raw ? JSON.parse(raw) : null;
+			} catch (err) {}
+			directDownloadPdf(parsed, true, recNum);
+		});
+	});
+
+	if (modalPdfBtn) {
+		modalPdfBtn.addEventListener('click', function () {
+			if (activeModalInv) {
+				directDownloadPdf(activeModalInv, false, '');
+			}
+		});
+	}
+
 	if (printBtn) {
 		printBtn.addEventListener('click', function () {
-			window.print();
+			if (activeModalInv) {
+				printDocumentNow(activeModalInv.number || 'Invoice', 'VAT INVOICE', activeModalInv);
+			}
 		});
 	}
 
