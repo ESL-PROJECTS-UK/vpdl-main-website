@@ -3,14 +3,14 @@
  * Template Name: Client Portal
  * Template Post Type: page
  *
- * Self-contained Client Portal with Login, Create Account (Email + Password + Re-type Password),
- * and a tabbed My Account dashboard (Account Information + Password Update & Backend Invoices with Full View).
+ * Fully dynamic Client Portal connected to Pulse CRM/Billing data,
+ * with Login, Account Creation, Password Update, Invoices/Quotes & PDF/Print links.
  *
  * @package VPDL_Theme
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
 nocache_headers();
@@ -27,6 +27,242 @@ if ( ! get_role( 'vpdl_client' ) ) {
 	);
 }
 
+/**
+ * Resolve dynamic company & remittance settings from Pulse/WP options.
+ *
+ * @return array
+ */
+$vpdl_get_dynamic_pulse_settings = static function () {
+	$biz_name = (string) get_option( 'vpdl_business_name', get_bloginfo( 'name' ) );
+	$logo_url = (string) get_option( 'vpdl_logo_url', '' );
+	if ( '' === $logo_url && function_exists( 'vpdl_get_company_logo_url' ) ) {
+		$logo_url = (string) vpdl_get_company_logo_url();
+	}
+	if ( '' === $logo_url && function_exists( 'get_site_icon_url' ) ) {
+		$logo_url = (string) get_site_icon_url( 128 );
+	}
+
+	return array(
+		'business_name'    => '' !== $biz_name ? $biz_name : (string) get_bloginfo( 'name' ),
+		'logo_url'         => $logo_url,
+		'phone'            => (string) get_option( 'vpdl_phone', '' ),
+		'email'            => (string) get_option( 'vpdl_email', get_option( 'admin_email', '' ) ),
+		'vat_number'       => (string) get_option( 'vpdl_vat_number', '' ),
+		'reg_no'           => (string) get_option( 'vpdl_reg_no', '' ),
+		'currency'         => (string) get_option( 'vpdl_currency', '£' ),
+		'bank_name'        => (string) get_option( 'vpdl_bank_name', '' ),
+		'bank_acc_name'    => (string) get_option( 'vpdl_bank_account_name', '' ),
+		'bank_acc_no'      => (string) get_option( 'vpdl_bank_account_no', '' ),
+		'bank_sort_code'   => (string) get_option( 'vpdl_bank_sort_code', '' ),
+		'bank_iban'        => (string) get_option( 'vpdl_bank_iban', '' ),
+		'bank_swift'       => (string) get_option( 'vpdl_bank_swift', '' ),
+		'quote_calc_page'  => (string) get_option( 'vpdl_quote_calculator_url', home_url( '/quote-calculator' ) ),
+		'contact_page_url' => (string) get_option( 'vpdl_contact_page_url', home_url( '/contact' ) ),
+	);
+};
+
+/**
+ * Fetch client invoices dynamically from Pulse DB or REST bridge.
+ *
+ * @param WP_User $user Current logged-in user.
+ * @param string  $default_curr Fallback currency symbol.
+ * @return array
+ */
+$vpdl_fetch_dynamic_client_invoices = static function ( WP_User $user, $default_curr ) {
+	if ( function_exists( 'vpdl_get_client_portal_invoices' ) ) {
+		$custom_list = vpdl_get_client_portal_invoices( $user->ID );
+		if ( is_array( $custom_list ) ) {
+			return $custom_list;
+		}
+	}
+
+	global $wpdb;
+	$rows_out = array();
+
+	if ( isset( $wpdb ) && is_object( $wpdb ) ) {
+		$t_inv      = $wpdb->prefix . 'vpdl_invoices';
+		$t_cust     = $wpdb->prefix . 'vpdl_customers';
+		$t_receipts = $wpdb->prefix . 'vpdl_receipts';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t_inv ) );
+		if ( $table_exists === $t_inv ) {
+			$cust_table_exists = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t_cust ) ) === $t_cust );
+			$rec_table_exists  = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t_receipts ) ) === $t_receipts );
+
+			$select_cols = 'i.*';
+			$joins       = '';
+			if ( $cust_table_exists ) {
+				$select_cols .= ', c.name AS customer_name, c.email AS customer_email, c.site_address, c.postcode';
+				$joins       .= " LEFT JOIN {$t_cust} c ON i.customer_id = c.id ";
+			}
+			if ( $rec_table_exists ) {
+				$select_cols .= ', r.receipt_number, r.access_token AS receipt_token';
+				$joins       .= " LEFT JOIN {$t_receipts} r ON r.invoice_id = i.id ";
+			}
+
+			$where_clauses = array();
+			$where_params  = array();
+
+			if ( $cust_table_exists && ! empty( $user->user_email ) ) {
+				$where_clauses[] = 'LOWER(c.email) = LOWER(%s)';
+				$where_params[]  = $user->user_email;
+			}
+
+			$linked_cust_id = (int) get_user_meta( $user->ID, 'vpdl_customer_id', true );
+			if ( $linked_cust_id > 0 ) {
+				$where_clauses[] = 'i.customer_id = %d';
+				$where_params[]  = $linked_cust_id;
+			}
+
+			$sql = "SELECT {$select_cols} FROM {$t_inv} i {$joins}";
+			if ( ! empty( $where_clauses ) && ! current_user_can( 'manage_options' ) ) {
+				$sql .= ' WHERE (' . implode( ' OR ', $where_clauses ) . ')';
+			}
+			$sql .= ' ORDER BY i.id DESC LIMIT 100';
+
+			$db_invoices = ! empty( $where_params ) && ! current_user_can( 'manage_options' )
+				? $wpdb->get_results( $wpdb->prepare( $sql, $where_params ) )
+				: $wpdb->get_results( $sql );
+
+			if ( is_array( $db_invoices ) ) {
+				foreach ( $db_invoices as $inv ) {
+					$decoded_items = json_decode( (string) ( $inv->items_json ?? '' ), true );
+					$clean_items   = array();
+					$scheme_names  = array();
+
+					if ( is_array( $decoded_items ) ) {
+						foreach ( $decoded_items as $it ) {
+							$desc = (string) ( $it['description'] ?? ( $it['desc'] ?? '' ) );
+							$qty  = (float) ( $it['quantity'] ?? ( $it['qty'] ?? 1 ) );
+							$up   = (float) ( $it['unit_price'] ?? ( $it['price'] ?? 0 ) );
+							$tot  = isset( $it['total'] ) ? (float) $it['total'] : ( $qty * $up );
+							if ( '' !== $desc ) {
+								$scheme_names[] = $desc;
+							}
+							$clean_items[] = array(
+								'description' => '' !== $desc ? $desc : __( 'Consultancy Service', 'vpdl-theme' ),
+								'quantity'    => $qty,
+								'unit_price'  => $up,
+								'total'       => $tot,
+							);
+						}
+					}
+
+					$amount_num = (float) ( $inv->grand_total ?? 0 );
+					$token      = (string) ( $inv->access_token ?? '' );
+					$pdf_url    = '' !== $token
+						? add_query_arg(
+							array(
+								'vpdl_view'    => 'invoice',
+								'token'        => rawurlencode( $token ),
+								'autodownload' => '1',
+							),
+							home_url( '/' )
+						)
+						: '';
+					$view_url   = '' !== $token
+						? add_query_arg(
+							array(
+								'vpdl_view' => 'invoice',
+								'token'     => rawurlencode( $token ),
+							),
+							home_url( '/' )
+						)
+						: '';
+
+					$rec_token   = (string) ( $inv->receipt_token ?? '' );
+					$receipt_url = '' !== $rec_token
+						? add_query_arg(
+							array(
+								'vpdl_view'    => 'receipt',
+								'token'        => rawurlencode( $rec_token ),
+								'autodownload' => '1',
+							),
+							home_url( '/' )
+						)
+						: '';
+
+					$rows_out[] = array(
+						'id'           => (int) ( $inv->id ?? 0 ),
+						'number'       => (string) ( $inv->invoice_number ?? '' ),
+						'scheme'       => ! empty( $scheme_names ) ? implode( ', ', array_slice( $scheme_names, 0, 2 ) ) : (string) ( $inv->site_address ?? __( 'Engineering & Planning Services', 'vpdl-theme' ) ),
+						'date'         => ! empty( $inv->created_at ) ? substr( (string) $inv->created_at, 0, 10 ) : '',
+						'currency'     => $default_curr,
+						'subtotal'     => (float) ( $inv->subtotal ?? 0 ),
+						'vat_amount'   => (float) ( $inv->vat_amount ?? 0 ),
+						'amount_num'   => $amount_num,
+						'amount_text'  => $default_curr . number_format_i18n( $amount_num, 2 ),
+						'status'       => (string) ( $inv->payment_status ?? 'Unpaid' ),
+						'client_name'  => (string) ( $inv->customer_name ?? ( $user->display_name ?: $user->user_email ) ),
+						'site_address' => (string) ( $inv->site_address ?? '' ),
+						'postcode'     => (string) ( $inv->postcode ?? '' ),
+						'items'        => $clean_items,
+						'pdf_url'      => $pdf_url,
+						'view_url'     => $view_url,
+						'receipt_url'  => $receipt_url,
+						'receipt_num'  => (string) ( $inv->receipt_number ?? '' ),
+					);
+				}
+			}
+		}
+		// phpcs:enable
+	}
+
+	// Optional REST API fallback if Pulse is hosted on a remote endpoint.
+	if ( empty( $rows_out ) && defined( 'VPDL_PULSE_API_URL' ) && defined( 'VPDL_SHARED_API_KEY' ) && VPDL_PULSE_API_URL && VPDL_SHARED_API_KEY ) {
+		$api_url = add_query_arg(
+			array(
+				'resource' => 'invoices',
+				'limit'    => 50,
+			),
+			untrailingslashit( VPDL_PULSE_API_URL ) . '/wp-json/pulse/v1/pulse-data'
+		);
+
+		$resp = wp_remote_get(
+			$api_url,
+			array(
+				'timeout' => 10,
+				'headers' => array(
+					'X-VPDL-API-Key' => (string) VPDL_SHARED_API_KEY,
+					'Accept'         => 'application/json',
+				),
+			)
+		);
+
+		if ( ! is_wp_error( $resp ) && wp_remote_retrieve_response_code( $resp ) >= 200 && wp_remote_retrieve_response_code( $resp ) < 300 ) {
+			$body = json_decode( wp_remote_retrieve_body( $resp ), true );
+			$curr = ! empty( $body['currency'] ) ? (string) $body['currency'] : $default_curr;
+			if ( ! empty( $body['invoices'] ) && is_array( $body['invoices'] ) ) {
+				foreach ( $body['invoices'] as $remote_inv ) {
+					$amt = (float) ( $remote_inv['grand_total'] ?? 0 );
+					$rows_out[] = array(
+						'id'          => (int) ( $remote_inv['id'] ?? 0 ),
+						'number'      => (string) ( $remote_inv['invoice_number'] ?? '' ),
+						'scheme'      => __( 'Pulse Billing Record', 'vpdl-theme' ),
+						'date'        => ! empty( $remote_inv['created_at'] ) ? substr( (string) $remote_inv['created_at'], 0, 10 ) : '',
+						'currency'    => $curr,
+						'subtotal'    => (float) ( $remote_inv['subtotal'] ?? 0 ),
+						'vat_amount'  => (float) ( $remote_inv['vat_amount'] ?? 0 ),
+						'amount_num'  => $amt,
+						'amount_text' => $curr . number_format_i18n( $amt, 2 ),
+						'status'      => (string) ( $remote_inv['payment_status'] ?? 'Unpaid' ),
+						'client_name' => (string) ( $remote_inv['customer_name'] ?? ( $user->display_name ?: $user->user_email ) ),
+						'items'       => array(),
+						'pdf_url'     => '',
+						'view_url'    => '',
+						'receipt_url' => '',
+						'receipt_num' => '',
+					);
+				}
+			}
+		}
+	}
+
+	return $rows_out;
+};
+
+$pulse_cfg  = $vpdl_get_dynamic_pulse_settings();
 $auth_state = array(
 	'type'       => '',
 	'message'    => '',
@@ -175,7 +411,6 @@ $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $por
 	);
 };
 
-// Standard POST fallback handler for logged-out login/registration.
 if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 	$portal_action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
 	if ( in_array( $portal_action, array( 'login', 'register' ), true ) ) {
@@ -198,12 +433,10 @@ $invoices       = array();
 $total_invoiced = 0.0;
 $total_paid     = 0.0;
 $total_pending  = 0.0;
-$primary_curr   = '£';
+$primary_curr   = $pulse_cfg['currency'];
 
 if ( is_user_logged_in() && $current_user ) {
-	$invoices = function_exists( 'vpdl_get_client_portal_invoices' )
-		? vpdl_get_client_portal_invoices( $current_user->ID )
-		: array();
+	$invoices = $vpdl_fetch_dynamic_client_invoices( $current_user, $pulse_cfg['currency'] );
 
 	foreach ( $invoices as $inv ) {
 		if ( ! empty( $inv['currency'] ) ) {
@@ -218,6 +451,8 @@ if ( is_user_logged_in() && $current_user ) {
 		}
 	}
 }
+
+$has_bank_details = ( '' !== $pulse_cfg['bank_name'] || '' !== $pulse_cfg['bank_acc_no'] || '' !== $pulse_cfg['bank_sort_code'] || '' !== $pulse_cfg['bank_iban'] );
 
 get_header();
 ?>
@@ -268,6 +503,7 @@ get_header();
 		border: 1px solid rgba(2, 132, 199, 0.35);
 		background: rgba(2, 132, 199, 0.08);
 		color: inherit;
+		text-decoration: none;
 		font-size: 12.5px;
 		font-weight: 600;
 		cursor: pointer;
@@ -275,6 +511,24 @@ get_header();
 	}
 	.portal-view-btn:hover {
 		background: rgba(2, 132, 199, 0.18);
+	}
+	.portal-pdf-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		border-radius: 8px;
+		border: 1px solid rgba(2, 132, 199, 0.45);
+		background: #0284c7;
+		color: #ffffff;
+		text-decoration: none;
+		font-size: 12px;
+		font-weight: 700;
+		cursor: pointer;
+		transition: all 0.15s ease;
+	}
+	.portal-pdf-btn:hover {
+		background: #0369a1;
 	}
 	.portal-modal-backdrop {
 		position: fixed;
@@ -289,7 +543,7 @@ get_header();
 	}
 	.portal-modal-box {
 		width: 100%;
-		max-width: 680px;
+		max-width: 700px;
 		max-height: 90vh;
 		overflow-y: auto;
 		background: #ffffff;
@@ -306,6 +560,17 @@ get_header();
 		padding-bottom: 14px;
 		border-bottom: 1px solid #e2e8f0;
 		margin-bottom: 18px;
+	}
+	.portal-modal-brand {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.portal-modal-logo {
+		max-height: 44px;
+		max-width: 120px;
+		width: auto;
+		object-fit: contain;
 	}
 	.portal-modal-close {
 		background: #f1f5f9;
@@ -385,7 +650,15 @@ get_header();
 			<div class="container hero-container" data-reveal>
 				<div class="hero-kicker-pill">
 					<span class="kicker-dot" aria-hidden="true"></span>
-					<span><?php esc_html_e( 'VPDL Client Access · Account & Billing Desk', 'vpdl-theme' ); ?></span>
+					<span>
+						<?php
+						printf(
+							/* translators: %s: dynamic business name */
+							esc_html__( '%s · Account & Billing Desk', 'vpdl-theme' ),
+							esc_html( $pulse_cfg['business_name'] )
+						);
+						?>
+					</span>
 				</div>
 				<?php if ( ! is_user_logged_in() ) : ?>
 					<h1>
@@ -406,7 +679,7 @@ get_header();
 						);
 						?>
 					</h1>
-					<p class="hero-lead"><?php esc_html_e( 'Switch between your account information, security password settings, and backend invoices.', 'vpdl-theme' ); ?></p>
+					<p class="hero-lead"><?php esc_html_e( 'Switch between your account information, security password settings, and live invoices & PDFs.', 'vpdl-theme' ); ?></p>
 				<?php endif; ?>
 			</div>
 		</section>
@@ -426,13 +699,21 @@ get_header();
 					<div>
 						<span class="mono-tag mono-tag-dark-glass mb-12"><?php esc_html_e( 'Account Access', 'vpdl-theme' ); ?></span>
 						<h2><?php esc_html_e( 'STREAMLINED CLIENT ACCESS.', 'vpdl-theme' ); ?></h2>
-						<p><?php esc_html_e( 'Access your client profile, inspect your invoices, and stay connected with Volume Planning & Developments Ltd.', 'vpdl-theme' ); ?></p>
+						<p>
+							<?php
+							printf(
+								/* translators: %s: dynamic business name */
+								esc_html__( 'Access your client profile, inspect your live invoices & PDFs, and stay connected with %s.', 'vpdl-theme' ),
+								esc_html( $pulse_cfg['business_name'] )
+							);
+							?>
+						</p>
 					</div>
 
 					<ul class="portal-aside-features">
 						<li>
 							<span class="portal-check" aria-hidden="true">✓</span>
-							<span><?php esc_html_e( 'Instant access to your invoices & payment status', 'vpdl-theme' ); ?></span>
+							<span><?php esc_html_e( 'Instant access to live invoices, PDFs & payment status', 'vpdl-theme' ); ?></span>
 						</li>
 						<li>
 							<span class="portal-check" aria-hidden="true">✓</span>
@@ -444,10 +725,14 @@ get_header();
 						</li>
 					</ul>
 
-					<div class="portal-aside-foot">
-						<small><?php esc_html_e( 'Direct Practice Desk', 'vpdl-theme' ); ?></small>
-						<a href="tel:+443333445807">+44 (0) 3333 44 5807</a>
-					</div>
+					<?php if ( '' !== $pulse_cfg['phone'] ) : ?>
+						<div class="portal-aside-foot">
+							<small><?php esc_html_e( 'Direct Practice Desk', 'vpdl-theme' ); ?></small>
+							<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $pulse_cfg['phone'] ) ); ?>">
+								<?php echo esc_html( $pulse_cfg['phone'] ); ?>
+							</a>
+						</div>
+					<?php endif; ?>
 				</aside>
 
 				<div class="portal-auth-card">
@@ -569,7 +854,7 @@ get_header();
 								id="portalRegName"
 								name="client_name"
 								autocomplete="name"
-								placeholder="<?php esc_attr_e( 'e.g. David Jenkins', 'vpdl-theme' ); ?>"
+								placeholder="<?php esc_attr_e( 'Your full name', 'vpdl-theme' ); ?>"
 							>
 						</div>
 
@@ -661,14 +946,15 @@ get_header();
 							);
 							?>
 						</h2>
-						<p class="portal-dash-sub"><?php esc_html_e( 'Manage your account information & password, or inspect your full invoices.', 'vpdl-theme' ); ?></p>
+						<p class="portal-dash-sub"><?php esc_html_e( 'Manage your account information & password, or inspect and download your live invoices & PDFs.', 'vpdl-theme' ); ?></p>
 					</div>
 					<div class="portal-dash-actions">
-						<a href="<?php echo esc_url( home_url( '/quote-calculator' ) ); ?>" class="btn-calc-fast">
-							<span><?php esc_html_e( 'New Estimate', 'vpdl-theme' ); ?></span>
-							<span class="calc-pill-time">60s</span>
-							<i aria-hidden="true">↗</i>
-						</a>
+						<?php if ( '' !== $pulse_cfg['quote_calc_page'] ) : ?>
+							<a href="<?php echo esc_url( $pulse_cfg['quote_calc_page'] ); ?>" class="btn-calc-fast">
+								<span><?php esc_html_e( 'New Estimate', 'vpdl-theme' ); ?></span>
+								<i aria-hidden="true">↗</i>
+							</a>
+						<?php endif; ?>
 						<a href="<?php echo esc_url( $logout_url ); ?>" class="btn-ghost-dark">
 							<span><?php esc_html_e( 'Log Out', 'vpdl-theme' ); ?></span>
 						</a>
@@ -696,7 +982,7 @@ get_header();
 						aria-controls="portalTabInvoices"
 						data-portal-tab="portalTabInvoices"
 					>
-						<span><?php esc_html_e( 'Invoices', 'vpdl-theme' ); ?></span>
+						<span><?php esc_html_e( 'Invoices & PDFs', 'vpdl-theme' ); ?></span>
 						<span class="portal-tab-badge"><?php echo esc_html( (string) count( $invoices ) ); ?></span>
 					</button>
 				</div>
@@ -784,15 +1070,17 @@ get_header();
 							</form>
 						</div>
 
-						<div class="portal-card-foot">
-							<a href="<?php echo esc_url( home_url( '/contact' ) ); ?>" class="portal-inline-link">
-								<?php esc_html_e( 'Need help with your account or details? Contact our team →', 'vpdl-theme' ); ?>
-							</a>
-						</div>
+						<?php if ( '' !== $pulse_cfg['contact_page_url'] ) : ?>
+							<div class="portal-card-foot">
+								<a href="<?php echo esc_url( $pulse_cfg['contact_page_url'] ); ?>" class="portal-inline-link">
+									<?php esc_html_e( 'Need help with your account or details? Contact our team →', 'vpdl-theme' ); ?>
+								</a>
+							</div>
+						<?php endif; ?>
 					</article>
 				</div>
 
-				<!-- TAB 2: BACKEND INVOICES WITH FULL DETAILS VIEW -->
+				<!-- TAB 2: LIVE PULSE INVOICES & PDF DOWNLOADS -->
 				<div class="portal-tab-panel" id="portalTabInvoices" role="tabpanel" aria-labelledby="tabBtnInvoices">
 					<div class="portal-metrics-grid">
 						<div class="portal-metric-card">
@@ -812,6 +1100,34 @@ get_header();
 							<strong><?php echo esc_html( (string) count( $invoices ) ); ?></strong>
 						</div>
 					</div>
+
+					<?php if ( $has_bank_details ) : ?>
+						<div class="portal-panel-card" style="margin-bottom: 18px; padding: 16px 20px;">
+							<div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; color: #0284c7;">
+								<?php esc_html_e( 'Bank Remittance Details', 'vpdl-theme' ); ?>
+							</div>
+							<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px;">
+								<?php if ( '' !== $pulse_cfg['bank_acc_name'] ) : ?>
+									<span><strong><?php esc_html_e( 'Account:', 'vpdl-theme' ); ?></strong> <?php echo esc_html( $pulse_cfg['bank_acc_name'] ); ?></span>
+								<?php endif; ?>
+								<?php if ( '' !== $pulse_cfg['bank_name'] ) : ?>
+									<span><strong><?php esc_html_e( 'Bank:', 'vpdl-theme' ); ?></strong> <?php echo esc_html( $pulse_cfg['bank_name'] ); ?></span>
+								<?php endif; ?>
+								<?php if ( '' !== $pulse_cfg['bank_sort_code'] ) : ?>
+									<span><strong><?php esc_html_e( 'Sort Code:', 'vpdl-theme' ); ?></strong> <code><?php echo esc_html( $pulse_cfg['bank_sort_code'] ); ?></code></span>
+								<?php endif; ?>
+								<?php if ( '' !== $pulse_cfg['bank_acc_no'] ) : ?>
+									<span><strong><?php esc_html_e( 'Account No:', 'vpdl-theme' ); ?></strong> <code><?php echo esc_html( $pulse_cfg['bank_acc_no'] ); ?></code></span>
+								<?php endif; ?>
+								<?php if ( '' !== $pulse_cfg['bank_iban'] ) : ?>
+									<span><strong><?php esc_html_e( 'IBAN:', 'vpdl-theme' ); ?></strong> <code><?php echo esc_html( $pulse_cfg['bank_iban'] ); ?></code></span>
+								<?php endif; ?>
+								<?php if ( '' !== $pulse_cfg['bank_swift'] ) : ?>
+									<span><strong><?php esc_html_e( 'SWIFT:', 'vpdl-theme' ); ?></strong> <code><?php echo esc_html( $pulse_cfg['bank_swift'] ); ?></code></span>
+								<?php endif; ?>
+							</div>
+						</div>
+					<?php endif; ?>
 
 					<article class="portal-panel-card">
 						<div class="portal-panel-top">
@@ -836,37 +1152,68 @@ get_header();
 										<th><?php esc_html_e( 'Issued', 'vpdl-theme' ); ?></th>
 										<th><?php esc_html_e( 'Amount', 'vpdl-theme' ); ?></th>
 										<th><?php esc_html_e( 'Status', 'vpdl-theme' ); ?></th>
-										<th><?php esc_html_e( 'Details', 'vpdl-theme' ); ?></th>
+										<th><?php esc_html_e( 'Details & PDF', 'vpdl-theme' ); ?></th>
 									</tr>
 								</thead>
 								<tbody>
-									<?php foreach ( $invoices as $idx => $inv ) : ?>
-										<?php
-										$status_label = isset( $inv['status'] ) ? $inv['status'] : 'Pending';
-										$is_paid      = 'paid' === strtolower( $status_label );
-										$inv_json_val = wp_json_encode( $inv );
-										?>
+									<?php if ( empty( $invoices ) ) : ?>
 										<tr>
-											<td><strong><?php echo esc_html( $inv['number'] ); ?></strong></td>
-											<td><?php echo esc_html( $inv['scheme'] ); ?></td>
-											<td><?php echo esc_html( $inv['date'] ); ?></td>
-											<td><strong><?php echo esc_html( $inv['amount_text'] ); ?></strong></td>
-											<td>
-												<span class="portal-status-pill <?php echo $is_paid ? 'is-paid' : 'is-pending'; ?>">
-													<?php echo esc_html( $status_label ); ?>
-												</span>
-											</td>
-											<td>
-												<button
-													type="button"
-													class="portal-view-btn vpdl-open-invoice-modal"
-													data-invoice="<?php echo esc_attr( (string) $inv_json_val ); ?>"
-												>
-													<span><?php esc_html_e( 'View', 'vpdl-theme' ); ?></span>
-												</button>
+											<td colspan="6" style="text-align:center; padding:24px; opacity:0.75;">
+												<?php esc_html_e( 'No invoices found for your account yet.', 'vpdl-theme' ); ?>
 											</td>
 										</tr>
-									<?php endforeach; ?>
+									<?php else : ?>
+										<?php foreach ( $invoices as $inv ) : ?>
+											<?php
+											$status_label = isset( $inv['status'] ) ? $inv['status'] : 'Unpaid';
+											$is_paid      = 'paid' === strtolower( $status_label );
+											$inv_json_val = wp_json_encode( $inv );
+											$pdf_href     = ! empty( $inv['pdf_url'] ) ? (string) $inv['pdf_url'] : ( ! empty( $inv['view_url'] ) ? (string) $inv['view_url'] : '' );
+											?>
+											<tr>
+												<td><strong><?php echo esc_html( $inv['number'] ); ?></strong></td>
+												<td><?php echo esc_html( $inv['scheme'] ); ?></td>
+												<td><?php echo esc_html( $inv['date'] ); ?></td>
+												<td><strong><?php echo esc_html( $inv['amount_text'] ); ?></strong></td>
+												<td>
+													<span class="portal-status-pill <?php echo $is_paid ? 'is-paid' : 'is-pending'; ?>">
+														<?php echo esc_html( $status_label ); ?>
+													</span>
+												</td>
+												<td style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+													<button
+														type="button"
+														class="portal-view-btn vpdl-open-invoice-modal"
+														data-invoice="<?php echo esc_attr( (string) $inv_json_val ); ?>"
+													>
+														<span><?php esc_html_e( 'View', 'vpdl-theme' ); ?></span>
+													</button>
+
+													<?php if ( '' !== $pdf_href ) : ?>
+														<a
+															href="<?php echo esc_url( $pdf_href ); ?>"
+															target="_blank"
+															rel="noopener noreferrer"
+															class="portal-pdf-btn"
+														>
+															<span><?php esc_html_e( 'PDF', 'vpdl-theme' ); ?></span>
+														</a>
+													<?php endif; ?>
+
+													<?php if ( ! empty( $inv['receipt_url'] ) ) : ?>
+														<a
+															href="<?php echo esc_url( (string) $inv['receipt_url'] ); ?>"
+															target="_blank"
+															rel="noopener noreferrer"
+															class="portal-view-btn"
+														>
+															<span><?php esc_html_e( 'Receipt PDF', 'vpdl-theme' ); ?></span>
+														</a>
+													<?php endif; ?>
+												</td>
+											</tr>
+										<?php endforeach; ?>
+									<?php endif; ?>
 								</tbody>
 							</table>
 						</div>
@@ -876,13 +1223,18 @@ get_header();
 		<?php endif; ?>
 	</section>
 
-	<!-- FULL INVOICE DETAILS MODAL -->
+	<!-- FULL INVOICE DETAILS MODAL (DYNAMIC BRANDING & PDF LINK) -->
 	<div id="vpdlInvoiceModal" class="portal-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="vpdlModalTitle">
 		<div class="portal-modal-box">
 			<div class="portal-modal-header">
-				<div>
-					<h3 id="vpdlModalTitle" style="margin:0; font-size:19px; font-weight:800;"><?php esc_html_e( 'Invoice Details', 'vpdl-theme' ); ?></h3>
-					<p id="vpdlModalSubtitle" style="margin:4px 0 0 0; font-size:12.5px; color:#64748b;"></p>
+				<div class="portal-modal-brand">
+					<?php if ( '' !== $pulse_cfg['logo_url'] ) : ?>
+						<img src="<?php echo esc_url( $pulse_cfg['logo_url'] ); ?>" alt="<?php echo esc_attr( $pulse_cfg['business_name'] ); ?>" class="portal-modal-logo">
+					<?php endif; ?>
+					<div>
+						<h3 id="vpdlModalTitle" style="margin:0; font-size:19px; font-weight:800;"><?php esc_html_e( 'Invoice Details', 'vpdl-theme' ); ?></h3>
+						<p id="vpdlModalSubtitle" style="margin:4px 0 0 0; font-size:12.5px; color:#64748b;"></p>
+					</div>
 				</div>
 				<button type="button" class="portal-modal-close" id="vpdlCloseModalBtn" aria-label="<?php esc_attr_e( 'Close invoice details', 'vpdl-theme' ); ?>">&times;</button>
 			</div>
@@ -903,7 +1255,10 @@ get_header();
 
 			<div class="portal-modal-totals" id="vpdlModalTotals"></div>
 
-			<div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+			<div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+				<a id="vpdlModalPdfLink" href="#" target="_blank" rel="noopener noreferrer" class="portal-pdf-btn is-hidden" style="padding:9px 16px;">
+					<span><?php esc_html_e( 'Download PDF', 'vpdl-theme' ); ?></span>
+				</a>
 				<button type="button" class="portal-view-btn" onclick="window.print();">
 					<span><?php esc_html_e( 'Print Invoice', 'vpdl-theme' ); ?></span>
 				</button>
@@ -919,6 +1274,7 @@ get_header();
 document.addEventListener('DOMContentLoaded', function () {
 	var ajaxUrl          = '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
 	var portalUrl        = '<?php echo esc_url( $portal_url ); ?>';
+	var defaultCurr      = '<?php echo esc_js( $pulse_cfg['currency'] ); ?>';
 	var loginBtn         = document.getElementById('showLoginFormBtn');
 	var registerBtn      = document.getElementById('showRegisterFormBtn');
 	var inlineToRegBtn   = document.getElementById('inlineSwitchToRegister');
@@ -1091,7 +1447,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
-	// Password update form handler
 	if (pwdForm) {
 		pwdForm.addEventListener('submit', function (e) {
 			e.preventDefault();
@@ -1147,35 +1502,35 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
-	// Invoice Full Details Modal
 	var modal       = document.getElementById('vpdlInvoiceModal');
 	var modalTitle  = document.getElementById('vpdlModalTitle');
 	var modalSub    = document.getElementById('vpdlModalSubtitle');
 	var modalMeta   = document.getElementById('vpdlModalMeta');
 	var modalBody   = document.getElementById('vpdlModalItemsBody');
 	var modalTotals = document.getElementById('vpdlModalTotals');
+	var modalPdf    = document.getElementById('vpdlModalPdfLink');
 	var closeBtn    = document.getElementById('vpdlCloseModalBtn');
 	var doneBtn     = document.getElementById('vpdlModalDoneBtn');
 
 	function formatMoney(curr, num) {
 		var val = Number(num || 0);
-		return (curr || '£') + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+		return (curr || defaultCurr) + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	}
 
 	function openInvoiceModal(inv) {
 		if (!modal || !inv) return;
-		var curr = inv.currency || '£';
+		var curr = inv.currency || defaultCurr;
 		modalTitle.textContent = '<?php echo esc_js( __( 'Invoice', 'vpdl-theme' ) ); ?> ' + (inv.number || '');
 		modalSub.textContent   = inv.scheme || '';
 
 		modalMeta.innerHTML =
 			'<div><strong><?php echo esc_js( __( 'Client:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.client_name || '') + '</div>' +
 			'<div><strong><?php echo esc_js( __( 'Issued Date:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.date || '') + '</div>' +
-			'<div><strong><?php echo esc_js( __( 'Status:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.status || 'Pending') + '</div>' +
+			'<div><strong><?php echo esc_js( __( 'Status:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.status || 'Unpaid') + '</div>' +
 			'<div><strong><?php echo esc_js( __( 'Total Amount:', 'vpdl-theme' ) ); ?></strong> ' + escText(inv.amount_text || formatMoney(curr, inv.amount_num)) + '</div>';
 
 		var items = Array.isArray(inv.items) && inv.items.length ? inv.items : [{
-			description: inv.scheme || 'Service Item',
+			description: inv.scheme || '<?php echo esc_js( __( 'Service Item', 'vpdl-theme' ) ); ?>',
 			quantity: 1,
 			unit_price: inv.subtotal || inv.amount_num || 0,
 			total: inv.subtotal || inv.amount_num || 0
@@ -1198,6 +1553,17 @@ document.addEventListener('DOMContentLoaded', function () {
 			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'Subtotal:', 'vpdl-theme' ) ); ?></span><strong>' + escText(formatMoney(curr, sub)) + '</strong></div>' +
 			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'VAT:', 'vpdl-theme' ) ); ?></span><strong>' + escText(formatMoney(curr, vat)) + '</strong></div>' +
 			'<div class="portal-modal-total-line portal-modal-grand"><span><?php echo esc_js( __( 'Grand Total:', 'vpdl-theme' ) ); ?></span><span>' + escText(formatMoney(curr, tot)) + '</span></div>';
+
+		if (modalPdf) {
+			var pdfHref = inv.pdf_url || inv.view_url || '';
+			if (pdfHref) {
+				modalPdf.setAttribute('href', pdfHref);
+				modalPdf.classList.remove('is-hidden');
+			} else {
+				modalPdf.setAttribute('href', '#');
+				modalPdf.classList.add('is-hidden');
+			}
+		}
 
 		modal.classList.remove('is-hidden');
 	}
