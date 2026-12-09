@@ -369,7 +369,7 @@ function vpdl_handle_client_portal_auth() {
 }
 
 /**
- * 1. Register REST API endpoint on planning.vpdl.com to share theme data.
+ * 1. Register REST API endpoint on planning.vpdl.co.uk to share theme data.
  *
  * @return void
  */
@@ -440,10 +440,14 @@ function planning_vpdl_get_public_post_meta( $post_id ) {
 
 	$clean_meta = array();
 	foreach ( $raw_meta as $key => $values ) {
-		if ( is_string( $key ) && 0 === strpos( $key, '_' ) ) {
+		if ( ! is_string( $key ) || 0 === strpos( $key, '_' ) ) {
 			continue;
 		}
-		$clean_meta[ $key ] = $values;
+		if ( is_array( $values ) && 1 === count( $values ) ) {
+			$clean_meta[ $key ] = maybe_unserialize( $values[0] );
+		} else {
+			$clean_meta[ $key ] = array_map( 'maybe_unserialize', (array) $values );
+		}
 	}
 
 	return $clean_meta;
@@ -515,4 +519,68 @@ function planning_vpdl_get_theme_data_callback( $request ) {
 		),
 		200
 	);
+}
+
+/**
+ * 4. Helper to fetch data from pulse.vpdl.co.uk plugin REST API (with caching).
+ *
+ * @param string $endpoint_path Relative REST path under pulse/v1 (e.g. '/pulse-data').
+ * @param array  $query_args    Optional query parameters.
+ * @param int    $cache_ttl     Cache duration in seconds (default 60s).
+ * @return array|WP_Error
+ */
+function planning_vpdl_fetch_pulse_data( $endpoint_path = '/pulse-data', $query_args = array(), $cache_ttl = 60 ) {
+	$pulse_base_url = defined( 'VPDL_PULSE_SITE_URL' )
+		? untrailingslashit( VPDL_PULSE_SITE_URL )
+		: 'https://pulse.vpdl.co.uk';
+
+	$api_key = defined( 'VPDL_SHARED_API_KEY' ) ? (string) VPDL_SHARED_API_KEY : '';
+	if ( empty( $api_key ) ) {
+		return new WP_Error( 'missing_api_key', __( 'VPDL_SHARED_API_KEY is not defined.', 'vpdl-theme' ) );
+	}
+
+	$url = $pulse_base_url . '/wp-json/pulse/v1/' . ltrim( $endpoint_path, '/' );
+	if ( ! empty( $query_args ) && is_array( $query_args ) ) {
+		$url = add_query_arg( $query_args, $url );
+	}
+
+	$cache_key = 'vpdl_pulse_' . md5( $url );
+	if ( $cache_ttl > 0 ) {
+		$cached = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+	}
+
+	$response = wp_remote_get(
+		$url,
+		array(
+			'timeout' => 15,
+			'headers' => array(
+				'X-VPDL-API-Key' => $api_key,
+				'Accept'         => 'application/json',
+			),
+		)
+	);
+
+	if ( is_wp_error( $response ) ) {
+		return $response;
+	}
+
+	$code = wp_remote_retrieve_response_code( $response );
+	$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+	if ( $code < 200 || $code >= 300 ) {
+		return new WP_Error(
+			'pulse_api_error',
+			sprintf( __( 'Pulse API returned status %d.', 'vpdl-theme' ), $code ),
+			array( 'status' => $code, 'body' => $body )
+		);
+	}
+
+	if ( $cache_ttl > 0 ) {
+		set_transient( $cache_key, $body, $cache_ttl );
+	}
+
+	return is_array( $body ) ? $body : array();
 }
