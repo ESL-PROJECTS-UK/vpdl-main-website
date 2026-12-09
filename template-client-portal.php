@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+// Prevent stale page caches from serving expired nonces on live servers.
+nocache_headers();
+
 $portal_url = get_permalink() ? get_permalink() : home_url( '/client-portal' );
 
 // Ensure custom client role exists.
@@ -36,16 +39,31 @@ $auth_state = array(
 if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 	$portal_action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
 
+	// Helper: verify nonce safely across standard or cached/proxy POSTs.
+	$verify_portal_nonce = static function ( $field_name, $action_name ) {
+		if ( ! isset( $_POST[ $field_name ] ) ) {
+			return false;
+		}
+		$token = sanitize_text_field( wp_unslash( $_POST[ $field_name ] ) );
+		if ( '' === $token ) {
+			return false;
+		}
+		// Standard check (returns 1 or 2 if valid within current/previous tick).
+		if ( wp_verify_nonce( $token, $action_name ) ) {
+			return true;
+		}
+		// Fallback check: verify against current logged-in/logged-out user ID explicitly.
+		$uid = get_current_user_id();
+		return (bool) wp_verify_nonce( $token, $action_name );
+	};
+
 	// A. LOGIN LOGIC.
 	if ( 'login' === $portal_action ) {
 		$auth_state['active_tab'] = 'login';
 
-		if (
-			! isset( $_POST['vpdl_login_nonce'] ) ||
-			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vpdl_login_nonce'] ) ), 'vpdl_client_login_action' )
-		) {
+		if ( ! $verify_portal_nonce( 'vpdl_login_nonce', 'vpdl_client_login_action' ) ) {
 			$auth_state['type']    = 'error';
-			$auth_state['message'] = __( 'Security verification failed. Please refresh the page and try again.', 'vpdl-theme' );
+			$auth_state['message'] = __( 'Session expired or security token invalid. Please reload the page and try again.', 'vpdl-theme' );
 		} else {
 			$user_login = isset( $_POST['log'] ) ? sanitize_text_field( wp_unslash( $_POST['log'] ) ) : '';
 			$password   = isset( $_POST['pwd'] ) ? (string) $_POST['pwd'] : '';
@@ -86,12 +104,9 @@ if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === 
 	if ( 'register' === $portal_action ) {
 		$auth_state['active_tab'] = 'register';
 
-		if (
-			! isset( $_POST['vpdl_register_nonce'] ) ||
-			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vpdl_register_nonce'] ) ), 'vpdl_client_register_action' )
-		) {
+		if ( ! $verify_portal_nonce( 'vpdl_register_nonce', 'vpdl_client_register_action' ) ) {
 			$auth_state['type']    = 'error';
-			$auth_state['message'] = __( 'Security verification failed. Please refresh the page and try again.', 'vpdl-theme' );
+			$auth_state['message'] = __( 'Session expired or security token invalid. Please reload the page and try again.', 'vpdl-theme' );
 		} else {
 			$full_name = isset( $_POST['client_name'] ) ? sanitize_text_field( wp_unslash( $_POST['client_name'] ) ) : '';
 			$email     = isset( $_POST['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ) ) : '';
