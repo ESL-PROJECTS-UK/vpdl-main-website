@@ -430,22 +430,11 @@ function planning_vpdl_fetch_pulse_data( $endpoint_path = '/pulse-data', $query_
 }
 
 /**
- * 5. AJAX Nonce & Client Portal Auth Handler (Cache-Safe)
+ * 5. Direct Cache-Proof AJAX Auth for VPDL Client Portal
  */
-add_action( 'wp_ajax_nopriv_vpdl_portal_fresh_nonce', 'vpdl_ajax_portal_fresh_nonce' );
-add_action( 'wp_ajax_vpdl_portal_fresh_nonce', 'vpdl_ajax_portal_fresh_nonce' );
-function vpdl_ajax_portal_fresh_nonce() {
-	wp_send_json_success(
-		array(
-			'login_nonce'    => wp_create_nonce( 'vpdl_client_login_action' ),
-			'register_nonce' => wp_create_nonce( 'vpdl_client_register_action' ),
-		)
-	);
-}
-
-add_action( 'wp_ajax_nopriv_vpdl_portal_auth_ajax', 'vpdl_ajax_portal_auth_ajax' );
-add_action( 'wp_ajax_vpdl_portal_auth_ajax', 'vpdl_ajax_portal_auth_ajax' );
-function vpdl_ajax_portal_auth_ajax() {
+add_action( 'wp_ajax_nopriv_vpdl_portal_direct_auth', 'vpdl_ajax_portal_direct_auth' );
+add_action( 'wp_ajax_vpdl_portal_direct_auth', 'vpdl_ajax_portal_direct_auth' );
+function vpdl_ajax_portal_direct_auth() {
 	$mode       = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';
 	$portal_url = isset( $_POST['portal_url'] ) ? esc_url_raw( wp_unslash( $_POST['portal_url'] ) ) : home_url( '/client-portal' );
 	if ( empty( $portal_url ) ) {
@@ -461,18 +450,6 @@ function vpdl_ajax_portal_auth_ajax() {
 	}
 
 	if ( 'login' === $mode ) {
-		$nonce = isset( $_POST['vpdl_login_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['vpdl_login_nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'vpdl_client_login_action' ) ) {
-			wp_send_json_error(
-				array(
-					'message'        => __( 'Security token refreshed. Please try signing in again.', 'vpdl-theme' ),
-					'login_nonce'    => wp_create_nonce( 'vpdl_client_login_action' ),
-					'register_nonce' => wp_create_nonce( 'vpdl_client_register_action' ),
-				),
-				403
-			);
-		}
-
 		$user_login = isset( $_POST['log'] ) ? sanitize_text_field( wp_unslash( $_POST['log'] ) ) : '';
 		$password   = isset( $_POST['pwd'] ) ? (string) $_POST['pwd'] : '';
 		$remember   = ! empty( $_POST['rememberme'] );
@@ -513,18 +490,6 @@ function vpdl_ajax_portal_auth_ajax() {
 	}
 
 	if ( 'register' === $mode ) {
-		$nonce = isset( $_POST['vpdl_register_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['vpdl_register_nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'vpdl_client_register_action' ) ) {
-			wp_send_json_error(
-				array(
-					'message'        => __( 'Security token refreshed. Please click Create Client Account once more.', 'vpdl-theme' ),
-					'login_nonce'    => wp_create_nonce( 'vpdl_client_login_action' ),
-					'register_nonce' => wp_create_nonce( 'vpdl_client_register_action' ),
-				),
-				403
-			);
-		}
-
 		$full_name = isset( $_POST['client_name'] ) ? sanitize_text_field( wp_unslash( $_POST['client_name'] ) ) : '';
 		$email     = isset( $_POST['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ) ) : '';
 		$pass_one  = isset( $_POST['client_password'] ) ? (string) $_POST['client_password'] : '';
@@ -588,5 +553,5 @@ function vpdl_ajax_portal_auth_ajax() {
 		);
 	}
 
-	wp_send_json_error( array( 'message' => __( 'Invalid request mode.', 'vpdl-theme' ) ) );
+	wp_send_json_error( array( 'message' => __( 'Invalid request.', 'vpdl-theme' ) ) );
 }

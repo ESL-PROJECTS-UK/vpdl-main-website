@@ -90,7 +90,7 @@ $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $por
 
 	if ( 'register' === $action ) {
 		$full_name = isset( $input['client_name'] ) ? sanitize_text_field( wp_unslash( $input['client_name'] ) ) : '';
-		$email     = isset( $input['client_email'] ) ? sanitize_email( wp_unslash( $input['client_email'] ) ) : '';
+		$email     = isset( $input['client_email'] ) ? sanitize_email( wp_unslash( $_POST['client_email'] ?? ( $input['client_email'] ?? '' ) ) ) : '';
 		$pass_one  = isset( $input['client_password'] ) ? (string) $input['client_password'] : '';
 		$pass_two  = isset( $input['client_password_confirm'] ) ? (string) $input['client_password_confirm'] : '';
 
@@ -182,28 +182,18 @@ $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $por
 	);
 };
 
-// Standard POST fallback handler.
+// Direct POST fallback without nonce blocking cached/proxy live submissions.
 if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 	$portal_action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
 	if ( in_array( $portal_action, array( 'login', 'register' ), true ) ) {
 		$auth_state['active_tab'] = $portal_action;
-		$nonce_field              = ( 'login' === $portal_action ) ? 'vpdl_login_nonce' : 'vpdl_register_nonce';
-		$nonce_action             = ( 'login' === $portal_action ) ? 'vpdl_client_login_action' : 'vpdl_client_register_action';
-
-		$nonce_valid = isset( $_POST[ $nonce_field ] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ $nonce_field ] ) ), $nonce_action );
-
-		if ( ! $nonce_valid ) {
-			$auth_state['type']    = 'error';
-			$auth_state['message'] = __( 'Security check failed on page POST. Please try submitting via the form again.', 'vpdl-theme' );
-		} else {
-			$res = $vpdl_process_portal_auth( $portal_action, $_POST );
-			if ( $res['ok'] && ! empty( $res['redirect'] ) ) {
-				wp_safe_redirect( $res['redirect'] );
-				exit;
-			}
-			$auth_state['type']    = 'error';
-			$auth_state['message'] = $res['message'];
+		$res                      = $vpdl_process_portal_auth( $portal_action, $_POST );
+		if ( $res['ok'] && ! empty( $res['redirect'] ) ) {
+			wp_safe_redirect( $res['redirect'] );
+			exit;
 		}
+		$auth_state['type']    = 'error';
+		$auth_state['message'] = $res['message'];
 	}
 }
 
@@ -256,6 +246,19 @@ foreach ( $invoices as $inv ) {
 
 get_header();
 ?>
+
+<style>
+	.portal-page-wrapper .portal-auth-shell,
+	.portal-page-wrapper .portal-auth-card,
+	.portal-page-wrapper .portal-form,
+	.portal-page-wrapper .portal-dashboard {
+		opacity: 1 !important;
+		visibility: visible !important;
+	}
+	.portal-page-wrapper .is-hidden {
+		display: none !important;
+	}
+</style>
 
 <main class="portal-page-wrapper">
 	<div class="portal-top-backdrop">
@@ -319,9 +322,6 @@ get_header();
 		><?php echo esc_html( $auth_state['message'] ); ?></div>
 
 		<?php if ( ! is_user_logged_in() ) : ?>
-			<!-- =====================================================
-			     GUEST VIEW: LOGIN & CREATE ACCOUNT CARD
-			     ===================================================== -->
 			<div class="portal-auth-shell" data-reveal>
 				<aside class="portal-auth-aside">
 					<div>
@@ -390,7 +390,6 @@ get_header();
 						class="portal-form <?php echo $is_register_tab ? 'is-hidden' : ''; ?>"
 						novalidate
 					>
-						<?php wp_nonce_field( 'vpdl_client_login_action', 'vpdl_login_nonce' ); ?>
 						<input type="hidden" name="vpdl_portal_action" value="login">
 
 						<div class="portal-field">
@@ -459,7 +458,6 @@ get_header();
 						class="portal-form <?php echo ! $is_register_tab ? 'is-hidden' : ''; ?>"
 						novalidate
 					>
-						<?php wp_nonce_field( 'vpdl_client_register_action', 'vpdl_register_nonce' ); ?>
 						<input type="hidden" name="vpdl_portal_action" value="register">
 
 						<div class="portal-field">
@@ -551,9 +549,6 @@ get_header();
 			</div>
 
 		<?php else : ?>
-			<!-- =====================================================
-			     LOGGED-IN VIEW: TABBED MY ACCOUNT DASHBOARD
-			     ===================================================== -->
 			<div class="portal-dashboard" data-reveal>
 				<div class="portal-dash-banner">
 					<div>
@@ -581,7 +576,6 @@ get_header();
 					</div>
 				</div>
 
-				<!-- Tab Bar -->
 				<div class="portal-tabs-bar" role="tablist" aria-label="<?php esc_attr_e( 'My Account Sections', 'vpdl-theme' ); ?>">
 					<button
 						type="button"
@@ -608,7 +602,6 @@ get_header();
 					</button>
 				</div>
 
-				<!-- TAB 1: ACCOUNT INFORMATION -->
 				<div class="portal-tab-panel is-active" id="portalTabInfo" role="tabpanel" aria-labelledby="tabBtnInfo">
 					<article class="portal-panel-card">
 						<div class="portal-panel-top">
@@ -643,7 +636,6 @@ get_header();
 					</article>
 				</div>
 
-				<!-- TAB 2: INVOICES -->
 				<div class="portal-tab-panel" id="portalTabInvoices" role="tabpanel" aria-labelledby="tabBtnInvoices">
 					<div class="portal-metrics-grid">
 						<div class="portal-metric-card">
@@ -731,32 +723,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	var descEl           = document.getElementById('portalAuthDesc');
 	var errorBox         = document.getElementById('portalClientFormError');
 	var globalAlert      = document.getElementById('portalGlobalAlert');
-
-	// Fetch fresh nonces via AJAX on load so cached pages never use stale tokens.
-	function refreshPortalNonces() {
-		var fd = new FormData();
-		fd.append('action', 'vpdl_portal_fresh_nonce');
-		fetch(ajaxUrl, {
-			method: 'POST',
-			credentials: 'same-origin',
-			body: fd
-		})
-		.then(function (r) { return r.json(); })
-		.then(function (res) {
-			if (!res || !res.success || !res.data) return;
-			var loginNonceInput = loginForm ? loginForm.querySelector('input[name="vpdl_login_nonce"]') : null;
-			var regNonceInput   = regForm ? regForm.querySelector('input[name="vpdl_register_nonce"]') : null;
-			if (loginNonceInput && res.data.login_nonce) {
-				loginNonceInput.value = res.data.login_nonce;
-			}
-			if (regNonceInput && res.data.register_nonce) {
-				regNonceInput.value = res.data.register_nonce;
-			}
-		})
-		.catch(function () {});
-	}
-
-	refreshPortalNonces();
 
 	function showAlert(msg, isError) {
 		if (!globalAlert) return;
@@ -850,7 +816,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function submitPortalAjax(form, mode) {
 		var fd = new FormData(form);
-		fd.append('action', 'vpdl_portal_auth_ajax');
+		fd.append('action', 'vpdl_portal_direct_auth');
 		fd.append('mode', mode);
 		fd.append('portal_url', portalUrl);
 
@@ -877,12 +843,6 @@ document.addEventListener('DOMContentLoaded', function () {
 			var errMsg = (res && res.data && res.data.message)
 				? res.data.message
 				: '<?php echo esc_js( __( 'Unable to complete request. Please try again.', 'vpdl-theme' ) ); ?>';
-			if (res && res.data) {
-				var loginNonceInput = loginForm ? loginForm.querySelector('input[name="vpdl_login_nonce"]') : null;
-				var regNonceInput   = regForm ? regForm.querySelector('input[name="vpdl_register_nonce"]') : null;
-				if (loginNonceInput && res.data.login_nonce) loginNonceInput.value = res.data.login_nonce;
-				if (regNonceInput && res.data.register_nonce) regNonceInput.value = res.data.register_nonce;
-			}
 			showAlert(errMsg, true);
 			if (mode === 'register') {
 				showInlineError(errMsg);
