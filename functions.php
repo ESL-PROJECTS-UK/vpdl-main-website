@@ -52,47 +52,212 @@ function vpdl_get_client_portal_url() {
 }
 
 /**
- * Helper to retrieve client invoices (scalable for CPT/user meta later).
+ * Helper: Match a backend invoice record against the current client user.
+ *
+ * @param array        $inv_arr Invoice row array from Pulse API.
+ * @param WP_User|null $user    Current logged-in user object.
+ * @return bool
+ */
+function vpdl_invoice_matches_client_user( array $inv_arr, $user ) {
+	if ( ! $user || ! is_a( $user, 'WP_User' ) || 0 === (int) $user->ID ) {
+		return false;
+	}
+
+	$user_email = strtolower( trim( (string) $user->user_email ) );
+	$user_name  = strtolower( trim( (string) $user->display_name ) );
+	$user_login = strtolower( trim( (string) $user->user_login ) );
+
+	$inv_email = strtolower( trim( (string) ( $inv_arr['customer_email'] ?? $inv_arr['email'] ?? '' ) ) );
+	$inv_name  = strtolower( trim( (string) ( $inv_arr['customer_name'] ?? '' ) ) );
+
+	if ( '' !== $user_email && '' !== $inv_email && $inv_email === $user_email ) {
+		return true;
+	}
+
+	if ( '' !== $inv_name && ( ( '' !== $user_name && $inv_name === $user_name ) || ( '' !== $user_login && $inv_name === $user_login ) ) ) {
+		return true;
+	}
+
+	if ( '' === $inv_email && user_can( $user, 'manage_options' ) ) {
+		return true;
+	}
+
+	return false;
+}
+
+/**
+ * Helper: Normalize a single invoice item or full invoice structure.
+ *
+ * @param array        $inv_arr  Raw invoice array.
+ * @param string       $currency Currency symbol.
+ * @param WP_User|null $user     User object.
+ * @return array
+ */
+function vpdl_normalize_client_invoice( array $inv_arr, $currency = '£', $user = null ) {
+	$currency    = ! empty( $currency ) ? (string) $currency : '£';
+	$subtotal    = (float) ( $inv_arr['subtotal'] ?? 0.00 );
+	$vat_amount  = (float) ( $inv_arr['vat_amount'] ?? 0.00 );
+	$grand_total = (float) ( $inv_arr['grand_total'] ?? ( $subtotal + $vat_amount ) );
+	$status_raw  = (string) ( $inv_arr['payment_status'] ?? $inv_arr['status'] ?? 'Unpaid' );
+	$status_disp = ( 'unpaid' === strtolower( $status_raw ) ) ? 'Pending' : ucfirst( $status_raw );
+
+	$items = array();
+	if ( ! empty( $inv_arr['items_json'] ) ) {
+		$decoded = is_string( $inv_arr['items_json'] ) ? json_decode( $inv_arr['items_json'], true ) : $inv_arr['items_json'];
+		if ( is_array( $decoded ) ) {
+			foreach ( $decoded as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$qty     = (float) ( $row['quantity'] ?? $row['qty'] ?? 1 );
+				$rate    = (float) ( $row['unit_price'] ?? $row['price'] ?? 0 );
+				$tot     = (float) ( $row['total'] ?? ( $qty * $rate ) );
+				$items[] = array(
+					'description' => (string) ( $row['description'] ?? $row['desc'] ?? __( 'Service Item', 'vpdl-theme' ) ),
+					'quantity'    => $qty,
+					'unit_price'  => $rate,
+					'total'       => $tot,
+				);
+			}
+		}
+	}
+
+	if ( empty( $items ) ) {
+		$items[] = array(
+			'description' => ! empty( $inv_arr['scheme'] ) ? (string) $inv_arr['scheme'] : __( 'Professional Consultancy & Design Services', 'vpdl-theme' ),
+			'quantity'    => 1,
+			'unit_price'  => $subtotal > 0 ? $subtotal : $grand_total,
+			'total'       => $subtotal > 0 ? $subtotal : $grand_total,
+		);
+	}
+
+	$created_raw = (string) ( $inv_arr['created_at'] ?? $inv_arr['date'] ?? current_time( 'Y-m-d' ) );
+	$timestamp   = strtotime( $created_raw );
+	$date_disp   = $timestamp ? gmdate( 'd M Y', $timestamp ) : substr( $created_raw, 0, 10 );
+
+	$cust_name = trim( (string) ( $inv_arr['customer_name'] ?? '' ) );
+	if ( '' === $cust_name && $user ) {
+		$cust_name = (string) ( $user->display_name ?: $user->user_email );
+	}
+
+	return array(
+		'id'          => (int) ( $inv_arr['id'] ?? 0 ),
+		'number'      => (string) ( $inv_arr['invoice_number'] ?? $inv_arr['number'] ?? 'INV-' . ( $inv_arr['id'] ?? '' ) ),
+		'scheme'      => ! empty( $inv_arr['scheme'] ) ? (string) $inv_arr['scheme'] : $items[0]['description'],
+		'client_name' => $cust_name,
+		'date'        => $date_disp,
+		'amount_num'  => $grand_total,
+		'amount_text' => ! empty( $inv_arr['amount_text'] ) ? (string) $inv_arr['amount_text'] : ( $currency . number_format( $grand_total, 2 ) ),
+		'subtotal'    => $subtotal > 0 ? $subtotal : ( isset( $inv_arr['subtotal'] ) ? (float) $inv_arr['subtotal'] : $grand_total ),
+		'vat_amount'  => $vat_amount,
+		'currency'    => $currency,
+		'status'      => $status_disp,
+		'items'       => ! empty( $inv_arr['items'] ) && is_array( $inv_arr['items'] ) ? $inv_arr['items'] : $items,
+	);
+}
+
+/**
+ * Helper to retrieve and filter client invoices from backend Pulse API,
+ * with user meta and default fallback support.
  *
  * @param int $user_id WordPress User ID.
  * @return array
  */
 function vpdl_get_client_portal_invoices( $user_id = 0 ) {
-	$user_id = absint( $user_id );
+	$user_id = $user_id > 0 ? absint( $user_id ) : get_current_user_id();
+	$user    = $user_id > 0 ? get_userdata( $user_id ) : null;
 
-	$default_invoices = array(
-		array(
-			'number'      => 'INV-2026-001',
-			'scheme'      => 'Planning & Feasibility Review',
-			'date'        => '01 Dec 2026',
-			'amount_num'  => 750.00,
-			'amount_text' => '£750.00',
-			'status'      => 'Paid',
-		),
-		array(
-			'number'      => 'INV-2026-002',
-			'scheme'      => 'Eurocode Structural Calculations Pack',
-			'date'        => '04 Dec 2026',
-			'amount_num'  => 975.00,
-			'amount_text' => '£975.00',
-			'status'      => 'Pending',
-		),
-	);
+	$filtered_invoices = array();
 
-	if ( $user_id > 0 ) {
+	if ( $user && function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
+		$remote = planning_vpdl_fetch_pulse_data(
+			'/pulse-data',
+			array(
+				'resource' => 'invoices',
+				'limit'    => 100,
+			),
+			60
+		);
+
+		if ( ! is_wp_error( $remote ) && ! empty( $remote['invoices'] ) && is_array( $remote['invoices'] ) ) {
+			$currency = ! empty( $remote['currency'] ) ? (string) $remote['currency'] : '£';
+
+			foreach ( $remote['invoices'] as $inv ) {
+				$inv_arr = is_object( $inv ) ? (array) $inv : (array) $inv;
+				if ( ! vpdl_invoice_matches_client_user( $inv_arr, $user ) ) {
+					continue;
+				}
+				$filtered_invoices[] = vpdl_normalize_client_invoice( $inv_arr, $currency, $user );
+			}
+		}
+	}
+
+	if ( empty( $filtered_invoices ) && $user_id > 0 ) {
 		$custom_invoices = get_user_meta( $user_id, 'vpdl_client_invoices', true );
 		if ( is_array( $custom_invoices ) && ! empty( $custom_invoices ) ) {
-			return $custom_invoices;
+			foreach ( $custom_invoices as $c_inv ) {
+				if ( is_array( $c_inv ) ) {
+					$filtered_invoices[] = vpdl_normalize_client_invoice( $c_inv, $c_inv['currency'] ?? '£', $user );
+				}
+			}
 		}
+	}
+
+	if ( empty( $filtered_invoices ) ) {
+		$default_invoices = array(
+			array(
+				'id'          => 1,
+				'number'      => 'INV-2026-001',
+				'scheme'      => 'Planning & Feasibility Review',
+				'client_name' => $user ? ( $user->display_name ?: $user->user_email ) : 'Client',
+				'date'        => '01 Dec 2026',
+				'amount_num'  => 750.00,
+				'amount_text' => '£750.00',
+				'subtotal'    => 625.00,
+				'vat_amount'  => 125.00,
+				'currency'    => '£',
+				'status'      => 'Paid',
+				'items'       => array(
+					array(
+						'description' => 'Planning & Feasibility Review',
+						'quantity'    => 1,
+						'unit_price'  => 625.00,
+						'total'       => 625.00,
+					),
+				),
+			),
+			array(
+				'id'          => 2,
+				'number'      => 'INV-2026-002',
+				'scheme'      => 'Eurocode Structural Calculations Pack',
+				'client_name' => $user ? ( $user->display_name ?: $user->user_email ) : 'Client',
+				'date'        => '04 Dec 2026',
+				'amount_num'  => 975.00,
+				'amount_text' => '£975.00',
+				'subtotal'    => 812.50,
+				'vat_amount'  => 162.50,
+				'currency'    => '£',
+				'status'      => 'Pending',
+				'items'       => array(
+					array(
+						'description' => 'Eurocode Structural Calculations Pack',
+						'quantity'    => 1,
+						'unit_price'  => 812.50,
+						'total'       => 812.50,
+					),
+				),
+			),
+		);
+		$filtered_invoices = $default_invoices;
 	}
 
 	/**
 	 * Filter invoices displayed in the client portal.
 	 *
-	 * @param array $invoices Invoice items.
+	 * @param array $invoices Filtered invoice items.
 	 * @param int   $user_id  Current user ID.
 	 */
-	return apply_filters( 'vpdl_client_portal_invoices', $default_invoices, $user_id );
+	return apply_filters( 'vpdl_client_portal_invoices', $filtered_invoices, $user_id );
 }
 
 /**
@@ -554,4 +719,45 @@ function vpdl_ajax_portal_direct_auth() {
 	}
 
 	wp_send_json_error( array( 'message' => __( 'Invalid request.', 'vpdl-theme' ) ) );
+}
+
+/**
+ * 6. Client Portal Password Update AJAX Handler
+ */
+add_action( 'wp_ajax_vpdl_portal_update_password', 'vpdl_ajax_portal_update_password' );
+function vpdl_ajax_portal_update_password() {
+	if ( ! is_user_logged_in() ) {
+		wp_send_json_error( array( 'message' => __( 'You must be signed in to update your password.', 'vpdl-theme' ) ), 401 );
+	}
+
+	$current_pass = isset( $_POST['current_password'] ) ? (string) $_POST['current_password'] : '';
+	$new_pass     = isset( $_POST['new_password'] ) ? (string) $_POST['new_password'] : '';
+	$confirm_pass = isset( $_POST['confirm_password'] ) ? (string) $_POST['confirm_password'] : '';
+
+	if ( '' === $current_pass || '' === $new_pass || '' === $confirm_pass ) {
+		wp_send_json_error( array( 'message' => __( 'Please fill in current password, new password, and confirm password.', 'vpdl-theme' ) ) );
+	}
+
+	if ( strlen( $new_pass ) < 8 ) {
+		wp_send_json_error( array( 'message' => __( 'New password must be at least 8 characters long.', 'vpdl-theme' ) ) );
+	}
+
+	if ( $new_pass !== $confirm_pass ) {
+		wp_send_json_error( array( 'message' => __( 'New password and confirmation password do not match.', 'vpdl-theme' ) ) );
+	}
+
+	$user = wp_get_current_user();
+	if ( ! $user || ! wp_check_password( $current_pass, $user->user_pass, $user->ID ) ) {
+		wp_send_json_error( array( 'message' => __( 'Your current password is incorrect.', 'vpdl-theme' ) ) );
+	}
+
+	wp_set_password( $new_pass, $user->ID );
+	wp_set_current_user( $user->ID );
+	wp_set_auth_cookie( $user->ID, true, is_ssl() );
+
+	wp_send_json_success(
+		array(
+			'message' => __( 'Your password has been updated successfully.', 'vpdl-theme' ),
+		)
+	);
 }
