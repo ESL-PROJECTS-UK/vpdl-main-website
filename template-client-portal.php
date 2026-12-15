@@ -24,16 +24,6 @@ $active_portal_tab = in_array( $raw_portal_tab, array( 'info', 'invoices' ), tru
 $info_tab_url     = add_query_arg( 'portal_tab', 'info', $portal_url );
 $invoices_tab_url = add_query_arg( 'portal_tab', 'invoices', $portal_url );
 
-if ( ! get_role( 'vpdl_client' ) ) {
-	add_role(
-		'vpdl_client',
-		esc_html__( 'VPDL Client', 'vpdl-theme' ),
-		array(
-			'read' => true,
-		)
-	);
-}
-
 /**
  * Render clean inline SVG icons for the client portal.
  *
@@ -291,19 +281,21 @@ $vpdl_load_invoices_from_pulse = static function ( WP_User $user, $default_curr,
 				$where_params[]  = $linked_cust_id;
 			}
 
-			$sql = "SELECT {$select_cols} FROM {$t_inv} i {$joins}";
-			if ( ! empty( $where_clauses ) && ! current_user_can( 'manage_options' ) ) {
-				$sql .= ' WHERE (' . implode( ' OR ', $where_clauses ) . ')';
-			}
-			$sql .= ' ORDER BY i.id DESC LIMIT 100';
+			if ( current_user_can( 'manage_options' ) || ! empty( $where_clauses ) ) {
+				$sql = "SELECT {$select_cols} FROM {$t_inv} i {$joins}";
+				if ( ! empty( $where_clauses ) && ! current_user_can( 'manage_options' ) ) {
+					$sql .= ' WHERE (' . implode( ' OR ', $where_clauses ) . ')';
+				}
+				$sql .= ' ORDER BY i.id DESC LIMIT 100';
 
-			$db_invoices = ! empty( $where_params ) && ! current_user_can( 'manage_options' )
-				? $wpdb->get_results( $wpdb->prepare( $sql, $where_params ) )
-				: $wpdb->get_results( $sql );
+				$db_invoices = ! empty( $where_params ) && ! current_user_can( 'manage_options' )
+					? $wpdb->get_results( $wpdb->prepare( $sql, $where_params ) )
+					: $wpdb->get_results( $sql );
 
-			if ( is_array( $db_invoices ) ) {
-				foreach ( $db_invoices as $inv ) {
-					$add_row( (array) $inv );
+				if ( is_array( $db_invoices ) ) {
+					foreach ( $db_invoices as $inv ) {
+						$add_row( (array) $inv );
+					}
 				}
 			}
 		}
@@ -312,7 +304,9 @@ $vpdl_load_invoices_from_pulse = static function ( WP_User $user, $default_curr,
 
 	$pulse_base_url = defined( 'VPDL_PULSE_API_URL' ) && VPDL_PULSE_API_URL
 		? untrailingslashit( (string) VPDL_PULSE_API_URL )
-		: ( defined( 'VPDL_PLANNING_SITE_URL' ) && VPDL_PLANNING_SITE_URL ? untrailingslashit( (string) VPDL_PLANNING_SITE_URL ) : '' );
+		: ( defined( 'VPDL_PULSE_SITE_URL' ) && VPDL_PULSE_SITE_URL
+			? untrailingslashit( (string) VPDL_PULSE_SITE_URL )
+			: ( defined( 'VPDL_PLANNING_SITE_URL' ) && VPDL_PLANNING_SITE_URL ? untrailingslashit( (string) VPDL_PLANNING_SITE_URL ) : '' ) );
 	$pulse_api_key  = defined( 'VPDL_SHARED_API_KEY' ) ? (string) VPDL_SHARED_API_KEY : '';
 
 	if ( '' !== $pulse_base_url && '' !== $pulse_api_key ) {
@@ -340,10 +334,14 @@ $vpdl_load_invoices_from_pulse = static function ( WP_User $user, $default_curr,
 			$curr = ! empty( $body['currency'] ) ? (string) $body['currency'] : $default_curr;
 			if ( ! empty( $body['invoices'] ) && is_array( $body['invoices'] ) ) {
 				foreach ( $body['invoices'] as $remote_inv ) {
-					if ( is_array( $remote_inv ) ) {
-						$remote_inv['currency'] = $curr;
-						$add_row( $remote_inv );
+					if ( ! is_array( $remote_inv ) ) {
+						continue;
 					}
+					if ( ! current_user_can( 'manage_options' ) && function_exists( 'vpdl_invoice_matches_client_user' ) && ! vpdl_invoice_matches_client_user( $remote_inv, $user ) ) {
+						continue;
+					}
+					$remote_inv['currency'] = $curr;
+					$add_row( $remote_inv );
 				}
 			}
 		}
@@ -362,7 +360,7 @@ $auth_state = array(
 $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $portal_url ) {
 	if ( 'login' === $action ) {
 		$user_login = isset( $input['log'] ) ? sanitize_text_field( wp_unslash( $input['log'] ) ) : '';
-		$password   = isset( $input['pwd'] ) ? (string) $input['pwd'] : '';
+		$password   = isset( $input['pwd'] ) ? (string) wp_unslash( $input['pwd'] ) : '';
 		$remember   = ! empty( $input['rememberme'] );
 
 		if ( '' === $user_login || '' === $password ) {
@@ -410,8 +408,8 @@ $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $por
 	if ( 'register' === $action ) {
 		$full_name = isset( $input['client_name'] ) ? sanitize_text_field( wp_unslash( $input['client_name'] ) ) : '';
 		$email     = isset( $input['client_email'] ) ? sanitize_email( wp_unslash( $input['client_email'] ) ) : '';
-		$pass_one  = isset( $input['client_password'] ) ? (string) $input['client_password'] : '';
-		$pass_two  = isset( $input['client_password_confirm'] ) ? (string) $input['client_password_confirm'] : '';
+		$pass_one  = isset( $input['client_password'] ) ? (string) wp_unslash( $input['client_password'] ) : '';
+		$pass_two  = isset( $input['client_password_confirm'] ) ? (string) wp_unslash( $input['client_password_confirm'] ) : '';
 
 		if ( ! is_email( $email ) ) {
 			return array(
@@ -421,10 +419,10 @@ $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $por
 			);
 		}
 
-		if ( strlen( $pass_one ) < 6 ) {
+		if ( strlen( $pass_one ) < 8 ) {
 			return array(
 				'ok'       => false,
-				'message'  => __( 'Password must be at least 6 characters long.', 'vpdl-theme' ),
+				'message'  => __( 'Password must be at least 8 characters long.', 'vpdl-theme' ),
 				'redirect' => '',
 			);
 		}
@@ -445,7 +443,12 @@ $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $por
 			);
 		}
 
-		$base_username = sanitize_user( current( explode( '@', $email ) ), true );
+		if ( function_exists( 'vpdl_theme_activate_roles' ) ) {
+			vpdl_theme_activate_roles();
+		}
+
+		$email_parts   = explode( '@', $email );
+		$base_username = sanitize_user( $email_parts[0], true );
 		if ( '' === $base_username ) {
 			$base_username = 'client';
 		}
@@ -453,7 +456,7 @@ $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $por
 		$suffix   = 1;
 		while ( username_exists( $username ) ) {
 			$username = $base_username . $suffix;
-			$suffix++;
+			++$suffix;
 		}
 
 		$user_args = array(
@@ -505,13 +508,20 @@ if ( ! is_user_logged_in() && isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === 
 	$portal_action = isset( $_POST['vpdl_portal_action'] ) ? sanitize_key( wp_unslash( $_POST['vpdl_portal_action'] ) ) : '';
 	if ( in_array( $portal_action, array( 'login', 'register' ), true ) ) {
 		$auth_state['active_tab'] = $portal_action;
-		$res                      = $vpdl_process_portal_auth( $portal_action, $_POST );
-		if ( $res['ok'] && ! empty( $res['redirect'] ) ) {
-			wp_safe_redirect( $res['redirect'] );
-			exit;
+		$nonce_val                = isset( $_POST['vpdl_portal_auth_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['vpdl_portal_auth_nonce'] ) ) : '';
+
+		if ( ! wp_verify_nonce( $nonce_val, 'vpdl_portal_auth_form' ) ) {
+			$auth_state['type']    = 'error';
+			$auth_state['message'] = __( 'Security verification failed. Please refresh the page and try again.', 'vpdl-theme' );
+		} else {
+			$res = $vpdl_process_portal_auth( $portal_action, $_POST );
+			if ( $res['ok'] && ! empty( $res['redirect'] ) ) {
+				wp_safe_redirect( wp_validate_redirect( $res['redirect'], $portal_url ) );
+				exit;
+			}
+			$auth_state['type']    = 'error';
+			$auth_state['message'] = $res['message'];
 		}
-		$auth_state['type']    = 'error';
-		$auth_state['message'] = $res['message'];
 	}
 }
 
@@ -547,26 +557,28 @@ $has_bank_details = ( '' !== $pulse_cfg['bank_name'] || '' !== $pulse_cfg['bank_
 get_header();
 ?>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php if ( is_user_logged_in() && 'invoices' === $active_portal_tab ) : ?>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php endif; ?>
 
 <style>
-	.portal-page-wrapper .portal-auth-shell,
-	.portal-page-wrapper .portal-auth-card,
-	.portal-page-wrapper .portal-form,
-	.portal-page-wrapper .portal-dashboard {
+	.vpdl-portal-page-wrapper .vpdl-portal-auth-shell,
+	.vpdl-portal-page-wrapper .vpdl-portal-auth-card,
+	.vpdl-portal-page-wrapper .vpdl-portal-form,
+	.vpdl-portal-page-wrapper .vpdl-portal-dashboard {
 		opacity: 1 !important;
 		visibility: visible !important;
 	}
-	.portal-page-wrapper .is-hidden {
+	.vpdl-portal-page-wrapper .vpdl-is-hidden {
 		display: none !important;
 	}
-	.portal-subcard {
+	.vpdl-portal-subcard {
 		margin-top: 22px;
 		padding-top: 22px;
-		border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.25));
+		border-top: 1px solid var(--vpdl-border, rgba(148, 163, 184, 0.25));
 	}
-	.portal-subcard-head {
+	.vpdl-portal-subcard-head {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -574,26 +586,26 @@ get_header();
 		gap: 10px;
 		margin-bottom: 14px;
 	}
-	.portal-subcard-head h4 {
+	.vpdl-portal-subcard-head h4 {
 		margin: 0;
 		font-size: 16px;
 		font-weight: 700;
 	}
-	.portal-pwd-grid {
+	.vpdl-portal-pwd-grid {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 14px;
 	}
 	@media (max-width: 820px) {
-		.portal-pwd-grid { grid-template-columns: 1fr; }
+		.vpdl-portal-pwd-grid { grid-template-columns: 1fr; }
 	}
-	.portal-action-group {
+	.vpdl-portal-action-group {
 		display: inline-flex;
 		align-items: center;
 		gap: 7px;
 		flex-wrap: wrap;
 	}
-	.portal-view-btn {
+	.vpdl-portal-view-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -608,12 +620,12 @@ get_header();
 		cursor: pointer;
 		transition: all 0.15s ease;
 	}
-	.portal-view-btn:hover {
+	.vpdl-portal-view-btn:hover {
 		border-color: #0284c7;
 		background: #f0f9ff;
 		color: #0284c7;
 	}
-	.portal-pdf-btn {
+	.vpdl-portal-pdf-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -628,11 +640,11 @@ get_header();
 		cursor: pointer;
 		transition: all 0.15s ease;
 	}
-	.portal-pdf-btn:hover {
+	.vpdl-portal-pdf-btn:hover {
 		filter: brightness(1.06);
 		color: #ffffff;
 	}
-	.portal-receipt-btn {
+	.vpdl-portal-receipt-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -647,10 +659,10 @@ get_header();
 		cursor: pointer;
 		transition: all 0.15s ease;
 	}
-	.portal-receipt-btn:hover {
+	.vpdl-portal-receipt-btn:hover {
 		background: rgba(16, 185, 129, 0.18);
 	}
-	.portal-modal-backdrop {
+	.vpdl-portal-modal-backdrop {
 		position: fixed;
 		inset: 0;
 		background: rgba(15, 23, 42, 0.68);
@@ -661,7 +673,7 @@ get_header();
 		justify-content: center;
 		padding: 20px;
 	}
-	.portal-modal-box {
+	.vpdl-portal-modal-box {
 		width: 100%;
 		max-width: 740px;
 		max-height: 90vh;
@@ -673,7 +685,7 @@ get_header();
 		border: 1px solid #e2e8f0;
 		box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4);
 	}
-	.portal-modal-header {
+	.vpdl-portal-modal-header {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
@@ -682,18 +694,18 @@ get_header();
 		border-bottom: 2px solid #0284c7;
 		margin-bottom: 20px;
 	}
-	.portal-modal-brand {
+	.vpdl-portal-modal-brand {
 		display: flex;
 		align-items: flex-start;
 		gap: 12px;
 	}
-	.portal-modal-logo {
+	.vpdl-portal-modal-logo {
 		max-height: 46px;
 		max-width: 125px;
 		width: auto;
 		object-fit: contain;
 	}
-	.portal-modal-close {
+	.vpdl-portal-modal-close {
 		background: #f1f5f9;
 		border: 1px solid #e2e8f0;
 		width: 36px;
@@ -706,11 +718,11 @@ get_header();
 		color: #334155;
 		flex-shrink: 0;
 	}
-	.portal-modal-close:hover {
+	.vpdl-portal-modal-close:hover {
 		background: #e2e8f0;
 		color: #0f172a;
 	}
-	.portal-modal-meta {
+	.vpdl-portal-modal-meta {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 14px;
@@ -723,20 +735,20 @@ get_header();
 		line-height: 1.55;
 	}
 	@media (max-width: 600px) {
-		.portal-modal-meta { grid-template-columns: 1fr; }
+		.vpdl-portal-modal-meta { grid-template-columns: 1fr; }
 	}
-	.portal-modal-table-wrap {
+	.vpdl-portal-modal-table-wrap {
 		border: 1px solid #e2e8f0;
 		border-radius: 10px;
 		overflow: hidden;
 		margin-bottom: 18px;
 	}
-	.portal-modal-table {
+	.vpdl-portal-modal-table {
 		width: 100%;
 		border-collapse: collapse;
 		font-size: 13px;
 	}
-	.portal-modal-table thead th {
+	.vpdl-portal-modal-table thead th {
 		background: #0f172a;
 		color: #ffffff;
 		padding: 10px 12px;
@@ -745,11 +757,11 @@ get_header();
 		letter-spacing: 0.4px;
 		text-align: left;
 	}
-	.portal-modal-table tbody td {
+	.vpdl-portal-modal-table tbody td {
 		padding: 10px 12px;
 		border-bottom: 1px solid #e2e8f0;
 	}
-	.portal-modal-totals {
+	.vpdl-portal-modal-totals {
 		margin-left: auto;
 		max-width: 300px;
 		background: #f8fafc;
@@ -758,12 +770,12 @@ get_header();
 		padding: 12px 16px;
 		font-size: 13.5px;
 	}
-	.portal-modal-total-line {
+	.vpdl-portal-modal-total-line {
 		display: flex;
 		justify-content: space-between;
 		padding: 5px 0;
 	}
-	.portal-modal-grand {
+	.vpdl-portal-modal-grand {
 		border-top: 2px solid #0284c7;
 		margin-top: 6px;
 		padding-top: 8px;
@@ -771,7 +783,7 @@ get_header();
 		font-weight: 800;
 		color: #0284c7;
 	}
-	.portal-modal-bank {
+	.vpdl-portal-modal-bank {
 		margin-top: 16px;
 		padding: 12px 14px;
 		border-radius: 10px;
@@ -783,13 +795,13 @@ get_header();
 	}
 </style>
 
-<main class="portal-page-wrapper">
-	<div class="portal-top-backdrop">
-		<div class="blueprint-grid-overlay" aria-hidden="true"></div>
+<main id="vpdl-primary" class="vpdl-portal-page-wrapper">
+	<div class="vpdl-portal-top-backdrop">
+		<div class="vpdl-blueprint-grid-overlay" aria-hidden="true"></div>
 
-		<div class="breadcrumb-section">
-			<div class="container breadcrumb-container">
-				<nav class="breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
+		<div class="vpdl-breadcrumb-section">
+			<div class="vpdl-container vpdl-breadcrumb-container">
+				<nav class="vpdl-breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
 					<a href="<?php echo esc_url( home_url( '/' ) ); ?>">
 						<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 							<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -797,18 +809,18 @@ get_header();
 						</svg>
 						<?php esc_html_e( 'Practice', 'vpdl-theme' ); ?>
 					</a>
-					<span class="separator" aria-hidden="true">/</span>
-					<span class="current" aria-current="page">
+					<span class="vpdl-separator" aria-hidden="true">/</span>
+					<span class="vpdl-current" aria-current="page">
 						<?php echo is_user_logged_in() ? esc_html__( 'My Account', 'vpdl-theme' ) : esc_html__( 'Client Portal', 'vpdl-theme' ); ?>
 					</span>
 				</nav>
 			</div>
 		</div>
 
-		<section class="portal-hero centered-hero">
-			<div class="container hero-container" data-reveal>
-				<div class="hero-kicker-pill">
-					<span class="kicker-dot" aria-hidden="true"></span>
+		<section class="vpdl-portal-hero vpdl-centered-hero" id="vpdl-portal-hero">
+			<div class="vpdl-container vpdl-hero-container" data-reveal>
+				<div class="vpdl-hero-kicker-pill">
+					<span class="vpdl-kicker-dot" aria-hidden="true"></span>
 					<span>
 						<?php
 						printf(
@@ -823,40 +835,40 @@ get_header();
 					<h1>
 						<?php
 						echo wp_kses(
-							__( 'CLIENT <span class="highlight-brand">PORTAL.</span>', 'vpdl-theme' ),
+							__( 'CLIENT <span class="vpdl-highlight-brand">PORTAL.</span>', 'vpdl-theme' ),
 							array( 'span' => array( 'class' => array() ) )
 						);
 						?>
 					</h1>
-					<p class="hero-lead"><?php esc_html_e( 'Sign in to your account to view your client information and invoices, or create a new client account in seconds.', 'vpdl-theme' ); ?></p>
+					<p class="vpdl-hero-lead"><?php esc_html_e( 'Sign in to your account to view your client information and invoices, or create a new client account in seconds.', 'vpdl-theme' ); ?></p>
 				<?php else : ?>
 					<h1>
 						<?php
 						echo wp_kses(
-							__( 'MY <span class="highlight-brand">ACCOUNT.</span>', 'vpdl-theme' ),
+							__( 'MY <span class="vpdl-highlight-brand">ACCOUNT.</span>', 'vpdl-theme' ),
 							array( 'span' => array( 'class' => array() ) )
 						);
 						?>
 					</h1>
-					<p class="hero-lead"><?php esc_html_e( 'Navigate between your account details and live Pulse invoices & PDFs.', 'vpdl-theme' ); ?></p>
+					<p class="vpdl-hero-lead"><?php esc_html_e( 'Navigate between your account details and live Pulse invoices & PDFs.', 'vpdl-theme' ); ?></p>
 				<?php endif; ?>
 			</div>
 		</section>
 	</div>
 
-	<section class="container portal-section">
+	<section class="vpdl-container vpdl-portal-section" id="vpdl-portal-main">
 		<div
-			id="portalGlobalAlert"
-			class="portal-alert <?php echo ! empty( $auth_state['message'] ) ? ( 'error' === $auth_state['type'] ? 'is-error' : 'is-success' ) : 'is-hidden'; ?>"
+			id="vpdlPortalGlobalAlert"
+			class="vpdl-portal-alert <?php echo ! empty( $auth_state['message'] ) ? ( 'error' === $auth_state['type'] ? 'vpdl-is-error' : 'vpdl-is-success' ) : 'vpdl-is-hidden'; ?>"
 			role="status"
 			aria-live="polite"
 		><?php echo esc_html( $auth_state['message'] ); ?></div>
 
 		<?php if ( ! is_user_logged_in() ) : ?>
-			<div class="portal-auth-shell" data-reveal>
-				<aside class="portal-auth-aside">
+			<div class="vpdl-portal-auth-shell" data-reveal>
+				<aside class="vpdl-portal-auth-aside">
 					<div>
-						<span class="mono-tag mono-tag-dark-glass mb-12"><?php esc_html_e( 'Account Access', 'vpdl-theme' ); ?></span>
+						<span class="vpdl-mono-tag vpdl-mono-tag-dark-glass vpdl-mb-12"><?php esc_html_e( 'Account Access', 'vpdl-theme' ); ?></span>
 						<h2><?php esc_html_e( 'STREAMLINED CLIENT ACCESS.', 'vpdl-theme' ); ?></h2>
 						<p>
 							<?php
@@ -869,23 +881,23 @@ get_header();
 						</p>
 					</div>
 
-					<ul class="portal-aside-features">
+					<ul class="vpdl-portal-aside-features">
 						<li>
-							<span class="portal-check" aria-hidden="true">✓</span>
+							<span class="vpdl-portal-check" aria-hidden="true">✓</span>
 							<span><?php esc_html_e( 'Instant access to live invoices, PDFs & payment status', 'vpdl-theme' ); ?></span>
 						</li>
 						<li>
-							<span class="portal-check" aria-hidden="true">✓</span>
+							<span class="vpdl-portal-check" aria-hidden="true">✓</span>
 							<span><?php esc_html_e( 'Clean client profile & password management', 'vpdl-theme' ); ?></span>
 						</li>
 						<li>
-							<span class="portal-check" aria-hidden="true">✓</span>
+							<span class="vpdl-portal-check" aria-hidden="true">✓</span>
 							<span><?php esc_html_e( 'Quick account creation with email & password', 'vpdl-theme' ); ?></span>
 						</li>
 					</ul>
 
 					<?php if ( '' !== $pulse_cfg['phone'] ) : ?>
-						<div class="portal-aside-foot">
+						<div class="vpdl-portal-aside-foot">
 							<small><?php esc_html_e( 'Direct Practice Desk', 'vpdl-theme' ); ?></small>
 							<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $pulse_cfg['phone'] ) ); ?>">
 								<?php echo esc_html( $pulse_cfg['phone'] ); ?>
@@ -894,12 +906,12 @@ get_header();
 					<?php endif; ?>
 				</aside>
 
-				<div class="portal-auth-card">
-					<div class="portal-mode-switch" role="tablist" aria-label="<?php esc_attr_e( 'Account login or registration', 'vpdl-theme' ); ?>">
+				<div class="vpdl-portal-auth-card">
+					<div class="vpdl-portal-mode-switch" role="tablist" aria-label="<?php esc_attr_e( 'Account login or registration', 'vpdl-theme' ); ?>">
 						<button
 							type="button"
-							class="portal-switch-btn <?php echo ! $is_register_tab ? 'is-active' : ''; ?>"
-							id="showLoginFormBtn"
+							class="vpdl-portal-switch-btn <?php echo ! $is_register_tab ? 'vpdl-is-active' : ''; ?>"
+							id="vpdlShowLoginFormBtn"
 							role="tab"
 							aria-selected="<?php echo ! $is_register_tab ? 'true' : 'false'; ?>"
 						>
@@ -907,8 +919,8 @@ get_header();
 						</button>
 						<button
 							type="button"
-							class="portal-switch-btn <?php echo $is_register_tab ? 'is-active' : ''; ?>"
-							id="showRegisterFormBtn"
+							class="vpdl-portal-switch-btn <?php echo $is_register_tab ? 'vpdl-is-active' : ''; ?>"
+							id="vpdlShowRegisterFormBtn"
 							role="tab"
 							aria-selected="<?php echo $is_register_tab ? 'true' : 'false'; ?>"
 						>
@@ -916,11 +928,11 @@ get_header();
 						</button>
 					</div>
 
-					<div class="portal-auth-head">
-						<h2 id="portalAuthTitle">
+					<div class="vpdl-portal-auth-head">
+						<h2 id="vpdlPortalAuthTitle">
 							<?php echo $is_register_tab ? esc_html__( 'Create Your Client Account', 'vpdl-theme' ) : esc_html__( 'Sign In to Your Account', 'vpdl-theme' ); ?>
 						</h2>
-						<p id="portalAuthDesc">
+						<p id="vpdlPortalAuthDesc">
 							<?php echo $is_register_tab ? esc_html__( 'Enter your email, password, and re-type your password to create your account.', 'vpdl-theme' ) : esc_html__( 'Enter your credentials to access My Account and your invoices.', 'vpdl-theme' ); ?>
 						</p>
 					</div>
@@ -929,19 +941,20 @@ get_header();
 						method="POST"
 						action="<?php echo esc_url( $portal_url ); ?>"
 						id="vpdlClientLoginForm"
-						class="portal-form <?php echo $is_register_tab ? 'is-hidden' : ''; ?>"
+						class="vpdl-portal-form <?php echo $is_register_tab ? 'vpdl-is-hidden' : ''; ?>"
 						novalidate
 					>
+						<?php wp_nonce_field( 'vpdl_portal_auth_form', 'vpdl_portal_auth_nonce' ); ?>
 						<input type="hidden" name="vpdl_portal_action" value="login">
 
-						<div class="portal-field">
-							<label class="form-label" for="portalLoginUser">
-								<?php esc_html_e( 'Email or Username', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+						<div class="vpdl-portal-field">
+							<label class="vpdl-form-label" for="vpdlPortalLoginUser">
+								<?php esc_html_e( 'Email or Username', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 							</label>
 							<input
-								class="form-control"
+								class="vpdl-form-control"
 								type="text"
-								id="portalLoginUser"
+								id="vpdlPortalLoginUser"
 								name="log"
 								required
 								autocomplete="username"
@@ -949,44 +962,44 @@ get_header();
 							>
 						</div>
 
-						<div class="portal-field">
-							<label class="form-label" for="portalLoginPass">
-								<?php esc_html_e( 'Password', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+						<div class="vpdl-portal-field">
+							<label class="vpdl-form-label" for="vpdlPortalLoginPass">
+								<?php esc_html_e( 'Password', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 							</label>
-							<div class="portal-pass-wrap">
+							<div class="vpdl-portal-pass-wrap">
 								<input
-									class="form-control portal-pass-input"
+									class="vpdl-form-control vpdl-portal-pass-input"
 									type="password"
-									id="portalLoginPass"
+									id="vpdlPortalLoginPass"
 									name="pwd"
 									required
 									autocomplete="current-password"
 									placeholder="••••••••"
 								>
-								<button type="button" class="portal-pass-toggle" data-target="portalLoginPass" aria-label="<?php esc_attr_e( 'Toggle password visibility', 'vpdl-theme' ); ?>">
+								<button type="button" class="vpdl-portal-pass-toggle" data-target="vpdlPortalLoginPass" aria-label="<?php esc_attr_e( 'Toggle password visibility', 'vpdl-theme' ); ?>">
 									<?php esc_html_e( 'Show', 'vpdl-theme' ); ?>
 								</button>
 							</div>
 						</div>
 
-						<div class="portal-remember-row">
-							<label class="portal-checkbox-label">
+						<div class="vpdl-portal-remember-row">
+							<label class="vpdl-portal-checkbox-label">
 								<input type="checkbox" name="rememberme" value="forever">
 								<span><?php esc_html_e( 'Keep me signed in', 'vpdl-theme' ); ?></span>
 							</label>
-							<a href="<?php echo esc_url( wp_lostpassword_url( $portal_url ) ); ?>" class="portal-inline-link">
+							<a href="<?php echo esc_url( wp_lostpassword_url( $portal_url ) ); ?>" class="vpdl-portal-inline-link">
 								<?php esc_html_e( 'Forgot password?', 'vpdl-theme' ); ?>
 							</a>
 						</div>
 
-						<button type="submit" class="btn-brand-submit w-100 mt-14">
+						<button type="submit" class="vpdl-btn-brand-submit vpdl-w-100 vpdl-mt-14">
 							<span><?php esc_html_e( 'Log In to My Account', 'vpdl-theme' ); ?></span>
-							<?php echo $vpdl_portal_svg( 'arrow_up', 15 ); ?>
+							<?php echo $vpdl_portal_svg( 'arrow_up', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</button>
 
-						<div class="portal-switch-footer">
+						<div class="vpdl-portal-switch-footer">
 							<span><?php esc_html_e( 'Don’t have an account yet?', 'vpdl-theme' ); ?></span>
-							<button type="button" class="portal-link-btn" id="inlineSwitchToRegister">
+							<button type="button" class="vpdl-portal-link-btn" id="vpdlInlineSwitchToRegister">
 								<?php esc_html_e( 'Create an Account', 'vpdl-theme' ); ?> →
 							</button>
 						</div>
@@ -996,33 +1009,34 @@ get_header();
 						method="POST"
 						action="<?php echo esc_url( $portal_url ); ?>"
 						id="vpdlClientRegisterForm"
-						class="portal-form <?php echo ! $is_register_tab ? 'is-hidden' : ''; ?>"
+						class="vpdl-portal-form <?php echo ! $is_register_tab ? 'vpdl-is-hidden' : ''; ?>"
 						novalidate
 					>
+						<?php wp_nonce_field( 'vpdl_portal_auth_form', 'vpdl_portal_auth_nonce' ); ?>
 						<input type="hidden" name="vpdl_portal_action" value="register">
 
-						<div class="portal-field">
-							<label class="form-label" for="portalRegName">
+						<div class="vpdl-portal-field">
+							<label class="vpdl-form-label" for="vpdlPortalRegName">
 								<?php esc_html_e( 'Full Name', 'vpdl-theme' ); ?>
 							</label>
 							<input
-								class="form-control"
+								class="vpdl-form-control"
 								type="text"
-								id="portalRegName"
+								id="vpdlPortalRegName"
 								name="client_name"
 								autocomplete="name"
 								placeholder="<?php esc_attr_e( 'Your full name', 'vpdl-theme' ); ?>"
 							>
 						</div>
 
-						<div class="portal-field">
-							<label class="form-label" for="portalRegEmail">
-								<?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+						<div class="vpdl-portal-field">
+							<label class="vpdl-form-label" for="vpdlPortalRegEmail">
+								<?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 							</label>
 							<input
-								class="form-control"
+								class="vpdl-form-control"
 								type="email"
-								id="portalRegEmail"
+								id="vpdlPortalRegEmail"
 								name="client_email"
 								required
 								autocomplete="email"
@@ -1030,58 +1044,58 @@ get_header();
 							>
 						</div>
 
-						<div class="portal-field">
-							<label class="form-label" for="portalRegPass">
-								<?php esc_html_e( 'Password', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+						<div class="vpdl-portal-field">
+							<label class="vpdl-form-label" for="vpdlPortalRegPass">
+								<?php esc_html_e( 'Password', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 							</label>
-							<div class="portal-pass-wrap">
+							<div class="vpdl-portal-pass-wrap">
 								<input
-									class="form-control portal-pass-input"
+									class="vpdl-form-control vpdl-portal-pass-input"
 									type="password"
-									id="portalRegPass"
+									id="vpdlPortalRegPass"
 									name="client_password"
 									required
-									minlength="6"
+									minlength="8"
 									autocomplete="new-password"
-									placeholder="<?php esc_attr_e( 'Minimum 6 characters', 'vpdl-theme' ); ?>"
+									placeholder="<?php esc_attr_e( 'Minimum 8 characters', 'vpdl-theme' ); ?>"
 								>
-								<button type="button" class="portal-pass-toggle" data-target="portalRegPass" aria-label="<?php esc_attr_e( 'Toggle password visibility', 'vpdl-theme' ); ?>">
+								<button type="button" class="vpdl-portal-pass-toggle" data-target="vpdlPortalRegPass" aria-label="<?php esc_attr_e( 'Toggle password visibility', 'vpdl-theme' ); ?>">
 									<?php esc_html_e( 'Show', 'vpdl-theme' ); ?>
 								</button>
 							</div>
 						</div>
 
-						<div class="portal-field">
-							<label class="form-label" for="portalRegPassConfirm">
-								<?php esc_html_e( 'Re-type Password', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+						<div class="vpdl-portal-field">
+							<label class="vpdl-form-label" for="vpdlPortalRegPassConfirm">
+								<?php esc_html_e( 'Re-type Password', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 							</label>
-							<div class="portal-pass-wrap">
+							<div class="vpdl-portal-pass-wrap">
 								<input
-									class="form-control portal-pass-input"
+									class="vpdl-form-control vpdl-portal-pass-input"
 									type="password"
-									id="portalRegPassConfirm"
+									id="vpdlPortalRegPassConfirm"
 									name="client_password_confirm"
 									required
-									minlength="6"
+									minlength="8"
 									autocomplete="new-password"
 									placeholder="<?php esc_attr_e( 'Re-enter your password', 'vpdl-theme' ); ?>"
 								>
-								<button type="button" class="portal-pass-toggle" data-target="portalRegPassConfirm" aria-label="<?php esc_attr_e( 'Toggle password visibility', 'vpdl-theme' ); ?>">
+								<button type="button" class="vpdl-portal-pass-toggle" data-target="vpdlPortalRegPassConfirm" aria-label="<?php esc_attr_e( 'Toggle password visibility', 'vpdl-theme' ); ?>">
 									<?php esc_html_e( 'Show', 'vpdl-theme' ); ?>
 								</button>
 							</div>
 						</div>
 
-						<div id="portalClientFormError" class="portal-inline-error is-hidden" role="alert"></div>
+						<div id="vpdlPortalClientFormError" class="vpdl-portal-inline-error vpdl-is-hidden" role="alert"></div>
 
-						<button type="submit" class="btn-brand-submit w-100 mt-14">
+						<button type="submit" class="vpdl-btn-brand-submit vpdl-w-100 vpdl-mt-14">
 							<span><?php esc_html_e( 'Create Client Account', 'vpdl-theme' ); ?></span>
-							<?php echo $vpdl_portal_svg( 'arrow_up', 15 ); ?>
+							<?php echo $vpdl_portal_svg( 'arrow_up', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</button>
 
-						<div class="portal-switch-footer">
+						<div class="vpdl-portal-switch-footer">
 							<span><?php esc_html_e( 'Already have an account?', 'vpdl-theme' ); ?></span>
-							<button type="button" class="portal-link-btn" id="inlineSwitchToLogin">
+							<button type="button" class="vpdl-portal-link-btn" id="vpdlInlineSwitchToLogin">
 								<?php esc_html_e( 'Log In Instead', 'vpdl-theme' ); ?> →
 							</button>
 						</div>
@@ -1090,10 +1104,10 @@ get_header();
 			</div>
 
 		<?php else : ?>
-			<div class="portal-dashboard" data-reveal>
-				<div class="portal-dash-banner">
+			<div class="vpdl-portal-dashboard" data-reveal>
+				<div class="vpdl-portal-dash-banner">
 					<div>
-						<span class="mono-tag mb-8"><?php esc_html_e( 'My Account', 'vpdl-theme' ); ?></span>
+						<span class="vpdl-mono-tag vpdl-mb-8"><?php esc_html_e( 'My Account', 'vpdl-theme' ); ?></span>
 						<h2>
 							<?php
 							printf(
@@ -1103,81 +1117,81 @@ get_header();
 							);
 							?>
 						</h2>
-						<p class="portal-dash-sub"><?php esc_html_e( 'Manage your account information & password, or open Invoices & PDFs to load live Pulse billing data.', 'vpdl-theme' ); ?></p>
+						<p class="vpdl-portal-dash-sub"><?php esc_html_e( 'Manage your account information & password, or open Invoices & PDFs to load live Pulse billing data.', 'vpdl-theme' ); ?></p>
 					</div>
-					<div class="portal-dash-actions">
+					<div class="vpdl-portal-dash-actions">
 						<?php if ( '' !== $pulse_cfg['quote_calc_page'] ) : ?>
-							<a href="<?php echo esc_url( $pulse_cfg['quote_calc_page'] ); ?>" class="btn-calc-fast">
+							<a href="<?php echo esc_url( $pulse_cfg['quote_calc_page'] ); ?>" class="vpdl-btn-calc-fast">
 								<span><?php esc_html_e( 'New Estimate', 'vpdl-theme' ); ?></span>
-								<?php echo $vpdl_portal_svg( 'arrow_up', 15 ); ?>
+								<?php echo $vpdl_portal_svg( 'arrow_up', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</a>
 						<?php endif; ?>
-						<a href="<?php echo esc_url( $logout_url ); ?>" class="btn-ghost-dark">
-							<?php echo $vpdl_portal_svg( 'logout', 15 ); ?>
+						<a href="<?php echo esc_url( $logout_url ); ?>" class="vpdl-btn-ghost-dark">
+							<?php echo $vpdl_portal_svg( 'logout', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<span><?php esc_html_e( 'Log Out', 'vpdl-theme' ); ?></span>
 						</a>
 					</div>
 				</div>
 
-				<div class="portal-tabs-bar" aria-label="<?php esc_attr_e( 'My Account Sections', 'vpdl-theme' ); ?>">
+				<div class="vpdl-portal-tabs-bar" aria-label="<?php esc_attr_e( 'My Account Sections', 'vpdl-theme' ); ?>">
 					<a
 						href="<?php echo esc_url( $info_tab_url ); ?>"
-						class="portal-dash-tab <?php echo 'info' === $active_portal_tab ? 'is-active' : ''; ?>"
+						class="vpdl-portal-dash-tab <?php echo 'info' === $active_portal_tab ? 'vpdl-is-active' : ''; ?>"
 						style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;"
 					>
-						<?php echo $vpdl_portal_svg( 'user', 16 ); ?>
+						<?php echo $vpdl_portal_svg( 'user', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<span><?php esc_html_e( 'Account Information', 'vpdl-theme' ); ?></span>
 					</a>
 					<a
 						href="<?php echo esc_url( $invoices_tab_url ); ?>"
-						class="portal-dash-tab <?php echo 'invoices' === $active_portal_tab ? 'is-active' : ''; ?>"
+						class="vpdl-portal-dash-tab <?php echo 'invoices' === $active_portal_tab ? 'vpdl-is-active' : ''; ?>"
 						style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;"
 					>
-						<?php echo $vpdl_portal_svg( 'invoice', 16 ); ?>
+						<?php echo $vpdl_portal_svg( 'invoice', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<span><?php esc_html_e( 'Invoices & PDFs', 'vpdl-theme' ); ?></span>
-						<span class="portal-tab-badge"><?php echo esc_html( (string) count( $invoices ) ); ?></span>
+						<span class="vpdl-portal-tab-badge"><?php echo esc_html( (string) count( $invoices ) ); ?></span>
 					</a>
 				</div>
 
 				<?php if ( 'info' === $active_portal_tab ) : ?>
-					<div class="portal-tab-panel is-active" id="portalTabInfo">
-						<article class="portal-panel-card">
-							<div class="portal-panel-top">
+					<div class="vpdl-portal-tab-panel vpdl-is-active" id="vpdlPortalTabInfo">
+						<article class="vpdl-portal-panel-card">
+							<div class="vpdl-portal-panel-top">
 								<h3 style="display:inline-flex;align-items:center;gap:8px;">
-									<?php echo $vpdl_portal_svg( 'user', 18 ); ?>
+									<?php echo $vpdl_portal_svg( 'user', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									<span><?php esc_html_e( 'Client Account Information', 'vpdl-theme' ); ?></span>
 								</h3>
-								<span class="portal-verified-pill"><?php esc_html_e( 'Active Account', 'vpdl-theme' ); ?></span>
+								<span class="vpdl-portal-verified-pill"><?php esc_html_e( 'Active Account', 'vpdl-theme' ); ?></span>
 							</div>
 
-							<div class="portal-info-list">
-								<div class="portal-info-row">
+							<div class="vpdl-portal-info-list">
+								<div class="vpdl-portal-info-row">
 									<span><?php esc_html_e( 'Full Name', 'vpdl-theme' ); ?></span>
 									<strong><?php echo esc_html( $current_user->display_name ? $current_user->display_name : $current_user->user_login ); ?></strong>
 								</div>
-								<div class="portal-info-row">
+								<div class="vpdl-portal-info-row">
 									<span><?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?></span>
 									<strong><?php echo esc_html( $current_user->user_email ); ?></strong>
 								</div>
-								<div class="portal-info-row">
+								<div class="vpdl-portal-info-row">
 									<span><?php esc_html_e( 'Username', 'vpdl-theme' ); ?></span>
 									<strong><?php echo esc_html( $current_user->user_login ); ?></strong>
 								</div>
-								<div class="portal-info-row">
+								<div class="vpdl-portal-info-row">
 									<span><?php esc_html_e( 'Account Role', 'vpdl-theme' ); ?></span>
 									<strong><?php echo esc_html( implode( ', ', $current_user->roles ) ); ?></strong>
 								</div>
-								<div class="portal-info-row">
+								<div class="vpdl-portal-info-row">
 									<span><?php esc_html_e( 'Member Since', 'vpdl-theme' ); ?></span>
 									<strong><?php echo esc_html( gmdate( 'd M Y', strtotime( $current_user->user_registered ) ) ); ?></strong>
 								</div>
 							</div>
 
-							<div class="portal-subcard">
-								<div class="portal-subcard-head">
+							<div class="vpdl-portal-subcard">
+								<div class="vpdl-portal-subcard-head">
 									<div>
 										<h4 style="display:inline-flex;align-items:center;gap:8px;">
-											<?php echo $vpdl_portal_svg( 'lock', 16 ); ?>
+											<?php echo $vpdl_portal_svg( 'lock', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 											<span><?php esc_html_e( 'Update Password', 'vpdl-theme' ); ?></span>
 										</h4>
 										<p style="margin:4px 0 0 0; font-size:13px; opacity:0.78;">
@@ -1187,41 +1201,41 @@ get_header();
 								</div>
 
 								<form id="vpdlPasswordUpdateForm" novalidate>
-									<div class="portal-pwd-grid">
-										<div class="portal-field">
-											<label class="form-label" for="vpdlCurrentPass">
-												<?php esc_html_e( 'Current Password', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+									<div class="vpdl-portal-pwd-grid">
+										<div class="vpdl-portal-field">
+											<label class="vpdl-form-label" for="vpdlCurrentPass">
+												<?php esc_html_e( 'Current Password', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 											</label>
-											<div class="portal-pass-wrap">
-												<input type="password" id="vpdlCurrentPass" name="current_password" class="form-control portal-pass-input" required autocomplete="current-password">
-												<button type="button" class="portal-pass-toggle" data-target="vpdlCurrentPass"><?php esc_html_e( 'Show', 'vpdl-theme' ); ?></button>
+											<div class="vpdl-portal-pass-wrap">
+												<input type="password" id="vpdlCurrentPass" name="current_password" class="vpdl-form-control vpdl-portal-pass-input" required autocomplete="current-password">
+												<button type="button" class="vpdl-portal-pass-toggle" data-target="vpdlCurrentPass"><?php esc_html_e( 'Show', 'vpdl-theme' ); ?></button>
 											</div>
 										</div>
 
-										<div class="portal-field">
-											<label class="form-label" for="vpdlNewPass">
-												<?php esc_html_e( 'New Password', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+										<div class="vpdl-portal-field">
+											<label class="vpdl-form-label" for="vpdlNewPass">
+												<?php esc_html_e( 'New Password', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 											</label>
-											<div class="portal-pass-wrap">
-												<input type="password" id="vpdlNewPass" name="new_password" class="form-control portal-pass-input" required minlength="8" autocomplete="new-password" placeholder="<?php esc_attr_e( 'Min 8 characters', 'vpdl-theme' ); ?>">
-												<button type="button" class="portal-pass-toggle" data-target="vpdlNewPass"><?php esc_html_e( 'Show', 'vpdl-theme' ); ?></button>
+											<div class="vpdl-portal-pass-wrap">
+												<input type="password" id="vpdlNewPass" name="new_password" class="vpdl-form-control vpdl-portal-pass-input" required minlength="8" autocomplete="new-password" placeholder="<?php esc_attr_e( 'Min 8 characters', 'vpdl-theme' ); ?>">
+												<button type="button" class="vpdl-portal-pass-toggle" data-target="vpdlNewPass"><?php esc_html_e( 'Show', 'vpdl-theme' ); ?></button>
 											</div>
 										</div>
 
-										<div class="portal-field">
-											<label class="form-label" for="vpdlConfirmPass">
-												<?php esc_html_e( 'Confirm New Password', 'vpdl-theme' ); ?> <span class="required-star">*</span>
+										<div class="vpdl-portal-field">
+											<label class="vpdl-form-label" for="vpdlConfirmPass">
+												<?php esc_html_e( 'Confirm New Password', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span>
 											</label>
-											<div class="portal-pass-wrap">
-												<input type="password" id="vpdlConfirmPass" name="confirm_password" class="form-control portal-pass-input" required minlength="8" autocomplete="new-password" placeholder="<?php esc_attr_e( 'Re-type new password', 'vpdl-theme' ); ?>">
-												<button type="button" class="portal-pass-toggle" data-target="vpdlConfirmPass"><?php esc_html_e( 'Show', 'vpdl-theme' ); ?></button>
+											<div class="vpdl-portal-pass-wrap">
+												<input type="password" id="vpdlConfirmPass" name="confirm_password" class="vpdl-form-control vpdl-portal-pass-input" required minlength="8" autocomplete="new-password" placeholder="<?php esc_attr_e( 'Re-type new password', 'vpdl-theme' ); ?>">
+												<button type="button" class="vpdl-portal-pass-toggle" data-target="vpdlConfirmPass"><?php esc_html_e( 'Show', 'vpdl-theme' ); ?></button>
 											</div>
 										</div>
 									</div>
 
 									<div style="margin-top:14px; display:flex; justify-content:flex-end;">
-										<button type="submit" class="btn-brand-submit" id="vpdlSavePasswordBtn">
-											<?php echo $vpdl_portal_svg( 'lock', 15 ); ?>
+										<button type="submit" class="vpdl-btn-brand-submit" id="vpdlSavePasswordBtn">
+											<?php echo $vpdl_portal_svg( 'lock', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 											<span><?php esc_html_e( 'Update Password', 'vpdl-theme' ); ?></span>
 										</button>
 									</div>
@@ -1229,8 +1243,8 @@ get_header();
 							</div>
 
 							<?php if ( '' !== $pulse_cfg['contact_page_url'] ) : ?>
-								<div class="portal-card-foot">
-									<a href="<?php echo esc_url( $pulse_cfg['contact_page_url'] ); ?>" class="portal-inline-link">
+								<div class="vpdl-portal-card-foot">
+									<a href="<?php echo esc_url( $pulse_cfg['contact_page_url'] ); ?>" class="vpdl-portal-inline-link">
 										<?php esc_html_e( 'Need help with your account or details? Contact our team →', 'vpdl-theme' ); ?>
 									</a>
 								</div>
@@ -1238,30 +1252,30 @@ get_header();
 						</article>
 					</div>
 				<?php else : ?>
-					<div class="portal-tab-panel is-active" id="portalTabInvoices">
-						<div class="portal-metrics-grid">
-							<div class="portal-metric-card">
+					<div class="vpdl-portal-tab-panel vpdl-is-active" id="vpdlPortalTabInvoices">
+						<div class="vpdl-portal-metrics-grid">
+							<div class="vpdl-portal-metric-card">
 								<small><?php esc_html_e( 'Total Billed', 'vpdl-theme' ); ?></small>
 								<strong><?php echo esc_html( $primary_curr . number_format_i18n( $total_invoiced, 2 ) ); ?></strong>
 							</div>
-							<div class="portal-metric-card">
+							<div class="vpdl-portal-metric-card">
 								<small><?php esc_html_e( 'Paid Invoices', 'vpdl-theme' ); ?></small>
-								<strong class="text-success-green"><?php echo esc_html( $primary_curr . number_format_i18n( $total_paid, 2 ) ); ?></strong>
+								<strong class="vpdl-text-success-green"><?php echo esc_html( $primary_curr . number_format_i18n( $total_paid, 2 ) ); ?></strong>
 							</div>
-							<div class="portal-metric-card">
+							<div class="vpdl-portal-metric-card">
 								<small><?php esc_html_e( 'Balance Due', 'vpdl-theme' ); ?></small>
-								<strong class="text-brand-red"><?php echo esc_html( $primary_curr . number_format_i18n( $total_pending, 2 ) ); ?></strong>
+								<strong class="vpdl-text-brand-red"><?php echo esc_html( $primary_curr . number_format_i18n( $total_pending, 2 ) ); ?></strong>
 							</div>
-							<div class="portal-metric-card">
+							<div class="vpdl-portal-metric-card">
 								<small><?php esc_html_e( 'Total Invoices', 'vpdl-theme' ); ?></small>
 								<strong><?php echo esc_html( (string) count( $invoices ) ); ?></strong>
 							</div>
 						</div>
 
 						<?php if ( $has_bank_details ) : ?>
-							<div class="portal-panel-card" style="margin-bottom: 18px; padding: 16px 20px;">
+							<div class="vpdl-portal-panel-card" style="margin-bottom: 18px; padding: 16px 20px;">
 								<div style="display:inline-flex;align-items:center;gap:7px;font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; color: #0284c7;">
-									<?php echo $vpdl_portal_svg( 'bank', 15 ); ?>
+									<?php echo $vpdl_portal_svg( 'bank', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									<span><?php esc_html_e( 'Bank Remittance Details', 'vpdl-theme' ); ?></span>
 								</div>
 								<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px;">
@@ -1287,13 +1301,13 @@ get_header();
 							</div>
 						<?php endif; ?>
 
-						<article class="portal-panel-card">
-							<div class="portal-panel-top">
+						<article class="vpdl-portal-panel-card">
+							<div class="vpdl-portal-panel-top">
 								<h3 style="display:inline-flex;align-items:center;gap:8px;">
-									<?php echo $vpdl_portal_svg( 'invoice', 18 ); ?>
+									<?php echo $vpdl_portal_svg( 'invoice', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									<span><?php esc_html_e( 'Invoices', 'vpdl-theme' ); ?></span>
 								</h3>
-								<span class="portal-count-badge">
+								<span class="vpdl-portal-count-badge">
 									<?php
 									printf(
 										/* translators: %d: number of invoices */
@@ -1304,8 +1318,8 @@ get_header();
 								</span>
 							</div>
 
-							<div class="specs-table-wrapper">
-								<table class="specs-table portal-invoice-table">
+							<div class="vpdl-specs-table-wrapper">
+								<table class="vpdl-specs-table vpdl-portal-invoice-table">
 									<thead>
 										<tr>
 											<th><?php esc_html_e( 'Invoice #', 'vpdl-theme' ); ?></th>
@@ -1336,38 +1350,38 @@ get_header();
 													<td><?php echo esc_html( $inv['date'] ); ?></td>
 													<td><strong><?php echo esc_html( $inv['amount_text'] ); ?></strong></td>
 													<td>
-														<span class="portal-status-pill <?php echo $is_paid ? 'is-paid' : 'is-pending'; ?>">
+														<span class="vpdl-portal-status-pill <?php echo $is_paid ? 'vpdl-is-paid' : 'vpdl-is-pending'; ?>">
 															<?php echo esc_html( $status_label ); ?>
 														</span>
 													</td>
 													<td>
-														<div class="portal-action-group">
+														<div class="vpdl-portal-action-group">
 															<button
 																type="button"
-																class="portal-view-btn vpdl-open-invoice-modal"
+																class="vpdl-portal-view-btn vpdl-open-invoice-modal"
 																data-invoice="<?php echo esc_attr( (string) $inv_json_val ); ?>"
 															>
-																<?php echo $vpdl_portal_svg( 'eye', 14 ); ?>
+																<?php echo $vpdl_portal_svg( 'eye', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 																<span><?php esc_html_e( 'View', 'vpdl-theme' ); ?></span>
 															</button>
 
 															<button
 																type="button"
-																class="portal-pdf-btn vpdl-download-invoice-pdf"
+																class="vpdl-portal-pdf-btn vpdl-download-invoice-pdf"
 																data-invoice="<?php echo esc_attr( (string) $inv_json_val ); ?>"
 															>
-																<?php echo $vpdl_portal_svg( 'pdf', 14 ); ?>
+																<?php echo $vpdl_portal_svg( 'pdf', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 																<span><?php esc_html_e( 'PDF', 'vpdl-theme' ); ?></span>
 															</button>
 
 															<?php if ( ! empty( $inv['receipt_url'] ) || ! empty( $inv['receipt_num'] ) ) : ?>
 																<button
 																	type="button"
-																	class="portal-receipt-btn vpdl-download-receipt-pdf"
+																	class="vpdl-portal-receipt-btn vpdl-download-receipt-pdf"
 																	data-receipt-num="<?php echo esc_attr( (string) ( $inv['receipt_num'] ?: $inv['number'] ) ); ?>"
 																	data-invoice="<?php echo esc_attr( (string) $inv_json_val ); ?>"
 																>
-																	<?php echo $vpdl_portal_svg( 'receipt', 14 ); ?>
+																	<?php echo $vpdl_portal_svg( 'receipt', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 																	<span><?php esc_html_e( 'Receipt PDF', 'vpdl-theme' ); ?></span>
 																</button>
 															<?php endif; ?>
@@ -1387,12 +1401,12 @@ get_header();
 	</section>
 
 	<!-- CLEAN FORMATTED INVOICE VIEW MODAL -->
-	<div id="vpdlInvoiceModal" class="portal-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="vpdlModalTitle">
-		<div class="portal-modal-box">
-			<div class="portal-modal-header">
-				<div class="portal-modal-brand">
+	<div id="vpdlInvoiceModal" class="vpdl-portal-modal-backdrop vpdl-is-hidden" role="dialog" aria-modal="true" aria-labelledby="vpdlModalTitle">
+		<div class="vpdl-portal-modal-box">
+			<div class="vpdl-portal-modal-header">
+				<div class="vpdl-portal-modal-brand">
 					<?php if ( '' !== $pulse_cfg['logo_url'] ) : ?>
-						<img src="<?php echo esc_url( $pulse_cfg['logo_url'] ); ?>" alt="<?php echo esc_attr( $pulse_cfg['business_name'] ); ?>" class="portal-modal-logo">
+						<img src="<?php echo esc_url( $pulse_cfg['logo_url'] ); ?>" alt="<?php echo esc_attr( $pulse_cfg['business_name'] ); ?>" class="vpdl-portal-modal-logo" loading="lazy" decoding="async">
 					<?php endif; ?>
 					<div>
 						<div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:#0284c7;">
@@ -1414,15 +1428,15 @@ get_header();
 						<p id="vpdlModalSubtitle" style="margin:3px 0 0 0; font-size:12.5px; color:#64748b;"></p>
 					</div>
 				</div>
-				<button type="button" class="portal-modal-close" id="vpdlCloseModalBtn" aria-label="<?php esc_attr_e( 'Close invoice details', 'vpdl-theme' ); ?>">
-					<?php echo $vpdl_portal_svg( 'close', 18 ); ?>
+				<button type="button" class="vpdl-portal-modal-close" id="vpdlCloseModalBtn" aria-label="<?php esc_attr_e( 'Close invoice details', 'vpdl-theme' ); ?>">
+					<?php echo $vpdl_portal_svg( 'close', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</button>
 			</div>
 
-			<div class="portal-modal-meta" id="vpdlModalMeta"></div>
+			<div class="vpdl-portal-modal-meta" id="vpdlModalMeta"></div>
 
-			<div class="portal-modal-table-wrap">
-				<table class="portal-modal-table">
+			<div class="vpdl-portal-modal-table-wrap">
+				<table class="vpdl-portal-modal-table">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Description', 'vpdl-theme' ); ?></th>
@@ -1435,27 +1449,27 @@ get_header();
 				</table>
 			</div>
 
-			<div class="portal-modal-totals" id="vpdlModalTotals"></div>
+			<div class="vpdl-portal-modal-totals" id="vpdlModalTotals"></div>
 
 			<?php if ( $has_bank_details ) : ?>
-				<div class="portal-modal-bank">
+				<div class="vpdl-portal-modal-bank">
 					<strong style="color:#0f172a;"><?php esc_html_e( 'Remittance Information:', 'vpdl-theme' ); ?></strong>
 					<?php
 					$bank_bits = array();
 					if ( '' !== $pulse_cfg['bank_acc_name'] ) {
-						$bank_bits[] = __( 'Account:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_acc_name'] );
+						$bank_bits[] = esc_html__( 'Account:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_acc_name'] );
 					}
 					if ( '' !== $pulse_cfg['bank_name'] ) {
-						$bank_bits[] = __( 'Bank:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_name'] );
+						$bank_bits[] = esc_html__( 'Bank:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_name'] );
 					}
 					if ( '' !== $pulse_cfg['bank_sort_code'] ) {
-						$bank_bits[] = __( 'Sort Code:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_sort_code'] );
+						$bank_bits[] = esc_html__( 'Sort Code:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_sort_code'] );
 					}
 					if ( '' !== $pulse_cfg['bank_acc_no'] ) {
-						$bank_bits[] = __( 'Account No:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_acc_no'] );
+						$bank_bits[] = esc_html__( 'Account No:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_acc_no'] );
 					}
 					if ( '' !== $pulse_cfg['bank_iban'] ) {
-						$bank_bits[] = __( 'IBAN:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_iban'] );
+						$bank_bits[] = esc_html__( 'IBAN:', 'vpdl-theme' ) . ' ' . esc_html( $pulse_cfg['bank_iban'] );
 					}
 					echo implode( ' &bull; ', $bank_bits ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					?>
@@ -1463,16 +1477,16 @@ get_header();
 			<?php endif; ?>
 
 			<div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
-				<button type="button" id="vpdlModalPdfBtn" class="portal-pdf-btn" style="padding:9px 16px;">
-					<?php echo $vpdl_portal_svg( 'pdf', 14 ); ?>
+				<button type="button" id="vpdlModalPdfBtn" class="vpdl-portal-pdf-btn" style="padding:9px 16px;">
+					<?php echo $vpdl_portal_svg( 'pdf', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span><?php esc_html_e( 'Download PDF', 'vpdl-theme' ); ?></span>
 				</button>
-				<button type="button" class="portal-view-btn" id="vpdlModalPrintBtn" style="padding:9px 14px;">
-					<?php echo $vpdl_portal_svg( 'printer', 14 ); ?>
+				<button type="button" class="vpdl-portal-view-btn" id="vpdlModalPrintBtn" style="padding:9px 14px;">
+					<?php echo $vpdl_portal_svg( 'printer', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span><?php esc_html_e( 'Print Invoice', 'vpdl-theme' ); ?></span>
 				</button>
-				<button type="button" class="btn-brand-submit" id="vpdlModalDoneBtn" style="padding:9px 18px;">
-					<?php echo $vpdl_portal_svg( 'close', 14 ); ?>
+				<button type="button" class="vpdl-btn-brand-submit" id="vpdlModalDoneBtn" style="padding:9px 18px;">
+					<?php echo $vpdl_portal_svg( 'close', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span><?php esc_html_e( 'Close', 'vpdl-theme' ); ?></span>
 				</button>
 			</div>
@@ -1482,7 +1496,8 @@ get_header();
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-	var ajaxUrl          = '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
+	var ajaxUrl          = (window.vpdlThemeAjax && window.vpdlThemeAjax.ajaxUrl) ? window.vpdlThemeAjax.ajaxUrl : '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
+	var ajaxNonce        = (window.vpdlThemeAjax && window.vpdlThemeAjax.nonce) ? window.vpdlThemeAjax.nonce : '<?php echo esc_js( wp_create_nonce( 'vpdl_portal_nonce' ) ); ?>';
 	var portalUrl        = '<?php echo esc_url( $portal_url ); ?>';
 	var defaultCurr      = '<?php echo esc_js( $pulse_cfg['currency'] ); ?>';
 	var companyName      = '<?php echo esc_js( $pulse_cfg['business_name'] ); ?>';
@@ -1493,49 +1508,49 @@ document.addEventListener('DOMContentLoaded', function () {
 	var companyReg       = '<?php echo esc_js( $pulse_cfg['reg_no'] ); ?>';
 	var companyVat       = '<?php echo esc_js( $pulse_cfg['vat_number'] ); ?>';
 	var bankSummaryText  = '<?php echo esc_js( implode( ' | ', array_filter( array( $pulse_cfg['bank_acc_name'], $pulse_cfg['bank_name'], $pulse_cfg['bank_sort_code'] ? 'Sort: ' . $pulse_cfg['bank_sort_code'] : '', $pulse_cfg['bank_acc_no'] ? 'Acc: ' . $pulse_cfg['bank_acc_no'] : '', $pulse_cfg['bank_iban'] ? 'IBAN: ' . $pulse_cfg['bank_iban'] : '' ) ) ) ); ?>';
-	var loginBtn         = document.getElementById('showLoginFormBtn');
-	var registerBtn      = document.getElementById('showRegisterFormBtn');
-	var inlineToRegBtn   = document.getElementById('inlineSwitchToRegister');
-	var inlineToLoginBtn = document.getElementById('inlineSwitchToLogin');
+	var loginBtn         = document.getElementById('vpdlShowLoginFormBtn');
+	var registerBtn      = document.getElementById('vpdlShowRegisterFormBtn');
+	var inlineToRegBtn   = document.getElementById('vpdlInlineSwitchToRegister');
+	var inlineToLoginBtn = document.getElementById('vpdlInlineSwitchToLogin');
 	var loginForm        = document.getElementById('vpdlClientLoginForm');
 	var regForm          = document.getElementById('vpdlClientRegisterForm');
 	var pwdForm          = document.getElementById('vpdlPasswordUpdateForm');
-	var titleEl          = document.getElementById('portalAuthTitle');
-	var descEl           = document.getElementById('portalAuthDesc');
-	var errorBox         = document.getElementById('portalClientFormError');
-	var globalAlert      = document.getElementById('portalGlobalAlert');
+	var titleEl          = document.getElementById('vpdlPortalAuthTitle');
+	var descEl           = document.getElementById('vpdlPortalAuthDesc');
+	var errorBox         = document.getElementById('vpdlPortalClientFormError');
+	var globalAlert      = document.getElementById('vpdlPortalGlobalAlert');
 	var activeModalInv   = null;
 
 	function showAlert(msg, isError) {
 		if (!globalAlert) return;
 		globalAlert.textContent = msg;
-		globalAlert.classList.remove('is-hidden', 'is-error', 'is-success');
-		globalAlert.classList.add(isError ? 'is-error' : 'is-success');
+		globalAlert.classList.remove('vpdl-is-hidden', 'vpdl-is-error', 'vpdl-is-success');
+		globalAlert.classList.add(isError ? 'vpdl-is-error' : 'vpdl-is-success');
 		globalAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 	}
 
 	function clearAlerts() {
 		if (errorBox) {
 			errorBox.textContent = '';
-			errorBox.classList.add('is-hidden');
+			errorBox.classList.add('vpdl-is-hidden');
 		}
 		if (globalAlert) {
 			globalAlert.textContent = '';
-			globalAlert.classList.add('is-hidden');
+			globalAlert.classList.add('vpdl-is-hidden');
 		}
 	}
 
 	function setPortalMode(mode) {
 		var isRegister = (mode === 'register');
 		if (loginBtn && registerBtn) {
-			loginBtn.classList.toggle('is-active', !isRegister);
-			registerBtn.classList.toggle('is-active', isRegister);
+			loginBtn.classList.toggle('vpdl-is-active', !isRegister);
+			registerBtn.classList.toggle('vpdl-is-active', isRegister);
 			loginBtn.setAttribute('aria-selected', String(!isRegister));
 			registerBtn.setAttribute('aria-selected', String(isRegister));
 		}
 		if (loginForm && regForm) {
-			loginForm.classList.toggle('is-hidden', isRegister);
-			regForm.classList.toggle('is-hidden', !isRegister);
+			loginForm.classList.toggle('vpdl-is-hidden', isRegister);
+			regForm.classList.toggle('vpdl-is-hidden', !isRegister);
 		}
 		if (titleEl && descEl) {
 			if (isRegister) {
@@ -1554,7 +1569,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	if (inlineToRegBtn) inlineToRegBtn.addEventListener('click', function () { setPortalMode('register'); });
 	if (inlineToLoginBtn) inlineToLoginBtn.addEventListener('click', function () { setPortalMode('login'); });
 
-	var toggles = document.querySelectorAll('.portal-pass-toggle');
+	var toggles = document.querySelectorAll('.vpdl-portal-pass-toggle');
 	toggles.forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			var targetId = btn.getAttribute('data-target');
@@ -1569,12 +1584,13 @@ document.addEventListener('DOMContentLoaded', function () {
 	function showInlineError(msg) {
 		if (!errorBox) return;
 		errorBox.textContent = msg;
-		errorBox.classList.remove('is-hidden');
+		errorBox.classList.remove('vpdl-is-hidden');
 	}
 
 	function submitPortalAjax(form, mode) {
 		var fd = new FormData(form);
 		fd.append('action', 'vpdl_portal_direct_auth');
+		fd.append('nonce', ajaxNonce);
 		fd.append('mode', mode);
 		fd.append('portal_url', portalUrl);
 
@@ -1610,8 +1626,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		loginForm.addEventListener('submit', function (e) {
 			e.preventDefault();
 			clearAlerts();
-			var u = document.getElementById('portalLoginUser');
-			var p = document.getElementById('portalLoginPass');
+			var u = document.getElementById('vpdlPortalLoginUser');
+			var p = document.getElementById('vpdlPortalLoginPass');
 			if (!u || !u.value.trim() || !p || !p.value) {
 				showAlert('<?php echo esc_js( __( 'Please enter both your email/username and password.', 'vpdl-theme' ) ); ?>', true);
 				if (u && !u.value.trim()) u.focus();
@@ -1626,17 +1642,17 @@ document.addEventListener('DOMContentLoaded', function () {
 		regForm.addEventListener('submit', function (e) {
 			e.preventDefault();
 			clearAlerts();
-			var em = document.getElementById('portalRegEmail');
-			var p1 = document.getElementById('portalRegPass');
-			var p2 = document.getElementById('portalRegPassConfirm');
+			var em = document.getElementById('vpdlPortalRegEmail');
+			var p1 = document.getElementById('vpdlPortalRegPass');
+			var p2 = document.getElementById('vpdlPortalRegPassConfirm');
 
 			if (!em || !em.value.trim() || em.value.indexOf('@') === -1) {
 				showInlineError('<?php echo esc_js( __( 'Please enter a valid email address.', 'vpdl-theme' ) ); ?>');
 				if (em) em.focus();
 				return;
 			}
-			if (!p1 || p1.value.length < 6) {
-				showInlineError('<?php echo esc_js( __( 'Password must be at least 6 characters long.', 'vpdl-theme' ) ); ?>');
+			if (!p1 || p1.value.length < 8) {
+				showInlineError('<?php echo esc_js( __( 'Password must be at least 8 characters long.', 'vpdl-theme' ) ); ?>');
 				if (p1) p1.focus();
 				return;
 			}
@@ -1678,6 +1694,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			var fd = new FormData();
 			fd.append('action', 'vpdl_portal_update_password');
+			fd.append('nonce', ajaxNonce);
 			fd.append('current_password', curP.value);
 			fd.append('new_password', newP.value);
 			fd.append('confirm_password', confP.value);
@@ -2012,15 +2029,15 @@ document.addEventListener('DOMContentLoaded', function () {
 		var tot = Number(inv.amount_num || (sub + vat));
 
 		modalTotals.innerHTML =
-			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'Subtotal:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, sub)) + '</strong></div>' +
-			'<div class="portal-modal-total-line"><span><?php echo esc_js( __( 'VAT:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, vat)) + '</strong></div>' +
-			'<div class="portal-modal-total-line portal-modal-grand"><span><?php echo esc_js( __( 'Grand Total:', 'vpdl-theme' ) ); ?></span><span style="font-family:monospace;">' + escText(formatDisplayMoney(curr, tot)) + '</span></div>';
+			'<div class="vpdl-portal-modal-total-line"><span><?php echo esc_js( __( 'Subtotal:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, sub)) + '</strong></div>' +
+			'<div class="vpdl-portal-modal-total-line"><span><?php echo esc_js( __( 'VAT:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, vat)) + '</strong></div>' +
+			'<div class="vpdl-portal-modal-total-line vpdl-portal-modal-grand"><span><?php echo esc_js( __( 'Grand Total:', 'vpdl-theme' ) ); ?></span><span style="font-family:monospace;">' + escText(formatDisplayMoney(curr, tot)) + '</span></div>';
 
-		modal.classList.remove('is-hidden');
+		modal.classList.remove('vpdl-is-hidden');
 	}
 
 	function closeInvoiceModal() {
-		if (modal) modal.classList.add('is-hidden');
+		if (modal) modal.classList.add('vpdl-is-hidden');
 	}
 
 	document.querySelectorAll('.vpdl-open-invoice-modal').forEach(function (btn) {
@@ -2077,6 +2094,11 @@ document.addEventListener('DOMContentLoaded', function () {
 	if (modal) {
 		modal.addEventListener('click', function (e) {
 			if (e.target === modal) closeInvoiceModal();
+		});
+		document.addEventListener('keydown', function (e) {
+			if ('Escape' === e.key && !modal.classList.contains('vpdl-is-hidden')) {
+				closeInvoiceModal();
+			}
 		});
 	}
 });

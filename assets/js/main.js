@@ -4,94 +4,96 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 1. HEADER ELEVATION & SCROLL OFFSET
   // =========================================================
-  const masterHeader = document.getElementById('siteHeaderMaster');
-  const scrollThreshold = 38;
+  const vpdlMasterHeader = document.getElementById('vpdlSiteHeaderMaster');
+  const vpdlScrollThreshold = 38;
 
-  function onScroll() {
-    if (!masterHeader) return;
-    if (window.pageYOffset > scrollThreshold) {
-      masterHeader.classList.add('is-scrolled');
+  function vpdlOnScroll() {
+    if (!vpdlMasterHeader) return;
+    if (window.pageYOffset > vpdlScrollThreshold) {
+      vpdlMasterHeader.classList.add('vpdl-is-scrolled');
     } else {
-      masterHeader.classList.remove('is-scrolled');
+      vpdlMasterHeader.classList.remove('vpdl-is-scrolled');
     }
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  window.addEventListener('scroll', vpdlOnScroll, { passive: true });
+  vpdlOnScroll();
 
   // =========================================================
   // 2. MOBILE DRAWER CONTROLS
   // =========================================================
-  const openBtn = document.getElementById('mobileMenuOpen');
-  const closeBtn = document.getElementById('mobileMenuClose');
-  const drawer = document.getElementById('mobileDrawer');
-  const backdrop = document.getElementById('mobileDrawerBackdrop');
-  const mobileLinks = document.querySelectorAll('.mobile-link');
+  const vpdlOpenBtn = document.getElementById('vpdlMobileMenuOpen');
+  const vpdlCloseBtn = document.getElementById('vpdlMobileMenuClose');
+  const vpdlDrawer = document.getElementById('vpdlMobileDrawer');
+  const vpdlBackdrop = document.getElementById('vpdlMobileDrawerBackdrop');
+  const vpdlMobileLinks = document.querySelectorAll('.vpdl-mobile-link, .vpdl-mobile-menu-list a');
 
-  function openDrawer() {
-    if (!drawer) return;
-    drawer.classList.add('is-open');
-    if (backdrop) backdrop.classList.add('active');
-    if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+  function vpdlOpenDrawer() {
+    if (!vpdlDrawer) return;
+    vpdlDrawer.classList.add('vpdl-is-open');
+    vpdlDrawer.setAttribute('aria-hidden', 'false');
+    if (vpdlBackdrop) vpdlBackdrop.classList.add('vpdl-active');
+    if (vpdlOpenBtn) vpdlOpenBtn.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
   }
 
-  function closeDrawer() {
-    if (!drawer) return;
-    drawer.classList.remove('is-open');
-    if (backdrop) backdrop.classList.remove('active');
-    if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+  function vpdlCloseDrawer() {
+    if (!vpdlDrawer) return;
+    vpdlDrawer.classList.remove('vpdl-is-open');
+    vpdlDrawer.setAttribute('aria-hidden', 'true');
+    if (vpdlBackdrop) vpdlBackdrop.classList.remove('vpdl-active');
+    if (vpdlOpenBtn) vpdlOpenBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }
 
-  if (openBtn) openBtn.addEventListener('click', openDrawer);
-  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+  if (vpdlOpenBtn) vpdlOpenBtn.addEventListener('click', vpdlOpenDrawer);
+  if (vpdlCloseBtn) vpdlCloseBtn.addEventListener('click', vpdlCloseDrawer);
+  if (vpdlBackdrop) vpdlBackdrop.addEventListener('click', vpdlCloseDrawer);
 
-  mobileLinks.forEach(function(link) {
-    link.addEventListener('click', closeDrawer);
+  vpdlMobileLinks.forEach(function(link) {
+    link.addEventListener('click', vpdlCloseDrawer);
   });
 
-  if (drawer) {
-    drawer.addEventListener('click', function(e) {
-      if (e.target === drawer) closeDrawer();
+  if (vpdlDrawer) {
+    vpdlDrawer.addEventListener('click', function(e) {
+      if (e.target === vpdlDrawer) vpdlCloseDrawer();
     });
   }
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) {
-      closeDrawer();
+    if (e.key === 'Escape' && vpdlDrawer && vpdlDrawer.classList.contains('vpdl-is-open')) {
+      vpdlCloseDrawer();
     }
   });
 
   // =========================================================
   // 3. HOMEPAGE: TESTIMONIAL SLIDER
   // =========================================================
-  const track = document.getElementById('testimonialTrack');
-  const slides = track ? track.querySelectorAll('.testimonial-slide') : [];
-  const dots = document.querySelectorAll('.slider-dot');
-  const prevBtn = document.getElementById('prevSlide');
-  const nextBtn = document.getElementById('nextSlide');
-  let currentIndex = 0;
+  const vpdlTrack = document.getElementById('vpdlTestimonialTrack');
+  const vpdlSlides = vpdlTrack ? vpdlTrack.querySelectorAll('.vpdl-testimonial-slide') : [];
+  const vpdlDots = document.querySelectorAll('.vpdl-slider-dot');
+  const vpdlPrevBtn = document.getElementById('vpdlPrevSlide');
+  const vpdlNextBtn = document.getElementById('vpdlNextSlide');
+  let vpdlCurrentIndex = 0;
 
-  function updateSlider(index) {
-    if (!track || slides.length === 0) return;
-    if (index < 0) index = slides.length - 1;
-    if (index >= slides.length) index = 0;
-    currentIndex = index;
-    track.style.transform = 'translateX(-' + (currentIndex * 100) + '%)';
-    dots.forEach(function(dot, dIdx) {
-      dot.classList.toggle('is-active', dIdx === currentIndex);
+  function vpdlUpdateSlider(index) {
+    if (!vpdlTrack || vpdlSlides.length === 0) return;
+    if (index < 0) index = vpdlSlides.length - 1;
+    if (index >= vpdlSlides.length) index = 0;
+    vpdlCurrentIndex = index;
+    vpdlTrack.style.transform = 'translateX(-' + (vpdlCurrentIndex * 100) + '%)';
+    vpdlDots.forEach(function(dot, dIdx) {
+      dot.classList.toggle('vpdl-is-active', dIdx === vpdlCurrentIndex);
     });
   }
 
-  if (prevBtn && nextBtn) {
-    prevBtn.addEventListener('click', function() { updateSlider(currentIndex - 1); });
-    nextBtn.addEventListener('click', function() { updateSlider(currentIndex + 1); });
-    dots.forEach(function(dot, i) {
+  if (vpdlPrevBtn && vpdlNextBtn) {
+    vpdlPrevBtn.addEventListener('click', function() { vpdlUpdateSlider(vpdlCurrentIndex - 1); });
+    vpdlNextBtn.addEventListener('click', function() { vpdlUpdateSlider(vpdlCurrentIndex + 1); });
+    vpdlDots.forEach(function(dot, i) {
       dot.addEventListener('click', function() {
         const idx = dot.getAttribute('data-index');
-        updateSlider(idx !== null ? parseInt(idx, 10) : i);
+        vpdlUpdateSlider(idx !== null ? parseInt(idx, 10) : i);
       });
     });
   }
@@ -99,23 +101,23 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 4. HOMEPAGE: FAQ ACCORDION
   // =========================================================
-  const faqUnits = document.querySelectorAll('.faq-unit');
-  faqUnits.forEach(function(unit) {
+  const vpdlFaqUnits = document.querySelectorAll('.vpdl-faq-unit');
+  vpdlFaqUnits.forEach(function(unit) {
     const btn = unit.querySelector('button');
-    const content = unit.querySelector('.faq-content');
+    const content = unit.querySelector('.vpdl-faq-content');
     if (!btn) return;
 
     btn.addEventListener('click', function() {
-      const isOpen = unit.classList.contains('is-open');
-      faqUnits.forEach(function(u) {
-        u.classList.remove('is-open');
+      const isOpen = unit.classList.contains('vpdl-is-open');
+      vpdlFaqUnits.forEach(function(u) {
+        u.classList.remove('vpdl-is-open');
         const uBtn = u.querySelector('button');
-        const uContent = u.querySelector('.faq-content');
+        const uContent = u.querySelector('.vpdl-faq-content');
         if (uBtn) uBtn.setAttribute('aria-expanded', 'false');
         if (uContent) uContent.style.maxHeight = null;
       });
       if (!isOpen) {
-        unit.classList.add('is-open');
+        unit.classList.add('vpdl-is-open');
         btn.setAttribute('aria-expanded', 'true');
         if (content) content.style.maxHeight = content.scrollHeight + 30 + 'px';
       }
@@ -125,21 +127,26 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 5. HOMEPAGE: CONSULTATION INTAKE FORM
   // =========================================================
-  const intakeForm = document.getElementById('projectIntakeForm');
-  if (intakeForm) {
-    intakeForm.addEventListener('submit', function(e) {
+  const vpdlIntakeForm = document.getElementById('vpdlProjectIntakeForm');
+  if (vpdlIntakeForm) {
+    vpdlIntakeForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      const name = document.getElementById('clientName').value.trim();
-      const email = document.getElementById('clientEmail').value.trim();
-      const phone = document.getElementById('clientPhone').value.trim();
-      const submitBtn = document.getElementById('homeConsultationBtn');
-      const btnText = document.getElementById('homeBtnText');
-      const statusBox = document.getElementById('formSuccessMessage');
+      const nameEl = document.getElementById('vpdlClientName');
+      const emailEl = document.getElementById('vpdlClientEmail');
+      const phoneEl = document.getElementById('vpdlClientPhone');
+      const name = nameEl ? nameEl.value.trim() : '';
+      const email = emailEl ? emailEl.value.trim() : '';
+      const phone = phoneEl ? phoneEl.value.trim() : '';
+      const submitBtn = document.getElementById('vpdlHomeConsultationBtn');
+      const btnText = document.getElementById('vpdlHomeBtnText');
+      const statusBox = document.getElementById('vpdlFormSuccessMessage');
 
       if (!name || !email || !phone) {
-        statusBox.classList.remove('is-hidden');
-        statusBox.classList.add('is-error');
-        statusBox.innerText = 'Please complete all required fields marked with an asterisk (*).';
+        if (statusBox) {
+          statusBox.classList.remove('vpdl-is-hidden');
+          statusBox.classList.add('vpdl-is-error');
+          statusBox.innerText = 'Please complete all required fields marked with an asterisk (*).';
+        }
         return;
       }
 
@@ -147,9 +154,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (btnText) btnText.innerText = 'Transmitting Brief...';
 
       setTimeout(function() {
-        statusBox.classList.remove('is-hidden', 'is-error');
-        statusBox.innerText = 'Thank you. Your consultation brief has been recorded. Our practice directors will review your parameters and follow up within 24 business hours.';
-        intakeForm.reset();
+        if (statusBox) {
+          statusBox.classList.remove('vpdl-is-hidden', 'vpdl-is-error');
+          statusBox.innerText = 'Thank you. Your consultation brief has been recorded. Our practice directors will review your parameters and follow up within 24 business hours.';
+        }
+        vpdlIntakeForm.reset();
         if (submitBtn) submitBtn.disabled = false;
         if (btnText) btnText.innerText = 'Submit Free Consultation Request';
       }, 1000);
@@ -159,91 +168,110 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 6. HOMEPAGE: VIDEO DROPZONE & APPRAISAL FORM
   // =========================================================
-  const dropzone = document.getElementById('videoDropzone');
-  const fileInput = document.getElementById('siteVideoFile');
-  const dropzoneContent = document.getElementById('dropzoneContent');
-  const selectedChip = document.getElementById('dropzoneSelectedChip');
-  const selectedFileName = document.getElementById('selectedVideoName');
-  const removeFileBtn = document.getElementById('removeVideoFileBtn');
+  const vpdlDropzone = document.getElementById('vpdlVideoDropzone');
+  const vpdlFileInput = document.getElementById('vpdlSiteVideoFile');
+  const vpdlDropzoneContent = document.getElementById('vpdlDropzoneContent');
+  const vpdlSelectedChip = document.getElementById('vpdlDropzoneSelectedChip');
+  const vpdlSelectedFileName = document.getElementById('vpdlSelectedVideoName');
+  const vpdlRemoveFileBtn = document.getElementById('vpdlRemoveVideoFileBtn');
 
-  if (dropzone && fileInput) {
-    dropzone.addEventListener('click', function(e) {
-      if (e.target !== removeFileBtn && (!selectedChip || !selectedChip.contains(e.target))) {
-        fileInput.click();
+  if (vpdlDropzone && vpdlFileInput) {
+    vpdlDropzone.addEventListener('click', function(e) {
+      if (e.target !== vpdlRemoveFileBtn && (!vpdlSelectedChip || !vpdlSelectedChip.contains(e.target))) {
+        vpdlFileInput.click();
       }
     });
 
     ['dragenter', 'dragover'].forEach(function(eventName) {
-      dropzone.addEventListener(eventName, function(e) {
+      vpdlDropzone.addEventListener(eventName, function(e) {
         e.preventDefault();
         e.stopPropagation();
-        dropzone.classList.add('is-dragover');
+        vpdlDropzone.classList.add('vpdl-is-dragover');
       });
     });
 
     ['dragleave', 'drop'].forEach(function(eventName) {
-      dropzone.addEventListener(eventName, function(e) {
+      vpdlDropzone.addEventListener(eventName, function(e) {
         e.preventDefault();
         e.stopPropagation();
-        dropzone.classList.remove('is-dragover');
+        vpdlDropzone.classList.remove('vpdl-is-dragover');
       });
     });
 
-    dropzone.addEventListener('drop', function(e) {
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        fileInput.files = e.dataTransfer.files;
-        updateFileState(e.dataTransfer.files[0]);
+    vpdlDropzone.addEventListener('drop', function(e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        vpdlFileInput.files = e.dataTransfer.files;
+        vpdlUpdateFileState(e.dataTransfer.files[0]);
       }
     });
 
-    fileInput.addEventListener('change', function() {
-      if (fileInput.files && fileInput.files[0]) {
-        updateFileState(fileInput.files[0]);
+    vpdlFileInput.addEventListener('change', function() {
+      if (vpdlFileInput.files && vpdlFileInput.files[0]) {
+        vpdlUpdateFileState(vpdlFileInput.files[0]);
       }
     });
 
-    function updateFileState(file) {
+    function vpdlUpdateFileState(file) {
       if (!file) return;
+      const maxBytes = 100 * 1024 * 1024;
+      const vStatus = document.getElementById('vpdlVideoSuccessMessage');
+      if (file.size > maxBytes) {
+        vpdlFileInput.value = '';
+        if (vStatus) {
+          vStatus.classList.remove('vpdl-is-hidden');
+          vStatus.classList.add('vpdl-is-error');
+          vStatus.innerText = 'Selected file exceeds the 100MB limit. Please compress the video or use Option B (cloud link).';
+        }
+        return;
+      }
       const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-      if (selectedFileName) selectedFileName.innerText = file.name + ' (' + sizeMb + ' MB)';
-      if (dropzoneContent) dropzoneContent.classList.add('is-hidden');
-      if (selectedChip) selectedChip.classList.remove('is-hidden');
+      if (vpdlSelectedFileName) vpdlSelectedFileName.innerText = file.name + ' (' + sizeMb + ' MB)';
+      if (vpdlDropzoneContent) vpdlDropzoneContent.classList.add('vpdl-is-hidden');
+      if (vpdlSelectedChip) vpdlSelectedChip.classList.remove('vpdl-is-hidden');
     }
 
-    if (removeFileBtn) {
-      removeFileBtn.addEventListener('click', function(e) {
+    if (vpdlRemoveFileBtn) {
+      vpdlRemoveFileBtn.addEventListener('click', function(e) {
         e.stopPropagation();
-        fileInput.value = '';
-        if (selectedChip) selectedChip.classList.add('is-hidden');
-        if (dropzoneContent) dropzoneContent.classList.remove('is-hidden');
+        vpdlFileInput.value = '';
+        if (vpdlSelectedChip) vpdlSelectedChip.classList.add('vpdl-is-hidden');
+        if (vpdlDropzoneContent) vpdlDropzoneContent.classList.remove('vpdl-is-hidden');
       });
     }
   }
 
-  const videoForm = document.getElementById('videoAppraisalForm');
-  if (videoForm) {
-    videoForm.addEventListener('submit', function(e) {
+  const vpdlVideoForm = document.getElementById('vpdlVideoAppraisalForm');
+  if (vpdlVideoForm) {
+    vpdlVideoForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      const vName = document.getElementById('videoClientName').value.trim();
-      const vEmail = document.getElementById('videoClientEmail').value.trim();
-      const vPhone = document.getElementById('videoClientPhone').value.trim();
-      const vLink = document.getElementById('videoCloudLink').value.trim();
-      const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
-      const vStatus = document.getElementById('videoSuccessMessage');
-      const vBtn = document.getElementById('videoSubmitBtn');
-      const vBtnText = document.getElementById('videoBtnText');
+      const vNameEl = document.getElementById('vpdlVideoClientName');
+      const vEmailEl = document.getElementById('vpdlVideoClientEmail');
+      const vPhoneEl = document.getElementById('vpdlVideoClientPhone');
+      const vLinkEl = document.getElementById('vpdlVideoCloudLink');
+      const vName = vNameEl ? vNameEl.value.trim() : '';
+      const vEmail = vEmailEl ? vEmailEl.value.trim() : '';
+      const vPhone = vPhoneEl ? vPhoneEl.value.trim() : '';
+      const vLink = vLinkEl ? vLinkEl.value.trim() : '';
+      const hasFile = vpdlFileInput && vpdlFileInput.files && vpdlFileInput.files.length > 0;
+      const vStatus = document.getElementById('vpdlVideoSuccessMessage');
+      const vBtn = document.getElementById('vpdlVideoSubmitBtn');
+      const vBtnText = document.getElementById('vpdlVideoBtnText');
 
       if (!vName || !vEmail || !vPhone) {
-        vStatus.classList.remove('is-hidden');
-        vStatus.classList.add('is-error');
-        vStatus.innerText = 'Please ensure your name, email, and telephone number are filled in.';
+        if (vStatus) {
+          vStatus.classList.remove('vpdl-is-hidden');
+          vStatus.classList.add('vpdl-is-error');
+          vStatus.innerText = 'Please ensure your name, email, and telephone number are filled in.';
+        }
         return;
       }
 
       if (!hasFile && !vLink) {
-        vStatus.classList.remove('is-hidden');
-        vStatus.classList.add('is-error');
-        vStatus.innerText = 'Please attach a video file (Option A) or paste a cloud link (Option B) for our engineers to review.';
+        if (vStatus) {
+          vStatus.classList.remove('vpdl-is-hidden');
+          vStatus.classList.add('vpdl-is-error');
+          vStatus.innerText = 'Please attach a video file (Option A) or paste a cloud link (Option B) for our engineers to review.';
+        }
         return;
       }
 
@@ -251,12 +279,14 @@ document.addEventListener('DOMContentLoaded', function() {
       if (vBtnText) vBtnText.innerText = 'Uploading Walkthrough & Parameters...';
 
       setTimeout(function() {
-        vStatus.classList.remove('is-hidden', 'is-error');
-        vStatus.innerText = 'Thank you, ' + vName + '. Your site walkthrough has been forwarded to our engineering desk. We will review your footage and issue meeting invites via your preferred video platform shortly.';
-        videoForm.reset();
-        if (fileInput) fileInput.value = '';
-        if (selectedChip) selectedChip.classList.add('is-hidden');
-        if (dropzoneContent) dropzoneContent.classList.remove('is-hidden');
+        if (vStatus) {
+          vStatus.classList.remove('vpdl-is-hidden', 'vpdl-is-error');
+          vStatus.innerText = 'Thank you, ' + vName + '. Your site walkthrough has been forwarded to our engineering desk. We will review your footage and issue meeting invites via your preferred video platform shortly.';
+        }
+        vpdlVideoForm.reset();
+        if (vpdlFileInput) vpdlFileInput.value = '';
+        if (vpdlSelectedChip) vpdlSelectedChip.classList.add('vpdl-is-hidden');
+        if (vpdlDropzoneContent) vpdlDropzoneContent.classList.remove('vpdl-is-hidden');
         if (vBtn) vBtn.disabled = false;
         if (vBtnText) vBtnText.innerText = 'Submit Walkthrough & Book Video Meeting';
       }, 1200);
@@ -266,28 +296,28 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 7. SERVICES PAGE VERTICAL TAB & HASH SYNC ENGINE
   // =========================================================
-  const vtabBtns = document.querySelectorAll('.vtab-btn');
-  const tabPanels = document.querySelectorAll('.tab-panel');
+  const vpdlVtabBtns = document.querySelectorAll('.vpdl-vtab-btn');
+  const vpdlTabPanels = document.querySelectorAll('.vpdl-tab-panel');
 
-  if (vtabBtns.length > 0 && tabPanels.length > 0) {
-    function activateServiceTab(tabKey) {
+  if (vpdlVtabBtns.length > 0 && vpdlTabPanels.length > 0) {
+    function vpdlActivateServiceTab(tabKey) {
       if (!tabKey) return;
 
-      const targetBtn = document.querySelector('.vtab-btn[data-tab="' + tabKey + '"]');
-      const targetPanel = document.getElementById('panel-' + tabKey);
+      const targetBtn = document.querySelector('.vpdl-vtab-btn[data-tab="' + tabKey + '"]');
+      const targetPanel = document.getElementById('vpdlPanel-' + tabKey);
 
       if (targetBtn && targetPanel) {
-        vtabBtns.forEach(function(b) {
-          b.classList.remove('is-active');
+        vpdlVtabBtns.forEach(function(b) {
+          b.classList.remove('vpdl-is-active');
           b.setAttribute('aria-selected', 'false');
         });
-        tabPanels.forEach(function(p) {
-          p.classList.remove('is-active');
+        vpdlTabPanels.forEach(function(p) {
+          p.classList.remove('vpdl-is-active');
         });
 
-        targetBtn.classList.add('is-active');
+        targetBtn.classList.add('vpdl-is-active');
         targetBtn.setAttribute('aria-selected', 'true');
-        targetPanel.classList.add('is-active');
+        targetPanel.classList.add('vpdl-is-active');
 
         if (window.innerWidth <= 900) {
           targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -295,10 +325,10 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
 
-    vtabBtns.forEach(function(btn) {
+    vpdlVtabBtns.forEach(function(btn) {
       btn.addEventListener('click', function() {
         const tabKey = this.getAttribute('data-tab');
-        activateServiceTab(tabKey);
+        vpdlActivateServiceTab(tabKey);
         if (history.replaceState) {
           history.replaceState(null, null, '#' + tabKey);
         }
@@ -307,30 +337,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const initialHash = window.location.hash.replace('#', '');
     if (initialHash) {
-      activateServiceTab(initialHash);
+      vpdlActivateServiceTab(initialHash);
     }
   }
 
   // =========================================================
   // 8. STAGGERED SCROLL REVEAL OBSERVER (GLOBAL & ABOUT PAGE)
   // =========================================================
-  const revealTargets = document.querySelectorAll('[data-reveal]');
+  const vpdlRevealTargets = document.querySelectorAll('[data-reveal]');
 
-  if (revealTargets.length > 0) {
+  if (vpdlRevealTargets.length > 0) {
     if ('IntersectionObserver' in window) {
       const revealObserver = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
           if (entry.isIntersecting) {
             const target = entry.target;
 
-            const children = target.querySelectorAll('.phil-card, .leader-card, .timeline-item');
+            const children = target.querySelectorAll('.vpdl-phil-card, .vpdl-leader-card, .vpdl-timeline-item');
             if (children.length > 0) {
               children.forEach(function(child, index) {
                 child.style.transitionDelay = (index * 0.075) + 's';
               });
             }
 
-            target.classList.add('is-visible');
+            target.classList.add('vpdl-is-visible');
             revealObserver.unobserve(target);
           }
         });
@@ -339,12 +369,12 @@ document.addEventListener('DOMContentLoaded', function() {
         rootMargin: '0px 0px -50px 0px'
       });
 
-      revealTargets.forEach(function(el) {
+      vpdlRevealTargets.forEach(function(el) {
         revealObserver.observe(el);
       });
     } else {
-      revealTargets.forEach(function(el) {
-        el.classList.add('is-visible');
+      vpdlRevealTargets.forEach(function(el) {
+        el.classList.add('vpdl-is-visible');
       });
     }
   }
@@ -352,15 +382,15 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 9. IN-PAGE SCROLLSPY FOR GUIDELINES SUBNAV (RESOURCES PAGE)
   // =========================================================
-  const guidelineSections = document.querySelectorAll('.guideline-block');
-  const subnavChips = document.querySelectorAll('.subnav-chip');
+  const vpdlGuidelineSections = document.querySelectorAll('.vpdl-guideline-block');
+  const vpdlSubnavChips = document.querySelectorAll('.vpdl-subnav-chip');
 
-  if (guidelineSections.length > 0 && subnavChips.length > 0) {
+  if (vpdlGuidelineSections.length > 0 && vpdlSubnavChips.length > 0) {
     window.addEventListener('scroll', function() {
       let currentSection = '';
       const scrollPos = window.pageYOffset + 140;
 
-      guidelineSections.forEach(function(sec) {
+      vpdlGuidelineSections.forEach(function(sec) {
         const top = sec.offsetTop;
         const height = sec.offsetHeight;
         if (scrollPos >= top && scrollPos < top + height) {
@@ -368,10 +398,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       });
 
-      subnavChips.forEach(function(chip) {
-        chip.classList.remove('active');
+      vpdlSubnavChips.forEach(function(chip) {
+        chip.classList.remove('vpdl-active');
         if (chip.getAttribute('href') === '#' + currentSection) {
-          chip.classList.add('active');
+          chip.classList.add('vpdl-active');
         }
       });
     }, { passive: true });
@@ -380,67 +410,74 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 10. SINGLE CAREER APPLICATION MODAL CONTROLLER
   // =========================================================
-  const careerModal = document.getElementById('applyModal');
-  const openCareerModalBtns = document.querySelectorAll('.open-apply-modal-btn');
-  const closeCareerModalBtn = document.getElementById('closeApplyModal');
-  const careerApplyForm = document.getElementById('singleCareerApplyForm');
-  const careerAlertBox = document.getElementById('modalSuccessAlert');
-  const careerSubmitBtn = document.getElementById('btnSubmitModal');
-  const careerSubmitText = document.getElementById('btnModalText');
+  const vpdlCareerModal = document.getElementById('vpdlApplyModal');
+  const vpdlOpenCareerModalBtns = document.querySelectorAll('.vpdl-open-apply-modal-btn');
+  const vpdlCloseCareerModalBtn = document.getElementById('vpdlCloseApplyModal');
+  const vpdlCareerApplyForm = document.getElementById('vpdlSingleCareerApplyForm');
+  const vpdlCareerAlertBox = document.getElementById('vpdlModalSuccessAlert');
+  const vpdlCareerSubmitBtn = document.getElementById('vpdlBtnSubmitModal');
+  const vpdlCareerSubmitText = document.getElementById('vpdlBtnModalText');
 
-  if (careerModal) {
-    openCareerModalBtns.forEach(function(btn) {
+  if (vpdlCareerModal) {
+    vpdlOpenCareerModalBtns.forEach(function(btn) {
       btn.addEventListener('click', function() {
-        careerModal.classList.add('is-open');
-        careerModal.setAttribute('aria-hidden', 'false');
+        vpdlCareerModal.classList.add('vpdl-is-open');
+        vpdlCareerModal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
-        const nameInput = document.getElementById('appName');
+        const nameInput = document.getElementById('vpdlAppName');
         if (nameInput) setTimeout(function() { nameInput.focus(); }, 200);
       });
     });
 
-    function closeCareerModal() {
-      careerModal.classList.remove('is-open');
-      careerModal.setAttribute('aria-hidden', 'true');
+    function vpdlCloseCareerModal() {
+      vpdlCareerModal.classList.remove('vpdl-is-open');
+      vpdlCareerModal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
     }
 
-    if (closeCareerModalBtn) closeCareerModalBtn.addEventListener('click', closeCareerModal);
+    if (vpdlCloseCareerModalBtn) vpdlCloseCareerModalBtn.addEventListener('click', vpdlCloseCareerModal);
 
-    careerModal.addEventListener('click', function(e) {
-      if (e.target === careerModal) closeCareerModal();
+    vpdlCareerModal.addEventListener('click', function(e) {
+      if (e.target === vpdlCareerModal) vpdlCloseCareerModal();
     });
 
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && careerModal.classList.contains('is-open')) {
-        closeCareerModal();
+      if (e.key === 'Escape' && vpdlCareerModal.classList.contains('vpdl-is-open')) {
+        vpdlCloseCareerModal();
       }
     });
 
-    if (careerApplyForm) {
-      careerApplyForm.addEventListener('submit', function(e) {
+    if (vpdlCareerApplyForm) {
+      vpdlCareerApplyForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        const name = document.getElementById('appName').value.trim();
-        const email = document.getElementById('appEmail').value.trim();
-        const phone = document.getElementById('appPhone').value.trim();
+        const nameEl = document.getElementById('vpdlAppName');
+        const emailEl = document.getElementById('vpdlAppEmail');
+        const phoneEl = document.getElementById('vpdlAppPhone');
+        const name = nameEl ? nameEl.value.trim() : '';
+        const email = emailEl ? emailEl.value.trim() : '';
+        const phone = phoneEl ? phoneEl.value.trim() : '';
 
         if (!name || !email || !phone) {
-          careerAlertBox.classList.remove('is-hidden');
-          careerAlertBox.classList.add('is-error');
-          careerAlertBox.innerText = 'Please ensure your full name, email, and contact number are provided.';
+          if (vpdlCareerAlertBox) {
+            vpdlCareerAlertBox.classList.remove('vpdl-is-hidden');
+            vpdlCareerAlertBox.classList.add('vpdl-is-error');
+            vpdlCareerAlertBox.innerText = 'Please ensure your full name, email, and contact number are provided.';
+          }
           return;
         }
 
-        if (careerSubmitBtn) careerSubmitBtn.disabled = true;
-        if (careerSubmitText) careerSubmitText.innerText = 'Transmitting Candidate File...';
+        if (vpdlCareerSubmitBtn) vpdlCareerSubmitBtn.disabled = true;
+        if (vpdlCareerSubmitText) vpdlCareerSubmitText.innerText = 'Transmitting Candidate File...';
 
         setTimeout(function() {
-          careerAlertBox.classList.remove('is-hidden', 'is-error');
-          careerAlertBox.innerText = 'Thank you, ' + name + '. Your candidate dossier has been forwarded directly to our practice directors. We will contact you following technical review.';
-          careerApplyForm.reset();
-          if (careerSubmitBtn) careerSubmitBtn.disabled = false;
-          if (careerSubmitText) careerSubmitText.innerText = 'Submit Application to Practice Directors';
-          setTimeout(closeCareerModal, 3500);
+          if (vpdlCareerAlertBox) {
+            vpdlCareerAlertBox.classList.remove('vpdl-is-hidden', 'vpdl-is-error');
+            vpdlCareerAlertBox.innerText = 'Thank you, ' + name + '. Your candidate dossier has been forwarded directly to our practice directors. We will contact you following technical review.';
+          }
+          vpdlCareerApplyForm.reset();
+          if (vpdlCareerSubmitBtn) vpdlCareerSubmitBtn.disabled = false;
+          if (vpdlCareerSubmitText) vpdlCareerSubmitText.innerText = 'Submit Application to Practice Directors';
+          setTimeout(vpdlCloseCareerModal, 3500);
         }, 1000);
       });
     }
@@ -449,47 +486,47 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 11. REAL-TIME 60-SECOND TARIFF ENGINE (QUOTE CALCULATOR)
   // =========================================================
-  const calcWrapper = document.querySelector('.calculator-page-wrapper');
+  const vpdlCalcWrapper = document.querySelector('.vpdl-calculator-page-wrapper');
 
-  if (calcWrapper) {
-    const areaSlider      = document.getElementById('floorAreaRange');
-    const areaDisplay     = document.getElementById('areaDisplay');
-    const sliderFillTrack = document.getElementById('sliderFillTrack');
-    const typologies      = document.querySelectorAll('input[name="calc_typology"]');
+  if (vpdlCalcWrapper) {
+    const areaSlider      = document.getElementById('vpdlFloorAreaRange');
+    const areaDisplay     = document.getElementById('vpdlAreaDisplay');
+    const sliderFillTrack = document.getElementById('vpdlSliderFillTrack');
+    const typologies      = document.querySelectorAll('input[name="vpdl_calc_typology"]');
 
-    const chkPlanning     = document.getElementById('chk_planning');
-    const chkArchitecture = document.getElementById('chk_architecture');
-    const chkStructural   = document.getElementById('chk_structural');
-    const chkSurveys      = document.getElementById('chk_surveys');
-    const chkManagement   = document.getElementById('chk_management');
+    const chkPlanning     = document.getElementById('vpdlChkPlanning');
+    const chkArchitecture = document.getElementById('vpdlChkArchitecture');
+    const chkStructural   = document.getElementById('vpdlChkStructural');
+    const chkSurveys      = document.getElementById('vpdlChkSurveys');
+    const chkManagement   = document.getElementById('vpdlChkManagement');
 
-    const boxPlanning     = document.getElementById('box_planning');
-    const boxArchitecture = document.getElementById('box_architecture');
-    const boxStructural   = document.getElementById('box_structural');
-    const boxSurveys      = document.getElementById('box_surveys');
-    const boxManagement   = document.getElementById('box_management');
+    const boxPlanning     = document.getElementById('vpdlBoxPlanning');
+    const boxArchitecture = document.getElementById('vpdlBoxArchitecture');
+    const boxStructural   = document.getElementById('vpdlBoxStructural');
+    const boxSurveys      = document.getElementById('vpdlBoxSurveys');
+    const boxManagement   = document.getElementById('vpdlBoxManagement');
 
-    const feePlanningEl   = document.getElementById('fee_planning');
-    const feeArchEl       = document.getElementById('fee_architecture');
-    const feeStructEl     = document.getElementById('fee_structural');
-    const feeSurveysEl    = document.getElementById('fee_surveys');
-    const feeMgmtEl       = document.getElementById('fee_management');
+    const feePlanningEl   = document.getElementById('vpdlFeePlanning');
+    const feeArchEl       = document.getElementById('vpdlFeeArchitecture');
+    const feeStructEl     = document.getElementById('vpdlFeeStructural');
+    const feeSurveysEl    = document.getElementById('vpdlFeeSurveys');
+    const feeMgmtEl       = document.getElementById('vpdlFeeManagement');
 
-    const summaryList        = document.getElementById('summaryList');
-    const displaySubtotal    = document.getElementById('displaySubtotal');
-    const displayVat         = document.getElementById('displayVat');
-    const displayTotal       = document.getElementById('displayGrandTotal');
-    const displaySchemeTitle = document.getElementById('displaySchemeTitle');
-    const displaySchemeArea  = document.getElementById('displaySchemeArea');
+    const summaryList        = document.getElementById('vpdlSummaryList');
+    const displaySubtotal    = document.getElementById('vpdlDisplaySubtotal');
+    const displayVat         = document.getElementById('vpdlDisplayVat');
+    const displayTotal       = document.getElementById('vpdlDisplayGrandTotal');
+    const displaySchemeTitle = document.getElementById('vpdlDisplaySchemeTitle');
+    const displaySchemeArea  = document.getElementById('vpdlDisplaySchemeArea');
 
-    const postScope      = document.getElementById('postScope');
-    const postSqm        = document.getElementById('postSqm');
-    const postServices   = document.getElementById('postServices');
-    const postSubtotal   = document.getElementById('postSubtotal');
-    const postVat        = document.getElementById('postVat');
-    const postGrandTotal = document.getElementById('postGrandTotal');
+    const postScope      = document.getElementById('vpdlPostScope');
+    const postSqm        = document.getElementById('vpdlPostSqm');
+    const postServices   = document.getElementById('vpdlPostServices');
+    const postSubtotal   = document.getElementById('vpdlPostSubtotal');
+    const postVat        = document.getElementById('vpdlPostVat');
+    const postGrandTotal = document.getElementById('vpdlPostGrandTotal');
 
-    const presetParam = (calcWrapper.getAttribute('data-preset-service') || '').toLowerCase();
+    const presetParam = (vpdlCalcWrapper.getAttribute('data-preset-service') || '').toLowerCase();
 
     const tariffs = {
       extension: {
@@ -559,11 +596,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (feeSurveysEl)  feeSurveysEl.innerText  = '£' + feeSurveys.toFixed(2);
       if (feeMgmtEl)     feeMgmtEl.innerText     = '£' + feeManagement.toFixed(2);
 
-      if (boxPlanning && chkPlanning)         boxPlanning.classList.toggle('is-selected', chkPlanning.checked);
-      if (boxArchitecture && chkArchitecture) boxArchitecture.classList.toggle('is-selected', chkArchitecture.checked);
-      if (boxStructural && chkStructural)     boxStructural.classList.toggle('is-selected', chkStructural.checked);
-      if (boxSurveys && chkSurveys)           boxSurveys.classList.toggle('is-selected', chkSurveys.checked);
-      if (boxManagement && chkManagement)     boxManagement.classList.toggle('is-selected', chkManagement.checked);
+      if (boxPlanning && chkPlanning)         boxPlanning.classList.toggle('vpdl-is-selected', chkPlanning.checked);
+      if (boxArchitecture && chkArchitecture) boxArchitecture.classList.toggle('vpdl-is-selected', chkArchitecture.checked);
+      if (boxStructural && chkStructural)     boxStructural.classList.toggle('vpdl-is-selected', chkStructural.checked);
+      if (boxSurveys && chkSurveys)           boxSurveys.classList.toggle('vpdl-is-selected', chkSurveys.checked);
+      if (boxManagement && chkManagement)     boxManagement.classList.toggle('vpdl-is-selected', chkManagement.checked);
 
       let subtotal = 0;
       let summaryHtml = '';
@@ -572,31 +609,31 @@ document.addEventListener('DOMContentLoaded', function() {
       if (chkPlanning && chkPlanning.checked) {
         subtotal += feePlanning;
         activeServices.push('Town Planning');
-        summaryHtml += '<div class="summary-item"><span>Town Planning &amp; Prior Approval</span><strong>£' + feePlanning.toFixed(2) + '</strong></div>';
+        summaryHtml += '<div class="vpdl-summary-item"><span>Town Planning &amp; Prior Approval</span><strong>£' + feePlanning.toFixed(2) + '</strong></div>';
       }
       if (chkArchitecture && chkArchitecture.checked) {
         subtotal += feeArchitecture;
         activeServices.push('Architecture');
-        summaryHtml += '<div class="summary-item"><span>Architectural Design &amp; 3D Modeling</span><strong>£' + feeArchitecture.toFixed(2) + '</strong></div>';
+        summaryHtml += '<div class="vpdl-summary-item"><span>Architectural Design &amp; 3D Modeling</span><strong>£' + feeArchitecture.toFixed(2) + '</strong></div>';
       }
       if (chkStructural && chkStructural.checked) {
         subtotal += feeStructural;
         activeServices.push('Structural Calculations');
-        summaryHtml += '<div class="summary-item"><span>Structural Calculations &amp; Design</span><strong>£' + feeStructural.toFixed(2) + '</strong></div>';
+        summaryHtml += '<div class="vpdl-summary-item"><span>Structural Calculations &amp; Design</span><strong>£' + feeStructural.toFixed(2) + '</strong></div>';
       }
       if (chkSurveys && chkSurveys.checked) {
         subtotal += feeSurveys;
         activeServices.push('Party Wall & Surveys');
-        summaryHtml += '<div class="summary-item"><span>Party Wall &amp; Building Surveys</span><strong>£' + feeSurveys.toFixed(2) + '</strong></div>';
+        summaryHtml += '<div class="vpdl-summary-item"><span>Party Wall &amp; Building Surveys</span><strong>£' + feeSurveys.toFixed(2) + '</strong></div>';
       }
       if (chkManagement && chkManagement.checked) {
         subtotal += feeManagement;
         activeServices.push('Project Management');
-        summaryHtml += '<div class="summary-item"><span>Project &amp; Site Management</span><strong>£' + feeManagement.toFixed(2) + '</strong></div>';
+        summaryHtml += '<div class="vpdl-summary-item"><span>Project &amp; Site Management</span><strong>£' + feeManagement.toFixed(2) + '</strong></div>';
       }
 
       if (activeServices.length === 0) {
-        summaryHtml = '<div class="summary-item summary-item-empty"><em>Please select at least one discipline above.</em></div>';
+        summaryHtml = '<div class="vpdl-summary-item vpdl-summary-item-empty"><em>Please select at least one discipline above.</em></div>';
       }
 
       if (summaryList) summaryList.innerHTML = summaryHtml;
@@ -662,21 +699,26 @@ document.addEventListener('DOMContentLoaded', function() {
       if (chk) chk.addEventListener('change', recalculateFees);
     });
 
-    const leadForm = document.getElementById('calculatorDirectForm');
+    const leadForm = document.getElementById('vpdlCalculatorDirectForm');
     if (leadForm) {
       leadForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        const name    = document.getElementById('leadName').value.trim();
-        const email   = document.getElementById('leadEmail').value.trim();
-        const phone   = document.getElementById('leadPhone').value.trim();
-        const btn     = document.getElementById('btnSubmitEstimateLead');
-        const btnText = document.getElementById('btnSubmitLeadText');
-        const status  = document.getElementById('calcStatusMessage');
+        const nameEl  = document.getElementById('vpdlLeadName');
+        const emailEl = document.getElementById('vpdlLeadEmail');
+        const phoneEl = document.getElementById('vpdlLeadPhone');
+        const name    = nameEl ? nameEl.value.trim() : '';
+        const email   = emailEl ? emailEl.value.trim() : '';
+        const phone   = phoneEl ? phoneEl.value.trim() : '';
+        const btn     = document.getElementById('vpdlBtnSubmitEstimateLead');
+        const btnText = document.getElementById('vpdlBtnSubmitLeadText');
+        const status  = document.getElementById('vpdlCalcStatusMessage');
 
         if (!name || !email || !phone) {
-          status.classList.remove('is-hidden');
-          status.classList.add('is-error');
-          status.innerText = 'Please complete all required fields marked with an asterisk (*).';
+          if (status) {
+            status.classList.remove('vpdl-is-hidden');
+            status.classList.add('vpdl-is-error');
+            status.innerText = 'Please complete all required fields marked with an asterisk (*).';
+          }
           return;
         }
 
@@ -684,8 +726,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (btnText) btnText.innerText = 'Locking Estimate & Transmitting...';
 
         setTimeout(function() {
-          status.classList.remove('is-hidden', 'is-error');
-          status.innerText = 'Thank you, ' + name + '. Your calculated configuration (' + postGrandTotal.value + ') has been registered. Our directors will review your scope and provide preliminary feasibility feedback within 24 business hours.';
+          if (status) {
+            status.classList.remove('vpdl-is-hidden', 'vpdl-is-error');
+            const totalVal = postGrandTotal ? postGrandTotal.value : '';
+            status.innerText = 'Thank you, ' + name + '. Your calculated configuration (' + totalVal + ') has been registered. Our directors will review your scope and provide preliminary feasibility feedback within 24 business hours.';
+          }
           leadForm.reset();
           if (btn) btn.disabled = false;
           if (btnText) btnText.innerText = 'Lock Estimate & Book Free Consultation';
@@ -700,26 +745,26 @@ document.addEventListener('DOMContentLoaded', function() {
   // =========================================================
   // 12. PROJECTS FILTER, REGIONAL MAP SWITCHER & LIGHTBOX
   // =========================================================
-  const projectFilterBtns = document.querySelectorAll('.filter-btn');
-  const projectCards      = document.querySelectorAll('.project-card');
+  const vpdlProjectFilterBtns = document.querySelectorAll('.vpdl-filter-btn');
+  const vpdlProjectCards      = document.querySelectorAll('.vpdl-project-card');
 
-  if (projectFilterBtns.length > 0 && projectCards.length > 0) {
-    projectFilterBtns.forEach(function(btn) {
+  if (vpdlProjectFilterBtns.length > 0 && vpdlProjectCards.length > 0) {
+    vpdlProjectFilterBtns.forEach(function(btn) {
       btn.addEventListener('click', function() {
-        projectFilterBtns.forEach(function(b) {
-          b.classList.remove('active');
+        vpdlProjectFilterBtns.forEach(function(b) {
+          b.classList.remove('vpdl-active');
           b.setAttribute('aria-pressed', 'false');
         });
-        this.classList.add('active');
+        this.classList.add('vpdl-active');
         this.setAttribute('aria-pressed', 'true');
 
         const filter = this.getAttribute('data-filter');
 
-        projectCards.forEach(function(card) {
+        vpdlProjectCards.forEach(function(card) {
           if (filter === 'all' || card.getAttribute('data-category') === filter) {
-            card.classList.remove('is-hidden-card');
+            card.classList.remove('vpdl-is-hidden-card');
           } else {
-            card.classList.add('is-hidden-card');
+            card.classList.add('vpdl-is-hidden-card');
           }
         });
       });
@@ -727,10 +772,10 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // Regional Project Management Google Map Switcher
-  const hubItems  = document.querySelectorAll('.hub-item');
-  const mapIframe = document.getElementById('regionalMapIframe');
+  const vpdlHubItems  = document.querySelectorAll('.vpdl-hub-item');
+  const vpdlMapIframe = document.getElementById('vpdlRegionalMapIframe');
 
-  if (hubItems.length > 0 && mapIframe) {
+  if (vpdlHubItems.length > 0 && vpdlMapIframe) {
     const hubLocations = {
       newport: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d158858.4734005888!2d-3.0805569!3d51.5877429!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4871e44fefb4d7f5%3A0x6b9d62d2948bc8c4!2sNewport%2C%20UK!5e0!3m2!1sen!2suk!4v1710000000000!5m2!1sen!2suk',
       bristol: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d80016.92989269785!2d-2.6841289!3d51.4684534!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4871836681b3d861%3A0x8ee4b22e4b9ad71f!2sBristol%2C%20UK!5e0!3m2!1sen!2suk!4v1710000000001!5m2!1sen!2suk',
@@ -738,62 +783,62 @@ document.addEventListener('DOMContentLoaded', function() {
       north:   'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d151248.8893708307!2d-1.617439!3d53.800755!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48795c1e49c5e317%3A0x89292a83e07f9c9!2sLeeds%2C%20UK!5e0!3m2!1sen!2suk!4v1710000000003!5m2!1sen!2suk'
     };
 
-    hubItems.forEach(function(item) {
+    vpdlHubItems.forEach(function(item) {
       item.addEventListener('click', function() {
-        hubItems.forEach(function(h) { h.classList.remove('is-active'); });
-        this.classList.add('is-active');
+        vpdlHubItems.forEach(function(h) { h.classList.remove('vpdl-is-active'); });
+        this.classList.add('vpdl-is-active');
 
         const hub = this.getAttribute('data-hub');
         if (hubLocations[hub]) {
-          mapIframe.src = hubLocations[hub];
+          vpdlMapIframe.src = hubLocations[hub];
         }
       });
     });
   }
 
   // Fullscreen Lightbox Controls
-  const galleryItems     = document.querySelectorAll('.gallery-item');
-  const lightboxModal    = document.getElementById('galleryLightbox');
-  const lightboxImage    = document.getElementById('lightboxImage');
-  const lightboxTitle    = document.getElementById('lightboxTitle');
-  const lightboxDesc     = document.getElementById('lightboxDesc');
-  const closeLightboxBtn = document.getElementById('closeGalleryLightboxBtn');
+  const vpdlGalleryItems     = document.querySelectorAll('.vpdl-gallery-item');
+  const vpdlLightboxModal    = document.getElementById('vpdlGalleryLightbox');
+  const vpdlLightboxImage    = document.getElementById('vpdlLightboxImage');
+  const vpdlLightboxTitle    = document.getElementById('vpdlLightboxTitle');
+  const vpdlLightboxDesc     = document.getElementById('vpdlLightboxDesc');
+  const vpdlCloseLightboxBtn = document.getElementById('vpdlCloseGalleryLightboxBtn');
 
-  if (lightboxModal && galleryItems.length > 0) {
-    function closeGalleryLightbox() {
-      lightboxModal.classList.remove('is-open');
+  if (vpdlLightboxModal && vpdlGalleryItems.length > 0) {
+    function vpdlCloseGalleryLightbox() {
+      vpdlLightboxModal.classList.remove('vpdl-is-open');
       document.body.style.overflow = '';
     }
 
-    galleryItems.forEach(function(item) {
+    vpdlGalleryItems.forEach(function(item) {
       item.addEventListener('click', function() {
         const src   = this.getAttribute('data-lightbox-src');
         const title = this.getAttribute('data-lightbox-title');
         const desc  = this.getAttribute('data-lightbox-desc');
 
-        if (src && lightboxImage && lightboxTitle && lightboxDesc) {
-          lightboxImage.src       = src;
-          lightboxTitle.innerText = title || '';
-          lightboxDesc.innerText  = desc || '';
-          lightboxModal.classList.add('is-open');
+        if (src && vpdlLightboxImage && vpdlLightboxTitle && vpdlLightboxDesc) {
+          vpdlLightboxImage.src       = src;
+          vpdlLightboxTitle.innerText = title || '';
+          vpdlLightboxDesc.innerText  = desc || '';
+          vpdlLightboxModal.classList.add('vpdl-is-open');
           document.body.style.overflow = 'hidden';
         }
       });
     });
 
-    if (closeLightboxBtn) {
-      closeLightboxBtn.addEventListener('click', closeGalleryLightbox);
+    if (vpdlCloseLightboxBtn) {
+      vpdlCloseLightboxBtn.addEventListener('click', vpdlCloseGalleryLightbox);
     }
 
-    lightboxModal.addEventListener('click', function(e) {
-      if (e.target === lightboxModal) {
-        closeGalleryLightbox();
+    vpdlLightboxModal.addEventListener('click', function(e) {
+      if (e.target === vpdlLightboxModal) {
+        vpdlCloseGalleryLightbox();
       }
     });
 
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && lightboxModal.classList.contains('is-open')) {
-        closeGalleryLightbox();
+      if (e.key === 'Escape' && vpdlLightboxModal.classList.contains('vpdl-is-open')) {
+        vpdlCloseGalleryLightbox();
       }
     });
   }

@@ -13,33 +13,174 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-$vpdl_phone_display    = '+44 (0) 3333 44 5807';
-$vpdl_phone_link       = 'tel:+443333445807';
-$vpdl_calc_base_url    = home_url( '/quote-calculator' );
-$vpdl_calc_plan_url    = add_query_arg( array( 'service' => 'planning' ), $vpdl_calc_base_url );
-$vpdl_calc_arch_url    = add_query_arg( array( 'service' => 'architecture' ), $vpdl_calc_base_url );
-$vpdl_calc_struct_url  = add_query_arg( array( 'service' => 'structural' ), $vpdl_calc_base_url );
-$vpdl_calc_pw_url      = add_query_arg( array( 'service' => 'party-wall' ), $vpdl_calc_base_url );
-$vpdl_consult_url      = home_url( '/consultation' );
-$vpdl_gallery_url      = home_url( '/projects#gallery' );
-$vpdl_resources_url    = home_url( '/resources' );
-$vpdl_process_url      = home_url( '/process' );
-$vpdl_projects_url     = home_url( '/projects' );
-$vpdl_site_pm_url      = add_query_arg( array( 'subject' => 'Site Management Enquiry' ), home_url( '/contact' ) );
-$vpdl_jv_contact_url   = add_query_arg( array( 'subject' => 'Joint Ventures' ), home_url( '/contact' ) );
+$vpdl_phone_display   = '+44 (0) 3333 44 5807';
+$vpdl_phone_link      = 'tel:+443333445807';
+$vpdl_calc_base_url   = home_url( '/quote-calculator' );
+$vpdl_calc_plan_url   = add_query_arg( array( 'service' => 'planning' ), $vpdl_calc_base_url );
+$vpdl_calc_arch_url   = add_query_arg( array( 'service' => 'architecture' ), $vpdl_calc_base_url );
+$vpdl_calc_struct_url = add_query_arg( array( 'service' => 'structural' ), $vpdl_calc_base_url );
+$vpdl_calc_pw_url     = add_query_arg( array( 'service' => 'party-wall' ), $vpdl_calc_base_url );
+$vpdl_consult_url     = home_url( '/consultation' );
+$vpdl_gallery_url     = home_url( '/projects#vpdl-gallery' );
+$vpdl_resources_url   = home_url( '/resources' );
+$vpdl_process_url     = home_url( '/process' );
+$vpdl_projects_url    = home_url( '/projects' );
+$vpdl_site_pm_url     = add_query_arg( array( 'subject' => 'Site Management Enquiry' ), home_url( '/contact' ) );
+$vpdl_jv_contact_url  = add_query_arg( array( 'subject' => 'Joint Ventures' ), home_url( '/contact' ) );
+
+$vpdl_services_schema = array(
+	'@context' => 'https://schema.org',
+	'@graph'   => array(
+		array(
+			'@type'           => 'BreadcrumbList',
+			'@id'             => home_url( '/services#breadcrumb' ),
+			'itemListElement' => array(
+				array(
+					'@type'    => 'ListItem',
+					'position' => 1,
+					'name'     => __( 'Practice', 'vpdl-theme' ),
+					'item'     => home_url( '/' ),
+				),
+				array(
+					'@type'    => 'ListItem',
+					'position' => 2,
+					'name'     => __( 'Services Directory', 'vpdl-theme' ),
+					'item'     => home_url( '/services' ),
+				),
+			),
+		),
+		array(
+			'@type'           => 'Service',
+			'@id'             => home_url( '/services#catalog' ),
+			'name'            => __( 'VPDL Multidisciplinary Planning, Architecture & Structural Engineering Services', 'vpdl-theme' ),
+			'provider'        => array(
+				'@type' => 'ProfessionalService',
+				'name'  => 'Volume Planning and Developments Limited',
+				'url'   => home_url( '/' ),
+			),
+			'hasOfferCatalog' => array(
+				'@type'           => 'OfferCatalog',
+				'name'            => __( 'Practice Disciplines', 'vpdl-theme' ),
+				'itemListElement' => array(
+					array(
+						'@type'       => 'Offer',
+						'itemOffered' => array(
+							'@type' => 'Service',
+							'name'  => __( 'Town Planning & Development Management', 'vpdl-theme' ),
+						),
+					),
+					array(
+						'@type'       => 'Offer',
+						'itemOffered' => array(
+							'@type' => 'Service',
+							'name'  => __( 'Architectural & 3D Visual Modeling', 'vpdl-theme' ),
+						),
+					),
+					array(
+						'@type'       => 'Offer',
+						'itemOffered' => array(
+							'@type' => 'Service',
+							'name'  => __( 'Structural Calculations & Eurocode Design', 'vpdl-theme' ),
+						),
+					),
+					array(
+						'@type'       => 'Offer',
+						'itemOffered' => array(
+							'@type' => 'Service',
+							'name'  => __( 'Building Surveying & Party Wall Awards', 'vpdl-theme' ),
+						),
+					),
+					array(
+						'@type'       => 'Offer',
+						'itemOffered' => array(
+							'@type' => 'Service',
+							'name'  => __( 'Project & Site Management (JCT)', 'vpdl-theme' ),
+						),
+					),
+					array(
+						'@type'       => 'Offer',
+						'itemOffered' => array(
+							'@type' => 'Service',
+							'name'  => __( 'Development Consulting & Joint Ventures', 'vpdl-theme' ),
+						),
+					),
+				),
+			),
+		),
+		array(
+			'@type'      => 'FAQPage',
+			'@id'        => home_url( '/services#faq' ),
+			'mainEntity' => array(
+				array(
+					'@type'          => 'Question',
+					'name'           => __( 'Why should I bundle planning, architecture, and structural engineering under one practice?', 'vpdl-theme' ),
+					'acceptedAnswer' => array(
+						'@type' => 'Answer',
+						'text'  => __( 'Traditional property projects hire separate architects and independent structural engineers, which often creates communication gaps and redesign delays. At VPDL, architects design alongside chartered structural engineers under one roof, streamlining Building Control clearance and saving up to 25% on combined consultant fees.', 'vpdl-theme' ),
+					),
+				),
+				array(
+					'@type'          => 'Question',
+					'name'           => __( 'How quickly can I get structural calculations for a load-bearing wall or extension?', 'vpdl-theme' ),
+					'acceptedAnswer' => array(
+						'@type' => 'Answer',
+						'text'  => __( 'Standard turnaround for domestic alterations (such as steel beams, chimney breast removals, bi-fold door openings, and dormer roof calculations) is typically 5 to 10 business days, including a full calculation booklet and dimensioned connection details.', 'vpdl-theme' ),
+					),
+				),
+				array(
+					'@type'          => 'Question',
+					'name'           => __( 'Do I need planning permission or can I use Permitted Development Rights?', 'vpdl-theme' ),
+					'acceptedAnswer' => array(
+						'@type' => 'Answer',
+						'text'  => __( 'Many residential extensions, loft conversions, and commercial Class MA conversions fall under Permitted Development rights, though securing a Lawful Development Certificate (LDC) or Prior Approval is recommended to legally verify compliance.', 'vpdl-theme' ),
+					),
+				),
+				array(
+					'@type'          => 'Question',
+					'name'           => __( 'When does the Party Wall etc. Act 1996 apply to my project?', 'vpdl-theme' ),
+					'acceptedAnswer' => array(
+						'@type' => 'Answer',
+						'text'  => __( 'The Act applies whenever you cut into a shared wall (such as inserting steel beams), build on or up to the boundary line, or excavate foundations within 3 meters (or 6 meters for deep piles) of a neighboring structure, requiring statutory notices 1 to 2 months prior to starting works.', 'vpdl-theme' ),
+					),
+				),
+				array(
+					'@type'          => 'Question',
+					'name'           => __( 'What is the difference between Building Regulations and Planning Permission?', 'vpdl-theme' ),
+					'acceptedAnswer' => array(
+						'@type' => 'Answer',
+						'text'  => __( 'Planning Permission assesses appearance, neighborhood impact, highways, and environmental policy, whereas Building Regulations govern structural safety, thermal efficiency, fire protection, and drainage.', 'vpdl-theme' ),
+					),
+				),
+				array(
+					'@type'          => 'Question',
+					'name'           => __( 'How does the 50% Partner Programme operate for developers and introducers?', 'vpdl-theme' ),
+					'acceptedAnswer' => array(
+						'@type' => 'Answer',
+						'text'  => __( 'When property sourcers, estate agents, or investors introduce viable commercial conversions, HMO opportunities, or brownfield sites to VPDL, we deliver the planning, architectural, and structural stages and split up to 50% of agreed fees or joint-venture profits.', 'vpdl-theme' ),
+					),
+				),
+			),
+		),
+	),
+);
 
 get_header();
 ?>
 
-<main class="services-page-wrapper">
+<!-- Schema.org JSON-LD Structured Data: Service Catalog + FAQPage + BreadcrumbList -->
+<script type="application/ld+json">
+<?php echo wp_json_encode( $vpdl_services_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
+</script>
+
+<main id="vpdl-primary" class="vpdl-services-page-wrapper">
 
 	<!-- =========================================================
-	     1. BREADCRUMB & HERO BACKDROP
+	1. BREADCRUMB & HERO BACKDROP
 	     ========================================================= -->
-	<div class="services-top-backdrop">
-		<div class="breadcrumb-section">
-			<div class="container breadcrumb-container">
-				<nav class="breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
+	<div class="vpdl-services-top-backdrop">
+		<div class="vpdl-breadcrumb-section">
+			<div class="vpdl-container vpdl-breadcrumb-container">
+				<nav class="vpdl-breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
 					<a href="<?php echo esc_url( home_url( '/' ) ); ?>">
 						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 							<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -47,125 +188,125 @@ get_header();
 						</svg>
 						<?php esc_html_e( 'Practice', 'vpdl-theme' ); ?>
 					</a>
-					<span class="separator" aria-hidden="true">/</span>
-					<span class="current" aria-current="page"><?php esc_html_e( 'Services Directory', 'vpdl-theme' ); ?></span>
+					<span class="vpdl-separator" aria-hidden="true">/</span>
+					<span class="vpdl-current" aria-current="page"><?php esc_html_e( 'Services Directory', 'vpdl-theme' ); ?></span>
 				</nav>
 			</div>
 		</div>
 
-		<section class="services-hero centered-hero">
-			<div class="container hero-container" data-reveal>
-				<div class="mono-tag"><?php esc_html_e( 'Chartered Multidisciplinary Practice', 'vpdl-theme' ); ?></div>
+		<section class="vpdl-services-hero vpdl-centered-hero" id="vpdl-services-hero">
+			<div class="vpdl-container vpdl-hero-container" data-reveal>
+				<div class="vpdl-mono-tag"><?php esc_html_e( 'Chartered Multidisciplinary Practice', 'vpdl-theme' ); ?></div>
 				<h1>
 					<?php
 					echo wp_kses(
-						__( 'INTEGRATED EXPERTISE. <span class="highlight-brand">ENGINEERED CERTAINTY.</span>', 'vpdl-theme' ),
+						__( 'INTEGRATED EXPERTISE. <span class="vpdl-highlight-brand">ENGINEERED CERTAINTY.</span>', 'vpdl-theme' ),
 						array( 'span' => array( 'class' => array() ) )
 					);
 					?>
 				</h1>
-				<p class="hero-lead"><?php esc_html_e( 'Eliminating the friction between conceptual design, statutory planning permissions, Eurocode structural calculations, and live site management. Explore our operational disciplines below.', 'vpdl-theme' ); ?></p>
+				<p class="vpdl-hero-lead"><?php esc_html_e( 'Eliminating the friction between conceptual design, statutory planning permissions, Eurocode structural calculations, and live site management. Explore our operational disciplines below.', 'vpdl-theme' ); ?></p>
 			</div>
 		</section>
 	</div>
 
 	<!-- =========================================================
-	     02. VERTICAL TWO-COLUMN DESK (Left Sticky Desk + Right Content)
+	02. VERTICAL TWO-COLUMN DESK (Left Sticky Desk + Right Content)
 	     ========================================================= -->
-	<section class="services-desk-section">
-		<div class="container">
-			<div class="services-desk-grid">
+	<section class="vpdl-services-desk-section" id="vpdl-services-desk">
+		<div class="vpdl-container">
+			<div class="vpdl-services-desk-grid">
 
 				<!-- LEFT SIDEBAR: Sticky Interactive Navigation Menu -->
-				<aside class="services-sidebar-col">
-					<div class="services-sidebar-sticky">
-						<div class="sidebar-desk-header">
-							<span class="sidebar-desk-title"><?php esc_html_e( 'Discipline Index', 'vpdl-theme' ); ?></span>
-							<span class="sidebar-desk-count"><?php esc_html_e( '6 Units', 'vpdl-theme' ); ?></span>
+				<aside class="vpdl-services-sidebar-col" id="vpdl-services-sidebar">
+					<div class="vpdl-services-sidebar-sticky">
+						<div class="vpdl-sidebar-desk-header">
+							<span class="vpdl-sidebar-desk-title"><?php esc_html_e( 'Discipline Index', 'vpdl-theme' ); ?></span>
+							<span class="vpdl-sidebar-desk-count"><?php esc_html_e( '6 Units', 'vpdl-theme' ); ?></span>
 						</div>
 
-						<nav class="services-vtab-nav" role="tablist" aria-label="<?php esc_attr_e( 'Services Disciplines', 'vpdl-theme' ); ?>">
-							<button type="button" class="vtab-btn is-active" data-tab="planning" role="tab" aria-selected="true" aria-controls="panel-planning">
-								<span class="vtab-num">01</span>
-								<span class="vtab-text">
+						<nav class="vpdl-services-vtab-nav" role="tablist" aria-label="<?php esc_attr_e( 'Services Disciplines', 'vpdl-theme' ); ?>">
+							<button type="button" class="vpdl-vtab-btn vpdl-is-active" data-tab="planning" role="tab" aria-selected="true" aria-controls="vpdlPanel-planning">
+								<span class="vpdl-vtab-num">01</span>
+								<span class="vpdl-vtab-text">
 									<strong><?php esc_html_e( 'Planning & Feasibility', 'vpdl-theme' ); ?></strong>
 									<small><?php esc_html_e( 'LPA Submissions & Prior Approval', 'vpdl-theme' ); ?></small>
 								</span>
-								<span class="vtab-arrow" aria-hidden="true">→</span>
+								<span class="vpdl-vtab-arrow" aria-hidden="true">→</span>
 							</button>
 
-							<button type="button" class="vtab-btn" data-tab="architecture" role="tab" aria-selected="false" aria-controls="panel-architecture">
-								<span class="vtab-num">02</span>
-								<span class="vtab-text">
+							<button type="button" class="vpdl-vtab-btn" data-tab="architecture" role="tab" aria-selected="false" aria-controls="vpdlPanel-architecture">
+								<span class="vpdl-vtab-num">02</span>
+								<span class="vpdl-vtab-text">
 									<strong><?php esc_html_e( 'Architecture & 3D BIM', 'vpdl-theme' ); ?></strong>
 									<small><?php esc_html_e( 'RIBA 0–4 Working Drawings', 'vpdl-theme' ); ?></small>
 								</span>
-								<span class="vtab-arrow" aria-hidden="true">→</span>
+								<span class="vpdl-vtab-arrow" aria-hidden="true">→</span>
 							</button>
 
-							<button type="button" class="vtab-btn" data-tab="structural" role="tab" aria-selected="false" aria-controls="panel-structural">
-								<span class="vtab-num">03</span>
-								<span class="vtab-text">
+							<button type="button" class="vpdl-vtab-btn" data-tab="structural" role="tab" aria-selected="false" aria-controls="vpdlPanel-structural">
+								<span class="vpdl-vtab-num">03</span>
+								<span class="vpdl-vtab-text">
 									<strong><?php esc_html_e( 'Structural Engineering', 'vpdl-theme' ); ?></strong>
 									<small><?php esc_html_e( 'Eurocode Steel, Concrete & Timber', 'vpdl-theme' ); ?></small>
 								</span>
-								<span class="vtab-arrow" aria-hidden="true">→</span>
+								<span class="vpdl-vtab-arrow" aria-hidden="true">→</span>
 							</button>
 
-							<button type="button" class="vtab-btn" data-tab="surveys" role="tab" aria-selected="false" aria-controls="panel-surveys">
-								<span class="vtab-num">04</span>
-								<span class="vtab-text">
+							<button type="button" class="vpdl-vtab-btn" data-tab="surveys" role="tab" aria-selected="false" aria-controls="vpdlPanel-surveys">
+								<span class="vpdl-vtab-num">04</span>
+								<span class="vpdl-vtab-text">
 									<strong><?php esc_html_e( 'Party Wall & Surveys', 'vpdl-theme' ); ?></strong>
 									<small><?php esc_html_e( '1996 Act Awards & Schedules', 'vpdl-theme' ); ?></small>
 								</span>
-								<span class="vtab-arrow" aria-hidden="true">→</span>
+								<span class="vpdl-vtab-arrow" aria-hidden="true">→</span>
 							</button>
 
-							<button type="button" class="vtab-btn" data-tab="management" role="tab" aria-selected="false" aria-controls="panel-management">
-								<span class="vtab-num">05</span>
-								<span class="vtab-text">
+							<button type="button" class="vpdl-vtab-btn" data-tab="management" role="tab" aria-selected="false" aria-controls="vpdlPanel-management">
+								<span class="vpdl-vtab-num">05</span>
+								<span class="vpdl-vtab-text">
 									<strong><?php esc_html_e( 'Site & Contract PM', 'vpdl-theme' ); ?></strong>
 									<small><?php esc_html_e( 'JCT Contract Administration', 'vpdl-theme' ); ?></small>
 								</span>
-								<span class="vtab-arrow" aria-hidden="true">→</span>
+								<span class="vpdl-vtab-arrow" aria-hidden="true">→</span>
 							</button>
 
-							<button type="button" class="vtab-btn" data-tab="consulting" role="tab" aria-selected="false" aria-controls="panel-consulting">
-								<span class="vtab-num">06</span>
-								<span class="vtab-text">
+							<button type="button" class="vpdl-vtab-btn" data-tab="consulting" role="tab" aria-selected="false" aria-controls="vpdlPanel-consulting">
+								<span class="vpdl-vtab-num">06</span>
+								<span class="vpdl-vtab-text">
 									<strong><?php esc_html_e( 'Development Advisory', 'vpdl-theme' ); ?></strong>
 									<small><?php esc_html_e( 'GDV Appraisals & Class MA JV', 'vpdl-theme' ); ?></small>
 								</span>
-								<span class="vtab-arrow" aria-hidden="true">→</span>
+								<span class="vpdl-vtab-arrow" aria-hidden="true">→</span>
 							</button>
 						</nav>
 
-						<div class="sidebar-help-box">
+						<div class="vpdl-sidebar-help-box">
 							<small><?php esc_html_e( 'Need multi-stage packaging?', 'vpdl-theme' ); ?></small>
 							<strong><?php esc_html_e( 'Direct Engineering Desk', 'vpdl-theme' ); ?></strong>
 							<a href="<?php echo esc_url( $vpdl_phone_link ); ?>"><?php echo esc_html( $vpdl_phone_display ); ?></a>
-							<span class="operating-hours"><?php esc_html_e( 'Mon–Fri: 08:30 – 17:30 GMT', 'vpdl-theme' ); ?></span>
+							<span class="vpdl-operating-hours"><?php esc_html_e( 'Mon–Fri: 08:33 – 17:30 GMT', 'vpdl-theme' ); ?></span>
 						</div>
 					</div>
 				</aside>
 
 				<!-- RIGHT COLUMN: Detailed Discipline Documentation Panels -->
-				<div class="services-content-col">
-					<div class="tab-content-area">
+				<div class="vpdl-services-content-col" id="vpdl-services-content">
+					<div class="vpdl-tab-content-area">
 
 						<!-- =========================================================
-						     1. PLANNING & DEVELOPMENT (PDM)
+						1. PLANNING & DEVELOPMENT (PDM)
 						     ========================================================= -->
-						<article class="tab-panel is-active" id="panel-planning" role="tabpanel">
-							<div class="panel-inner-grid">
-								<div class="tab-copy">
-									<span class="tab-kicker"><?php esc_html_e( 'Stage 01 · Statutory Compliance & Strategic Feasibility', 'vpdl-theme' ); ?></span>
+						<article class="vpdl-tab-panel vpdl-is-active" id="vpdlPanel-planning" role="tabpanel">
+							<div class="vpdl-panel-inner-grid">
+								<div class="vpdl-tab-copy">
+									<span class="vpdl-tab-kicker"><?php esc_html_e( 'Stage 01 · Statutory Compliance & Strategic Feasibility', 'vpdl-theme' ); ?></span>
 									<h2><?php esc_html_e( 'Town Planning & Development Management', 'vpdl-theme' ); ?></h2>
-									<p class="lead-text"><?php esc_html_e( 'Navigating complex planning frameworks across South Wales, Bristol, Northern England, and Greater London. We de-risk land acquisitions, resolve local development plan (LDP) policies, and secure viable statutory approvals without speculative delays.', 'vpdl-theme' ); ?></p>
+									<p class="vpdl-lead-text"><?php esc_html_e( 'Navigating complex planning frameworks across South Wales, Bristol, Northern England, and Greater London. We de-risk land acquisitions, resolve local development plan (LDP) policies, and secure viable statutory approvals without speculative delays.', 'vpdl-theme' ); ?></p>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Core Deliverables & Statutory Applications', 'vpdl-theme' ); ?></h3>
-										<ul class="tab-feature-list">
+										<ul class="vpdl-tab-feature-list">
 											<li>
 												<?php
 												echo wp_kses(
@@ -201,9 +342,9 @@ get_header();
 										</ul>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Statutory Workflow & Approval Milestones', 'vpdl-theme' ); ?></h3>
-										<ol class="tab-step-list">
+										<ol class="vpdl-tab-step-list">
 											<li>
 												<strong><?php esc_html_e( 'Desktop Appraisal & Policy Mapping', 'vpdl-theme' ); ?></strong>
 												<span><?php esc_html_e( 'Verification of local Article 4 Directions, listed building registers, flood zones, tree preservation orders (TPOs), and council parking standards.', 'vpdl-theme' ); ?></span>
@@ -219,10 +360,10 @@ get_header();
 										</ol>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Statutory Compliance Matrix: Town Planning', 'vpdl-theme' ); ?></h3>
-										<div class="specs-table-wrapper">
-											<table class="specs-table">
+										<div class="vpdl-specs-table-wrapper">
+											<table class="vpdl-specs-table">
 												<thead>
 													<tr>
 														<th><?php esc_html_e( 'Application Type', 'vpdl-theme' ); ?></th>
@@ -256,40 +397,40 @@ get_header();
 										</div>
 									</div>
 
-									<div class="service-metrics-row">
-										<div class="metric-cell">
+									<div class="vpdl-service-metrics-row">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Target Turnaround', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( '2–3 Weeks Submission Pack', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Statutory Framework', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Town & Country Planning Act 1990', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Pre-App Appraisal', 'vpdl-theme' ); ?></strong>
-											<span class="text-brand-red-bold"><?php esc_html_e( '£0 Complimentary', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-text-brand-red-bold"><?php esc_html_e( '£0 Complimentary', 'vpdl-theme' ); ?></span>
 										</div>
 									</div>
 
-									<div class="tab-actions">
-										<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_plan_url ); ?>">
+									<div class="vpdl-tab-actions">
+										<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_plan_url ); ?>">
 											<span><?php esc_html_e( 'Calculate Planning Fees', 'vpdl-theme' ); ?></span>
-											<span class="calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
 											<i aria-hidden="true">↗</i>
 										</a>
-										<a class="btn-ghost-dark" href="<?php echo esc_url( $vpdl_consult_url ); ?>"><?php esc_html_e( 'Book Early Feasibility', 'vpdl-theme' ); ?></a>
+										<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_consult_url ); ?>"><?php esc_html_e( 'Book Early Feasibility', 'vpdl-theme' ); ?></a>
 									</div>
 								</div>
 
-								<div class="tab-visual-column">
-									<div class="tab-visual">
-										<img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Town Planning and Site Feasibility Consultation', 'vpdl-theme' ); ?>" loading="lazy">
+								<div class="vpdl-tab-visual-column">
+									<div class="vpdl-tab-visual">
+										<img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Town Planning and Site Feasibility Consultation', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 									</div>
-									<div class="callout-card">
+									<div class="vpdl-callout-card">
 										<h4><?php esc_html_e( 'Statutory Note: Prior Approval Thresholds', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Commercial Class MA conversions require prior approval sign-offs for external transport impacts, transport contamination risk, air quality, natural daylight to all habitable rooms, and local flood risks prior to commencement.', 'vpdl-theme' ); ?></p>
 									</div>
-									<div class="callout-card callout-card-dark">
+									<div class="vpdl-callout-card vpdl-callout-card-dark">
 										<h4><?php esc_html_e( 'Key Documentation Supplied', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( '1:1250 OS Location Maps · 1:500 Block Plans · Detailed Existing & Proposed Elevations · Planning Statements · Sustainability Matrices', 'vpdl-theme' ); ?></p>
 									</div>
@@ -298,18 +439,18 @@ get_header();
 						</article>
 
 						<!-- =========================================================
-						     02. ARCHITECTURE & 3D VISUAL MODELING
+						02. ARCHITECTURE & 3D VISUAL MODELING
 						     ========================================================= -->
-						<article class="tab-panel" id="panel-architecture" role="tabpanel">
-							<div class="panel-inner-grid">
-								<div class="tab-copy">
-									<span class="tab-kicker"><?php esc_html_e( 'Stage 02 · Concept, Spatial & Working Drawings', 'vpdl-theme' ); ?></span>
+						<article class="vpdl-tab-panel" id="vpdlPanel-architecture" role="tabpanel">
+							<div class="vpdl-panel-inner-grid">
+								<div class="vpdl-tab-copy">
+									<span class="vpdl-tab-kicker"><?php esc_html_e( 'Stage 02 · Concept, Spatial & Working Drawings', 'vpdl-theme' ); ?></span>
 									<h2><?php esc_html_e( 'Architectural & 3D Visual Modeling', 'vpdl-theme' ); ?></h2>
-									<p class="lead-text"><?php esc_html_e( 'Translating client spatial requirements into coordinated BIM construction packages. Architectural volumes are engineered directly alongside structural and buildability parameters, preventing costly variations on site.', 'vpdl-theme' ); ?></p>
+									<p class="vpdl-lead-text"><?php esc_html_e( 'Translating client spatial requirements into coordinated BIM construction packages. Architectural volumes are engineered directly alongside structural and buildability parameters, preventing costly variations on site.', 'vpdl-theme' ); ?></p>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Core Deliverables & Design Workflow', 'vpdl-theme' ); ?></h3>
-										<ul class="tab-feature-list">
+										<ul class="vpdl-tab-feature-list">
 											<li>
 												<?php
 												echo wp_kses(
@@ -345,9 +486,9 @@ get_header();
 										</ul>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Design Standards & Technical Specs', 'vpdl-theme' ); ?></h3>
-										<ol class="tab-step-list">
+										<ol class="vpdl-tab-step-list">
 											<li>
 												<strong><?php esc_html_e( 'Stage 1–2: Spatial Concept & Volumetric Options', 'vpdl-theme' ); ?></strong>
 												<span><?php esc_html_e( 'Creation of multiple spatial layouts optimizing circulation, solar orientation, internal sightlines, and external massing.', 'vpdl-theme' ); ?></span>
@@ -363,10 +504,10 @@ get_header();
 										</ol>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Building Regulations Approved Document Compliance', 'vpdl-theme' ); ?></h3>
-										<div class="specs-table-wrapper">
-											<table class="specs-table">
+										<div class="vpdl-specs-table-wrapper">
+											<table class="vpdl-specs-table">
 												<thead>
 													<tr>
 														<th><?php esc_html_e( 'Part Code', 'vpdl-theme' ); ?></th>
@@ -400,40 +541,40 @@ get_header();
 										</div>
 									</div>
 
-									<div class="service-metrics-row">
-										<div class="metric-cell">
+									<div class="vpdl-service-metrics-row">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Standard Process', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'RIBA Stages 0 through 4+', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Software Stack', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Autodesk Revit BIM, AutoCAD, Lumion', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Statutory Packs', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'LABC & Approved Inspectors', 'vpdl-theme' ); ?></span>
 										</div>
 									</div>
 
-									<div class="tab-actions">
-										<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_arch_url ); ?>">
+									<div class="vpdl-tab-actions">
+										<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_arch_url ); ?>">
 											<span><?php esc_html_e( 'Calculate Design Fees', 'vpdl-theme' ); ?></span>
-											<span class="calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
 											<i aria-hidden="true">↗</i>
 										</a>
-										<a class="btn-ghost-dark" href="<?php echo esc_url( $vpdl_gallery_url ); ?>"><?php esc_html_e( 'Explore Visual Gallery', 'vpdl-theme' ); ?></a>
+										<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_gallery_url ); ?>"><?php esc_html_e( 'Explore Visual Gallery', 'vpdl-theme' ); ?></a>
 									</div>
 								</div>
 
-								<div class="tab-visual-column">
-									<div class="tab-visual">
-										<img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Architectural Working Drawings and 3D Modeling', 'vpdl-theme' ); ?>" loading="lazy">
+								<div class="vpdl-tab-visual-column">
+									<div class="vpdl-tab-visual">
+										<img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Architectural Working Drawings and 3D Modeling', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 									</div>
-									<div class="callout-card">
+									<div class="vpdl-callout-card">
 										<h4><?php esc_html_e( 'Design-Led Feasibility', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'By producing architectural drawings directly integrated with structural calculations under one roof, we eliminate cross-consultant coordination discrepancies and avoid on-site variations.', 'vpdl-theme' ); ?></p>
 									</div>
-									<div class="callout-card callout-card-dark">
+									<div class="vpdl-callout-card vpdl-callout-card-dark">
 										<h4><?php esc_html_e( 'Technical Outputs Included', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Full 2D CAD Plans & Elevations (DWG/PDF) · 3D BIM Data Models (IFC/RVT) · High-Res 4K Exterior Renders · Window & Ironmongery Schedules', 'vpdl-theme' ); ?></p>
 									</div>
@@ -442,18 +583,18 @@ get_header();
 						</article>
 
 						<!-- =========================================================
-						     03. STRUCTURAL CALCULATIONS & DESIGN (SDM)
+						03. STRUCTURAL CALCULATIONS & DESIGN (SDM)
 						     ========================================================= -->
-						<article class="tab-panel" id="panel-structural" role="tabpanel">
-							<div class="panel-inner-grid">
-								<div class="tab-copy">
-									<span class="tab-kicker"><?php esc_html_e( 'Stage 03 · Chartered Engineering & Eurocode Rigour', 'vpdl-theme' ); ?></span>
+						<article class="vpdl-tab-panel" id="vpdlPanel-structural" role="tabpanel">
+							<div class="vpdl-panel-inner-grid">
+								<div class="vpdl-tab-copy">
+									<span class="vpdl-tab-kicker"><?php esc_html_e( 'Stage 03 · Chartered Engineering & Eurocode Rigour', 'vpdl-theme' ); ?></span>
 									<h2><?php esc_html_e( 'Structural Calculations & Design', 'vpdl-theme' ); ?></h2>
-									<p class="lead-text"><?php esc_html_e( 'Over 25 years of principal engineering experience across domestic alterations, commercial frame extensions, and heavy civil substructures. Complete calculation books ready for Building Control plan approval.', 'vpdl-theme' ); ?></p>
+									<p class="vpdl-lead-text"><?php esc_html_e( 'Over 25 years of principal engineering experience across domestic alterations, commercial frame extensions, and heavy civil substructures. Complete calculation books ready for Building Control plan approval.', 'vpdl-theme' ); ?></p>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Technical Calculation Packages', 'vpdl-theme' ); ?></h3>
-										<ul class="tab-feature-list">
+										<ul class="vpdl-tab-feature-list">
 											<li>
 												<?php
 												echo wp_kses(
@@ -489,9 +630,9 @@ get_header();
 										</ul>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Engineering Quality Assurance & Methodology', 'vpdl-theme' ); ?></h3>
-										<ol class="tab-step-list">
+										<ol class="vpdl-tab-step-list">
 											<li>
 												<strong><?php esc_html_e( 'Load Path Mapping & Dead/Live Load Assessment', 'vpdl-theme' ); ?></strong>
 												<span><?php esc_html_e( 'Quantifying dead loads (finishes, masonry, joists), live imposed loads (BS EN 1991), and site-specific wind loads.', 'vpdl-theme' ); ?></span>
@@ -507,10 +648,10 @@ get_header();
 										</ol>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Structural Engineering Design Limits', 'vpdl-theme' ); ?></h3>
-										<div class="specs-table-wrapper">
-											<table class="specs-table">
+										<div class="vpdl-specs-table-wrapper">
+											<table class="vpdl-specs-table">
 												<thead>
 													<tr>
 														<th><?php esc_html_e( 'Parameter', 'vpdl-theme' ); ?></th>
@@ -544,40 +685,40 @@ get_header();
 										</div>
 									</div>
 
-									<div class="service-metrics-row">
-										<div class="metric-cell">
+									<div class="vpdl-service-metrics-row">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Standard Turnaround', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( '5–10 Business Days', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Design Standards', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Eurocodes BS EN 1990–1997', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Approval Guarantee', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( '100% Building Control Clearance', 'vpdl-theme' ); ?></span>
 										</div>
 									</div>
 
-									<div class="tab-actions">
-										<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_struct_url ); ?>">
+									<div class="vpdl-tab-actions">
+										<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_struct_url ); ?>">
 											<span><?php esc_html_e( 'Calculate Structural Fees', 'vpdl-theme' ); ?></span>
-											<span class="calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
 											<i aria-hidden="true">↗</i>
 										</a>
-										<a class="btn-ghost-dark" href="<?php echo esc_url( $vpdl_consult_url ); ?>"><?php esc_html_e( 'Submit Site Parameters', 'vpdl-theme' ); ?></a>
+										<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_consult_url ); ?>"><?php esc_html_e( 'Submit Site Parameters', 'vpdl-theme' ); ?></a>
 									</div>
 								</div>
 
-								<div class="tab-visual-column">
-									<div class="tab-visual">
-										<img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Structural Steel Frame and Padstone Inspection', 'vpdl-theme' ); ?>" loading="lazy">
+								<div class="vpdl-tab-visual-column">
+									<div class="vpdl-tab-visual">
+										<img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Structural Steel Frame and Padstone Inspection', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 									</div>
-									<div class="callout-card">
+									<div class="vpdl-callout-card">
 										<h4><?php esc_html_e( 'Direct Building Control Sign-Off', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Every structural calculation package includes fully dimensioned connection details, bearing lengths, and load run summaries ready for submission to local council or private approved inspectors.', 'vpdl-theme' ); ?></p>
 									</div>
-									<div class="callout-card callout-card-dark">
+									<div class="vpdl-callout-card vpdl-callout-card-dark">
 										<h4><?php esc_html_e( 'What is in Your Structural Pack?', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Structural Calculation Report (30-50 pages) · General Arrangement (GA) Structural Layouts · Connection Detail Sheets · Padstone Schedule', 'vpdl-theme' ); ?></p>
 									</div>
@@ -586,18 +727,18 @@ get_header();
 						</article>
 
 						<!-- =========================================================
-						     04. BUILDING SURVEYS & PARTY WALL (BSM)
+						04. BUILDING SURVEYS & PARTY WALL (BSM)
 						     ========================================================= -->
-						<article class="tab-panel" id="panel-surveys" role="tabpanel">
-							<div class="panel-inner-grid">
-								<div class="tab-copy">
-									<span class="tab-kicker"><?php esc_html_e( 'Stage 04 · Statutory Boundary & Dilapidations', 'vpdl-theme' ); ?></span>
+						<article class="vpdl-tab-panel" id="vpdlPanel-surveys" role="tabpanel">
+							<div class="vpdl-panel-inner-grid">
+								<div class="vpdl-tab-copy">
+									<span class="vpdl-tab-kicker"><?php esc_html_e( 'Stage 04 · Statutory Boundary & Dilapidations', 'vpdl-theme' ); ?></span>
 									<h2><?php esc_html_e( 'Building Surveying & Party Wall Awards', 'vpdl-theme' ); ?></h2>
-									<p class="lead-text"><?php esc_html_e( 'Protecting client assets, resolving adjoining owner objections, and safeguarding construction schedules under the Party Wall etc. Act 1996. We act as Building Owner Surveyor, Adjoining Owner Surveyor, or Agreed Surveyor.', 'vpdl-theme' ); ?></p>
+									<p class="vpdl-lead-text"><?php esc_html_e( 'Protecting client assets, resolving adjoining owner objections, and safeguarding construction schedules under the Party Wall etc. Act 1996. We act as Building Owner Surveyor, Adjoining Owner Surveyor, or Agreed Surveyor.', 'vpdl-theme' ); ?></p>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Statutory Procedures & Services', 'vpdl-theme' ); ?></h3>
-										<ul class="tab-feature-list">
+										<ul class="vpdl-tab-feature-list">
 											<li>
 												<?php
 												echo wp_kses(
@@ -633,9 +774,9 @@ get_header();
 										</ul>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Statutory Timelines & Adjoining Owner Management', 'vpdl-theme' ); ?></h3>
-										<ol class="tab-step-list">
+										<ol class="vpdl-tab-step-list">
 											<li>
 												<strong><?php esc_html_e( 'Statutory Notice Service', 'vpdl-theme' ); ?></strong>
 												<span><?php esc_html_e( 'Formal notices issued with compliant drawings and methodology at least 1 month (excavations) or 2 months (party structures) before commencement.', 'vpdl-theme' ); ?></span>
@@ -651,10 +792,10 @@ get_header();
 										</ol>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Party Wall Notice Comparison', 'vpdl-theme' ); ?></h3>
-										<div class="specs-table-wrapper">
-											<table class="specs-table">
+										<div class="vpdl-specs-table-wrapper">
+											<table class="vpdl-specs-table">
 												<thead>
 													<tr>
 														<th><?php esc_html_e( 'Notice Section', 'vpdl-theme' ); ?></th>
@@ -688,40 +829,40 @@ get_header();
 										</div>
 									</div>
 
-									<div class="service-metrics-row">
-										<div class="metric-cell">
+									<div class="vpdl-service-metrics-row">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Notice Period', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( '1 to 2 Months Statutory Notice', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Governing Law', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Party Wall etc. Act 1996', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Coverage', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'South Wales, Bristol & London', 'vpdl-theme' ); ?></span>
 										</div>
 									</div>
 
-									<div class="tab-actions">
-										<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_pw_url ); ?>">
+									<div class="vpdl-tab-actions">
+										<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_pw_url ); ?>">
 											<span><?php esc_html_e( 'Calculate Party Wall Fees', 'vpdl-theme' ); ?></span>
-											<span class="calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-calc-pill-time"><?php esc_html_e( '60s', 'vpdl-theme' ); ?></span>
 											<i aria-hidden="true">↗</i>
 										</a>
-										<a class="btn-ghost-dark" href="<?php echo esc_url( $vpdl_resources_url ); ?>"><?php esc_html_e( 'View Party Wall Guidance', 'vpdl-theme' ); ?></a>
+										<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_resources_url ); ?>"><?php esc_html_e( 'View Party Wall Guidance', 'vpdl-theme' ); ?></a>
 									</div>
 								</div>
 
-								<div class="tab-visual-column">
-									<div class="tab-visual">
-										<img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Party Wall Survey and Structural Condition Audit', 'vpdl-theme' ); ?>" loading="lazy">
+								<div class="vpdl-tab-visual-column">
+									<div class="vpdl-tab-visual">
+										<img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Party Wall Survey and Structural Condition Audit', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 									</div>
-									<div class="callout-card">
+									<div class="vpdl-callout-card">
 										<h4><?php esc_html_e( 'Mandatory Statutory Hold Point', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Excavating within 3 meters of an adjoining owner’s foundation requires service of a Section 6 notice. Starting work without statutory clearance risks immediate court injunctions.', 'vpdl-theme' ); ?></p>
 									</div>
-									<div class="callout-card callout-card-dark">
+									<div class="vpdl-callout-card vpdl-callout-card-dark">
 										<h4><?php esc_html_e( 'Our Surveying Deliverables', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Legally Enforceable Party Wall Award · Time-Stamped Photographic Schedule of Condition · Surveyor Section 10 Determinations', 'vpdl-theme' ); ?></p>
 									</div>
@@ -730,18 +871,18 @@ get_header();
 						</article>
 
 						<!-- =========================================================
-						     05. PROJECT & SITE MANAGEMENT (PMC/IPM)
+						05. PROJECT & SITE MANAGEMENT (PMC/IPM)
 						     ========================================================= -->
-						<article class="tab-panel" id="panel-management" role="tabpanel">
-							<div class="panel-inner-grid">
-								<div class="tab-copy">
-									<span class="tab-kicker"><?php esc_html_e( 'Stage 05 · Procurement, JCT Administration & Audits', 'vpdl-theme' ); ?></span>
+						<article class="vpdl-tab-panel" id="vpdlPanel-management" role="tabpanel">
+							<div class="vpdl-panel-inner-grid">
+								<div class="vpdl-tab-copy">
+									<span class="vpdl-tab-kicker"><?php esc_html_e( 'Stage 05 · Procurement, JCT Administration & Audits', 'vpdl-theme' ); ?></span>
 									<h2><?php esc_html_e( 'Project & Site Management', 'vpdl-theme' ); ?></h2>
-									<p class="lead-text"><?php esc_html_e( 'Rigorous on-site technical compliance and contract administration. We protect project budgets and ensure builders, fabricators, and trades execute strictly according to approved structural drawings and statutory standards.', 'vpdl-theme' ); ?></p>
+									<p class="vpdl-lead-text"><?php esc_html_e( 'Rigorous on-site technical compliance and contract administration. We protect project budgets and ensure builders, fabricators, and trades execute strictly according to approved structural drawings and statutory standards.', 'vpdl-theme' ); ?></p>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Management Oversight Services', 'vpdl-theme' ); ?></h3>
-										<ul class="tab-feature-list">
+										<ul class="vpdl-tab-feature-list">
 											<li>
 												<?php
 												echo wp_kses(
@@ -777,9 +918,9 @@ get_header();
 										</ul>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Contract Administration & On-Site Milestones', 'vpdl-theme' ); ?></h3>
-										<ol class="tab-step-list">
+										<ol class="vpdl-tab-step-list">
 											<li>
 												<strong><?php esc_html_e( 'Tender Review & Scope Harmonization', 'vpdl-theme' ); ?></strong>
 												<span><?php esc_html_e( 'Aligning contractor bills of quantities (BoQ) with structural engineering and architectural drawings to eliminate unexpected variations.', 'vpdl-theme' ); ?></span>
@@ -795,10 +936,10 @@ get_header();
 										</ol>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Standard JCT Milestone Verification Schedule', 'vpdl-theme' ); ?></h3>
-										<div class="specs-table-wrapper">
-											<table class="specs-table">
+										<div class="vpdl-specs-table-wrapper">
+											<table class="vpdl-specs-table">
 												<thead>
 													<tr>
 														<th><?php esc_html_e( 'Phase', 'vpdl-theme' ); ?></th>
@@ -832,40 +973,40 @@ get_header();
 										</div>
 									</div>
 
-									<div class="service-metrics-row">
-										<div class="metric-cell">
+									<div class="vpdl-service-metrics-row">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Contract Forms', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'JCT Standard & Minor Works', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Inspection Protocol', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Scheduled Milestone Hold-Points', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Delivery Goal', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Zero-Dispute Final Handover', 'vpdl-theme' ); ?></span>
 										</div>
 									</div>
 
-									<div class="tab-actions">
-										<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_site_pm_url ); ?>">
+									<div class="vpdl-tab-actions">
+										<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_site_pm_url ); ?>">
 											<span><?php esc_html_e( 'Request Site Manager', 'vpdl-theme' ); ?></span>
-											<span class="calc-pill-time"><?php esc_html_e( 'Enquiry', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-calc-pill-time"><?php esc_html_e( 'Enquiry', 'vpdl-theme' ); ?></span>
 											<i aria-hidden="true">↗</i>
 										</a>
-										<a class="btn-ghost-dark" href="<?php echo esc_url( $vpdl_process_url ); ?>"><?php esc_html_e( 'Review 8-Step Workflow', 'vpdl-theme' ); ?></a>
+										<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_process_url ); ?>"><?php esc_html_e( 'Review 8-Step Workflow', 'vpdl-theme' ); ?></a>
 									</div>
 								</div>
 
-								<div class="tab-visual-column">
-									<div class="tab-visual">
-										<img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Active Site Management and Construction Oversight', 'vpdl-theme' ); ?>" loading="lazy">
+								<div class="vpdl-tab-visual-column">
+									<div class="vpdl-tab-visual">
+										<img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Active Site Management and Construction Oversight', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 									</div>
-									<div class="callout-card">
+									<div class="vpdl-callout-card">
 										<h4><?php esc_html_e( 'Independent Trade Verification', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Contractors build, but VPDL verifies. Having our chartered structural engineers audit critical steelwork and sub-base compaction prevents costly rework before concrete is poured.', 'vpdl-theme' ); ?></p>
 									</div>
-									<div class="callout-card callout-card-dark">
+									<div class="vpdl-callout-card vpdl-callout-card-dark">
 										<h4><?php esc_html_e( 'What We Oversee on Site', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Substructure Trenches · Rebar Reinforcement Placement · Structural Steel Bolt Torquing · Part L Insulation Seals · Drainage Air Tests', 'vpdl-theme' ); ?></p>
 									</div>
@@ -874,18 +1015,18 @@ get_header();
 						</article>
 
 						<!-- =========================================================
-						     06. DEVELOPMENT CONSULTING & JV ADVISORY
+						06. DEVELOPMENT CONSULTING & JV ADVISORY
 						     ========================================================= -->
-						<article class="tab-panel" id="panel-consulting" role="tabpanel">
-							<div class="panel-inner-grid">
-								<div class="tab-copy">
-									<span class="tab-kicker"><?php esc_html_e( 'Stage 06 · Asset Sourcing & Commercial Structuring', 'vpdl-theme' ); ?></span>
+						<article class="vpdl-tab-panel" id="vpdlPanel-consulting" role="tabpanel">
+							<div class="vpdl-panel-inner-grid">
+								<div class="vpdl-tab-copy">
+									<span class="vpdl-tab-kicker"><?php esc_html_e( 'Stage 06 · Asset Sourcing & Commercial Structuring', 'vpdl-theme' ); ?></span>
 									<h2><?php esc_html_e( 'Development Consulting & Joint Ventures', 'vpdl-theme' ); ?></h2>
-									<p class="lead-text"><?php esc_html_e( 'Strategic advice for developers, investors, and landholders. We unlock land value, appraise conversion viability under permitted development, and structure profitable joint ventures.', 'vpdl-theme' ); ?></p>
+									<p class="vpdl-lead-text"><?php esc_html_e( 'Strategic advice for developers, investors, and landholders. We unlock land value, appraise conversion viability under permitted development, and structure profitable joint ventures.', 'vpdl-theme' ); ?></p>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Advisory & Investment Services', 'vpdl-theme' ); ?></h3>
-										<ul class="tab-feature-list">
+										<ul class="vpdl-tab-feature-list">
 											<li>
 												<?php
 												echo wp_kses(
@@ -921,9 +1062,9 @@ get_header();
 										</ul>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Investment Underwriting & Commercial Delivery', 'vpdl-theme' ); ?></h3>
-										<ol class="tab-step-list">
+										<ol class="vpdl-tab-step-list">
 											<li>
 												<strong><?php esc_html_e( 'Residual Land Valuation (RLV)', 'vpdl-theme' ); ?></strong>
 												<span><?php esc_html_e( 'Deducting development costs, professional fees, contingency, and developer profit from forecasted GDV to establish land purchase viability.', 'vpdl-theme' ); ?></span>
@@ -939,10 +1080,10 @@ get_header();
 										</ol>
 									</div>
 
-									<div class="service-detail-block">
+									<div class="vpdl-service-detail-block">
 										<h3><?php esc_html_e( 'Commercial Asset Class Matrix', 'vpdl-theme' ); ?></h3>
-										<div class="specs-table-wrapper">
-											<table class="specs-table">
+										<div class="vpdl-specs-table-wrapper">
+											<table class="vpdl-specs-table">
 												<thead>
 													<tr>
 														<th><?php esc_html_e( 'Asset Class', 'vpdl-theme' ); ?></th>
@@ -976,40 +1117,40 @@ get_header();
 										</div>
 									</div>
 
-									<div class="service-metrics-row">
-										<div class="metric-cell">
+									<div class="vpdl-service-metrics-row">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Commission Share', 'vpdl-theme' ); ?></strong>
-											<span class="text-brand-red-bold"><?php esc_html_e( 'Up to 50% on Joint Ventures', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-text-brand-red-bold"><?php esc_html_e( 'Up to 50% on Joint Ventures', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Regional Focus', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Newport, Cardiff, Bristol & London', 'vpdl-theme' ); ?></span>
 										</div>
-										<div class="metric-cell">
+										<div class="vpdl-metric-cell">
 											<strong><?php esc_html_e( 'Asset Classes', 'vpdl-theme' ); ?></strong>
 											<span><?php esc_html_e( 'Class MA, HMOs & Multi-Unit', 'vpdl-theme' ); ?></span>
 										</div>
 									</div>
 
-									<div class="tab-actions">
-										<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_jv_contact_url ); ?>">
+									<div class="vpdl-tab-actions">
+										<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_jv_contact_url ); ?>">
 											<span><?php esc_html_e( 'Explore Partner Terms', 'vpdl-theme' ); ?></span>
-											<span class="calc-pill-time"><?php esc_html_e( '50%', 'vpdl-theme' ); ?></span>
+											<span class="vpdl-calc-pill-time"><?php esc_html_e( '50%', 'vpdl-theme' ); ?></span>
 											<i aria-hidden="true">↗</i>
 										</a>
-										<a class="btn-ghost-dark" href="<?php echo esc_url( $vpdl_projects_url ); ?>"><?php esc_html_e( 'View Case Studies', 'vpdl-theme' ); ?></a>
+										<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_projects_url ); ?>"><?php esc_html_e( 'View Case Studies', 'vpdl-theme' ); ?></a>
 									</div>
 								</div>
 
-								<div class="tab-visual-column">
-									<div class="tab-visual">
-										<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Commercial Property Development Consulting', 'vpdl-theme' ); ?>" loading="lazy">
+								<div class="vpdl-tab-visual-column">
+									<div class="vpdl-tab-visual">
+										<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Commercial Property Development Consulting', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 									</div>
-									<div class="callout-card">
+									<div class="vpdl-callout-card">
 										<h4><?php esc_html_e( 'Strategic Introducer Model', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Estate agents, mortgage brokers, and property sourcers earn competitive referral fees or development equity shares when introducing viable UK conversion opportunities to VPDL.', 'vpdl-theme' ); ?></p>
 									</div>
-									<div class="callout-card callout-card-dark">
+									<div class="vpdl-callout-card vpdl-callout-card-dark">
 										<h4><?php esc_html_e( 'Appraisal Documents Prepared', 'vpdl-theme' ); ?></h4>
 										<p><?php esc_html_e( 'Full Residual Valuation Models · GDV Projections · Local Yield Comparisons · Risk Registers · Exit Scenario Modeling', 'vpdl-theme' ); ?></p>
 									</div>
@@ -1025,16 +1166,16 @@ get_header();
 	</section>
 
 	<!-- =========================================================
-	     03. TECHNICAL SPECIFICATIONS & TARIFF MATRIX
+	03. TECHNICAL SPECIFICATIONS & TARIFF MATRIX
 	     ========================================================= -->
-	<section class="services-tariffs-zone">
-		<div class="container">
-			<div class="section-head-centered" data-reveal>
-				<div class="mono-tag"><?php esc_html_e( 'Pricing Transparency', 'vpdl-theme' ); ?></div>
+	<section class="vpdl-services-tariffs-zone" id="vpdl-services-tariffs">
+		<div class="vpdl-container">
+			<div class="vpdl-section-head-centered" data-reveal>
+				<div class="vpdl-mono-tag"><?php esc_html_e( 'Pricing Transparency', 'vpdl-theme' ); ?></div>
 				<h2>
 					<?php
 					echo wp_kses(
-						__( 'INDICATIVE PROFESSIONAL <span class="text-brand-red">FEES &amp; TIMEFRAMES.</span>', 'vpdl-theme' ),
+						__( 'INDICATIVE PROFESSIONAL <span class="vpdl-text-brand-red">FEES &amp; TIMEFRAMES.</span>', 'vpdl-theme' ),
 						array( 'span' => array( 'class' => array() ) )
 					);
 					?>
@@ -1042,9 +1183,9 @@ get_header();
 				<p><?php esc_html_e( 'Transparent fee structures for individual professional disciplines and integrated multi-stage project packages across our regional service hubs.', 'vpdl-theme' ); ?></p>
 			</div>
 
-			<div class="tariff-matrix-card" data-reveal>
-				<div class="specs-table-wrapper">
-					<table class="specs-table tariff-table">
+			<div class="vpdl-tariff-matrix-card" data-reveal>
+				<div class="vpdl-specs-table-wrapper">
+					<table class="vpdl-specs-table vpdl-tariff-table">
 						<thead>
 							<tr>
 								<th><?php esc_html_e( 'Service Discipline', 'vpdl-theme' ); ?></th>
@@ -1093,11 +1234,11 @@ get_header();
 						</tbody>
 					</table>
 				</div>
-				<div class="tariff-card-foot">
+				<div class="vpdl-tariff-card-foot">
 					<small><?php esc_html_e( '* All fees subject to site complexity, localized boundary conditions, and LPA statutory fee requirements. Use our 60-second estimator for exact live pricing.', 'vpdl-theme' ); ?></small>
-					<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_base_url ); ?>">
+					<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_base_url ); ?>">
 						<span><?php esc_html_e( 'Calculate Your Project', 'vpdl-theme' ); ?></span>
-						<span class="calc-pill-time"><?php esc_html_e( 'Live', 'vpdl-theme' ); ?></span>
+						<span class="vpdl-calc-pill-time"><?php esc_html_e( 'Live', 'vpdl-theme' ); ?></span>
 						<i aria-hidden="true">↗</i>
 					</a>
 				</div>
@@ -1106,16 +1247,16 @@ get_header();
 	</section>
 
 	<!-- =========================================================
-	     04. EXPANDED PRACTICE FAQ SECTION
+	04. EXPANDED PRACTICE FAQ SECTION
 	     ========================================================= -->
-	<section class="services-faq-section">
-		<div class="container">
-			<div class="section-head-centered" data-reveal>
-				<div class="mono-tag"><?php esc_html_e( 'Technical Answers', 'vpdl-theme' ); ?></div>
+	<section class="vpdl-services-faq-section" id="vpdl-services-faq">
+		<div class="vpdl-container">
+			<div class="vpdl-section-head-centered" data-reveal>
+				<div class="vpdl-mono-tag"><?php esc_html_e( 'Technical Answers', 'vpdl-theme' ); ?></div>
 				<h2>
 					<?php
 					echo wp_kses(
-						__( 'FREQUENTLY ASKED <span class="text-brand-red">QUESTIONS.</span>', 'vpdl-theme' ),
+						__( 'FREQUENTLY ASKED <span class="vpdl-text-brand-red">QUESTIONS.</span>', 'vpdl-theme' ),
 						array( 'span' => array( 'class' => array() ) )
 					);
 					?>
@@ -1123,33 +1264,33 @@ get_header();
 				<p><?php esc_html_e( 'Clear, direct answers regarding statutory approvals, structural engineering sign-offs, and multidisciplinary delivery.', 'vpdl-theme' ); ?></p>
 			</div>
 
-			<div class="faq-accordion-grid" data-reveal>
-				<details class="faq-item">
+			<div class="vpdl-faq-accordion-grid" data-reveal>
+				<details class="vpdl-faq-item">
 					<summary><?php esc_html_e( 'Why should I bundle planning, architecture, and structural engineering under one practice?', 'vpdl-theme' ); ?></summary>
-					<p><?php esc_html_e( 'Traditional property projects hire separate architects and independent structural engineers. This often creates expensive communication gaps—architects draw designs that require complex, expensive steelwork that wasn’t budgeted for. At VPDL, our architects design alongside our chartered structural engineers, ensuring that your drawings pass Building Control without redesign delays and saving up to 25% on combined consultant fees.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Traditional property projects hire separate architects and independent structural engineers. This often creates communication gaps—architects draw designs that require complex, expensive steelwork that wasn’t budgeted for. At VPDL, our architects design alongside our chartered structural engineers, ensuring that your drawings pass Building Control without redesign delays and saving up to 25% on combined consultant fees.', 'vpdl-theme' ); ?></p>
 				</details>
 
-				<details class="faq-item">
+				<details class="vpdl-faq-item">
 					<summary><?php esc_html_e( 'How quickly can I get structural calculations for a load-bearing wall or extension?', 'vpdl-theme' ); ?></summary>
 					<p><?php esc_html_e( 'Our standard turnaround for domestic alterations (such as steel beams, chimney breast removals, bi-fold door openings, and dormer roof calculations) is typically 5 to 10 business days. Every package includes a comprehensive calculation booklet, load path summaries, and dimensioned connection details ready for immediate submission to your council or private approved inspector.', 'vpdl-theme' ); ?></p>
 				</details>
 
-				<details class="faq-item">
+				<details class="vpdl-faq-item">
 					<summary><?php esc_html_e( 'Do I need planning permission or can I use Permitted Development Rights?', 'vpdl-theme' ); ?></summary>
 					<p><?php esc_html_e( 'Many residential extensions, loft conversions, and commercial Class MA conversions fall under Permitted Development rights, meaning you do not require a full planning application. However, you should secure a Lawful Development Certificate (LDC) or Prior Approval to legally verify that the works meet statutory rules. We assess your site’s planning history and Article 4 constraints during our initial review to recommend the fastest approval route.', 'vpdl-theme' ); ?></p>
 				</details>
 
-				<details class="faq-item">
+				<details class="vpdl-faq-item">
 					<summary><?php esc_html_e( 'When does the Party Wall etc. Act 1996 apply to my project?', 'vpdl-theme' ); ?></summary>
 					<p><?php esc_html_e( 'The Act applies whenever you intend to cut into a shared wall (such as inserting steel beams for a loft or extension), build on or up to the boundary line, or excavate foundations within 3 meters (or 6 meters for deep piles) of a neighboring structure. You must serve statutory notices at least 1 to 2 months prior to starting works. We prepare notices, conduct photographic condition audits, and agree formal Party Wall Awards.', 'vpdl-theme' ); ?></p>
 				</details>
 
-				<details class="faq-item">
+				<details class="vpdl-faq-item">
 					<summary><?php esc_html_e( 'What is the difference between Building Regulations and Planning Permission?', 'vpdl-theme' ); ?></summary>
 					<p><?php esc_html_e( 'Planning Permission assesses how your proposed building looks, its impact on the local neighborhood, highways, and the environment. Building Regulations focus on structural safety, thermal efficiency, fire protection, and drainage. Even if your scheme does not require Planning Permission (e.g., under Permitted Development), it almost always requires Building Regulations approval before work commences.', 'vpdl-theme' ); ?></p>
 				</details>
 
-				<details class="faq-item">
+				<details class="vpdl-faq-item">
 					<summary><?php esc_html_e( 'How does the 50% Partner Programme operate for developers and introducers?', 'vpdl-theme' ); ?></summary>
 					<p><?php esc_html_e( 'We work collaboratively with property sourcers, estate agents, land brokers, and private investors. When you bring an off-market commercial conversion, HMO opportunity, or brownfield site to VPDL, we provide the complete architectural, structural, and planning delivery, splitting up to 50% of agreed fees or joint-venture profits upon successful completion and exit.', 'vpdl-theme' ); ?></p>
 				</details>
@@ -1158,23 +1299,23 @@ get_header();
 	</section>
 
 	<!-- =========================================================
-	     05. INTER-SECTION CTA BANNER
+	05. INTER-SECTION CTA BANNER
 	     ========================================================= -->
-	<section class="inter-section-cta-zone services-bottom-cta">
-		<div class="container">
-			<div class="inter-cta-banner" data-reveal>
-				<div class="inter-cta-copy">
-					<div class="mono-tag mb-8"><?php esc_html_e( 'Need Multiple Disciplines?', 'vpdl-theme' ); ?></div>
+	<section class="vpdl-inter-section-cta-zone vpdl-services-bottom-cta" id="vpdl-services-bottom-cta">
+		<div class="vpdl-container">
+			<div class="vpdl-inter-cta-banner" data-reveal>
+				<div class="vpdl-inter-cta-copy">
+					<div class="vpdl-mono-tag vpdl-mb-8"><?php esc_html_e( 'Need Multiple Disciplines?', 'vpdl-theme' ); ?></div>
 					<h3><?php esc_html_e( 'INTEGRATED MULTI-STAGE PACKAGES', 'vpdl-theme' ); ?></h3>
 					<p><?php esc_html_e( 'Bundling architectural design, structural calculations, and planning permissions under one practice saves up to 25% on consultant fees and prevents cross-discipline discrepancies.', 'vpdl-theme' ); ?></p>
 				</div>
-				<div class="inter-cta-actions">
-					<a class="btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_base_url ); ?>">
+				<div class="vpdl-inter-cta-actions">
+					<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_base_url ); ?>">
 						<span><?php esc_html_e( 'Calculate in 60s', 'vpdl-theme' ); ?></span>
-						<span class="calc-pill-time"><?php esc_html_e( 'Free', 'vpdl-theme' ); ?></span>
+						<span class="vpdl-calc-pill-time"><?php esc_html_e( 'Free', 'vpdl-theme' ); ?></span>
 						<i aria-hidden="true">↗</i>
 					</a>
-					<a class="btn-ghost-dark" href="<?php echo esc_url( $vpdl_phone_link ); ?>">
+					<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_phone_link ); ?>">
 						<?php
 						/* translators: %s: telephone number */
 						printf( esc_html__( 'Call %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) );
