@@ -975,7 +975,7 @@ function vpdl_get_services_bundle() {
 	);
 }
 
-$vpdl_theme_settings_file = get_template_directory() . '/inc/theme-settings.php';
-if ( file_exists( $vpdl_theme_settings_file ) ) {
-	require_once $vpdl_theme_settings_file;
-}
+// $vpdl_theme_settings_file = get_template_directory() . '/inc/theme-settings.php';
+// if ( file_exists( $vpdl_theme_settings_file ) ) {
+// 	require_once $vpdl_theme_settings_file;
+// }
