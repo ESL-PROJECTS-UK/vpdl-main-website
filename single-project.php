@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// 1. Technical Project Registry Data.
-$projects = array(
+// 1. Default Technical Project Registry (Fallback).
+$default_projects = array(
 	'bentry-road'     => array(
 		'title'         => 'House Extension & Garden Integration',
 		'scheme_type'   => 'Residential Extension & Structural Remodeling',
@@ -195,9 +195,88 @@ $projects = array(
 	),
 );
 
-// 2. Dynamic Router / Fallback Handler.
+// 2. Fetch live projects from Pulse API (or local option fallback) & merge with defaults.
+$remote_projects_raw = array();
+if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
+	$remote = planning_vpdl_fetch_pulse_data(
+		'/pulse-data',
+		array(
+			'resource' => 'projects',
+			'limit'    => 100,
+		),
+		300
+	);
+	if ( ! is_wp_error( $remote ) && is_array( $remote ) ) {
+		if ( ! empty( $remote['projects_data']['projects'] ) && is_array( $remote['projects_data']['projects'] ) ) {
+			$remote_projects_raw = $remote['projects_data']['projects'];
+		} elseif ( ! empty( $remote['projects'] ) && is_array( $remote['projects'] ) ) {
+			$remote_projects_raw = $remote['projects'];
+		}
+	}
+}
+
+if ( empty( $remote_projects_raw ) ) {
+	$local_opt = get_option( 'vpdl_web_projects_list', array() );
+	if ( is_array( $local_opt ) && ! empty( $local_opt ) ) {
+		$remote_projects_raw = $local_opt;
+	}
+}
+
+$projects = $default_projects;
+foreach ( $remote_projects_raw as $row ) {
+	if ( ! is_array( $row ) ) {
+		continue;
+	}
+	$slug = ! empty( $row['slug'] ) ? sanitize_key( (string) $row['slug'] ) : '';
+	if ( '' === $slug ) {
+		continue;
+	}
+	$base = isset( $projects[ $slug ] ) ? $projects[ $slug ] : array(
+		'title'         => '',
+		'scheme_type'   => 'Multidisciplinary Project',
+		'location'      => 'United Kingdom',
+		'riba_stage'    => 'RIBA Stage 4',
+		'lpa'           => 'Local Planning Authority',
+		'duration'      => '12–16 Weeks',
+		'area_uplift'   => '',
+		'steel_tonnage' => 'Eurocode Structural Pack',
+		'compliance'    => 'Building Control Cleared',
+		'disciplines'   => array( 'Town Planning', 'Architecture', 'Structural Engineering' ),
+		'hero_img'      => '',
+		'before_img'    => '',
+		'after_img'     => '',
+		'summary'       => '',
+		'challenge'     => '',
+		'solution'      => '',
+		'deliverables'  => array(
+			'planning'     => array( 'title' => 'Statutory Planning', 'points' => array() ),
+			'architecture' => array( 'title' => 'Architecture & BIM', 'points' => array() ),
+			'structural'   => array( 'title' => 'Structural Engineering', 'points' => array() ),
+		),
+		'gallery'       => array(),
+	);
+
+	$img = ! empty( $row['image_url'] ) ? (string) $row['image_url'] : (string) ( $base['hero_img'] ?? '' );
+
+	$projects[ $slug ] = array_merge(
+		$base,
+		array(
+			'title'       => ! empty( $row['title'] ) ? (string) $row['title'] : $base['title'],
+			'scheme_type' => ! empty( $row['badge'] ) ? (string) $row['badge'] : $base['scheme_type'],
+			'location'    => ! empty( $row['location'] ) ? (string) $row['location'] : $base['location'],
+			'riba_stage'  => ! empty( $row['discipline'] ) ? (string) $row['discipline'] : $base['riba_stage'],
+			'area_uplift' => ! empty( $row['uplift'] ) ? (string) $row['uplift'] : $base['area_uplift'],
+			'summary'     => ! empty( $row['short_desc'] ) ? (string) $row['short_desc'] : $base['summary'],
+			'hero_img'    => $img,
+			'after_img'   => ! empty( $base['after_img'] ) ? $base['after_img'] : $img,
+			'before_img'  => ! empty( $base['before_img'] ) ? $base['before_img'] : $img,
+		)
+	);
+}
+
+// 3. Dynamic Router / Fallback Handler.
 $requested_id = isset( $_GET['id'] ) ? sanitize_key( wp_unslash( $_GET['id'] ) ) : 'bentry-road';
-$project_id   = array_key_exists( $requested_id, $projects ) ? $requested_id : 'bentry-road';
+$project_id   = array_key_exists( $requested_id, $projects ) ? $requested_id : array_key_first( $projects );
 $p            = $projects[ $project_id ];
 
 $vpdl_phone_display = '+44 (0) 3333 44 5807';
@@ -259,38 +338,40 @@ get_header();
 	<!-- =========================================================
 	     02. INTERACTIVE BEFORE / AFTER SLIDER
 	     ========================================================= -->
-	<section class="container project-ba-section">
-		<div class="slider-wrapper-deck" data-reveal>
-			<div class="slider-head">
-				<div>
-					<span class="project-kicker"><?php esc_html_e( 'Interactive Project Verification', 'vpdl-theme' ); ?></span>
-					<h3><?php esc_html_e( 'TRANSFORMATION: PRE-EXISTING VS. COMPLETED', 'vpdl-theme' ); ?></h3>
-				</div>
-				<small class="slider-instruction"><?php esc_html_e( '◀ Drag the slider to compare before & after ▶', 'vpdl-theme' ); ?></small>
-			</div>
-
-			<div class="ba-slider-container" id="baSlider">
-				<!-- After Image (Base) -->
-				<img class="ba-img ba-after" src="<?php echo esc_url( $p['after_img'] ); ?>" alt="<?php esc_attr_e( 'After Completion', 'vpdl-theme' ); ?>" loading="eager">
-				<span class="ba-badge ba-badge-after"><?php esc_html_e( 'Completed Works', 'vpdl-theme' ); ?></span>
-
-				<!-- Before Image (Clipped Overlay) -->
-				<div class="ba-before-wrapper" id="baBeforeWrapper">
-					<img class="ba-img ba-before" src="<?php echo esc_url( $p['before_img'] ); ?>" alt="<?php esc_attr_e( 'Pre-existing Site Condition', 'vpdl-theme' ); ?>" loading="eager">
-					<span class="ba-badge ba-badge-before"><?php esc_html_e( 'Pre-Existing Condition', 'vpdl-theme' ); ?></span>
+	<?php if ( ! empty( $p['before_img'] ) && ! empty( $p['after_img'] ) ) : ?>
+		<section class="container project-ba-section">
+			<div class="slider-wrapper-deck" data-reveal>
+				<div class="slider-head">
+					<div>
+						<span class="project-kicker"><?php esc_html_e( 'Interactive Project Verification', 'vpdl-theme' ); ?></span>
+						<h3><?php esc_html_e( 'TRANSFORMATION: PRE-EXISTING VS. COMPLETED', 'vpdl-theme' ); ?></h3>
+					</div>
+					<small class="slider-instruction"><?php esc_html_e( '◀ Drag the slider to compare before & after ▶', 'vpdl-theme' ); ?></small>
 				</div>
 
-				<!-- Slider Handle -->
-				<div class="ba-handle" id="baHandle" aria-hidden="true">
-					<div class="ba-handle-line"></div>
-					<div class="ba-handle-button">
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+				<div class="ba-slider-container" id="baSlider">
+					<!-- After Image (Base) -->
+					<img class="ba-img ba-after" src="<?php echo esc_url( $p['after_img'] ); ?>" alt="<?php esc_attr_e( 'After Completion', 'vpdl-theme' ); ?>" loading="eager">
+					<span class="ba-badge ba-badge-after"><?php esc_html_e( 'Completed Works', 'vpdl-theme' ); ?></span>
+
+					<!-- Before Image (Clipped Overlay) -->
+					<div class="ba-before-wrapper" id="baBeforeWrapper">
+						<img class="ba-img ba-before" src="<?php echo esc_url( $p['before_img'] ); ?>" alt="<?php esc_attr_e( 'Pre-existing Site Condition', 'vpdl-theme' ); ?>" loading="eager">
+						<span class="ba-badge ba-badge-before"><?php esc_html_e( 'Pre-Existing Condition', 'vpdl-theme' ); ?></span>
+					</div>
+
+					<!-- Slider Handle -->
+					<div class="ba-handle" id="baHandle" aria-hidden="true">
+						<div class="ba-handle-line"></div>
+						<div class="ba-handle-button">
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg>
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-	</section>
+		</section>
+	<?php endif; ?>
 
 	<!-- =========================================================
 	     03. TECHNICAL CASE STUDY NARRATIVE & TABS
@@ -300,23 +381,25 @@ get_header();
 
 			<!-- Main Content Column -->
 			<div class="project-main-column">
-				<!-- Narrative Block: Challenge -->
-				<div class="narrative-card" data-reveal>
-					<div class="card-icon-kicker">
-						<span class="num-chip">01</span>
-						<h3><?php esc_html_e( 'THE STRUCTURAL & SPATIAL CHALLENGE', 'vpdl-theme' ); ?></h3>
+				<?php if ( ! empty( $p['challenge'] ) ) : ?>
+					<div class="narrative-card" data-reveal>
+						<div class="card-icon-kicker">
+							<span class="num-chip">01</span>
+							<h3><?php esc_html_e( 'THE STRUCTURAL & SPATIAL CHALLENGE', 'vpdl-theme' ); ?></h3>
+						</div>
+						<p><?php echo esc_html( $p['challenge'] ); ?></p>
 					</div>
-					<p><?php echo esc_html( $p['challenge'] ); ?></p>
-				</div>
+				<?php endif; ?>
 
-				<!-- Narrative Block: Solution -->
-				<div class="narrative-card solution-border" data-reveal>
-					<div class="card-icon-kicker">
-						<span class="num-chip num-chip-accent">02</span>
-						<h3><?php esc_html_e( 'THE VPDL ENGINEERED SOLUTION', 'vpdl-theme' ); ?></h3>
+				<?php if ( ! empty( $p['solution'] ) ) : ?>
+					<div class="narrative-card solution-border" data-reveal>
+						<div class="card-icon-kicker">
+							<span class="num-chip num-chip-accent">02</span>
+							<h3><?php esc_html_e( 'THE VPDL ENGINEERED SOLUTION', 'vpdl-theme' ); ?></h3>
+						</div>
+						<p><?php echo esc_html( $p['solution'] ); ?></p>
 					</div>
-					<p><?php echo esc_html( $p['solution'] ); ?></p>
-				</div>
+				<?php endif; ?>
 
 				<!-- Interactive Deliverable Tabs -->
 				<div class="deliverable-tabs-deck" data-reveal>
@@ -327,11 +410,10 @@ get_header();
 					</div>
 
 					<div class="d-tab-body">
-						<!-- Planning Panel -->
 						<div class="d-tab-panel active" id="d-tab-planning" role="tabpanel">
-							<h4><?php echo esc_html( $p['deliverables']['planning']['title'] ); ?></h4>
+							<h4><?php echo esc_html( $p['deliverables']['planning']['title'] ?? '' ); ?></h4>
 							<ul class="d-checklist">
-								<?php foreach ( $p['deliverables']['planning']['points'] as $pt ) : ?>
+								<?php foreach ( (array) ( $p['deliverables']['planning']['points'] ?? array() ) as $pt ) : ?>
 									<li>
 										<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--vpdl-red)" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"></polyline></svg>
 										<span><?php echo esc_html( $pt ); ?></span>
@@ -340,11 +422,10 @@ get_header();
 							</ul>
 						</div>
 
-						<!-- Architecture Panel -->
 						<div class="d-tab-panel" id="d-tab-architecture" role="tabpanel">
-							<h4><?php echo esc_html( $p['deliverables']['architecture']['title'] ); ?></h4>
+							<h4><?php echo esc_html( $p['deliverables']['architecture']['title'] ?? '' ); ?></h4>
 							<ul class="d-checklist">
-								<?php foreach ( $p['deliverables']['architecture']['points'] as $pt ) : ?>
+								<?php foreach ( (array) ( $p['deliverables']['architecture']['points'] ?? array() ) as $pt ) : ?>
 									<li>
 										<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--vpdl-red)" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"></polyline></svg>
 										<span><?php echo esc_html( $pt ); ?></span>
@@ -353,11 +434,10 @@ get_header();
 							</ul>
 						</div>
 
-						<!-- Structural Panel -->
 						<div class="d-tab-panel" id="d-tab-structural" role="tabpanel">
-							<h4><?php echo esc_html( $p['deliverables']['structural']['title'] ); ?></h4>
+							<h4><?php echo esc_html( $p['deliverables']['structural']['title'] ?? '' ); ?></h4>
 							<ul class="d-checklist">
-								<?php foreach ( $p['deliverables']['structural']['points'] as $pt ) : ?>
+								<?php foreach ( (array) ( $p['deliverables']['structural']['points'] ?? array() ) as $pt ) : ?>
 									<li>
 										<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--vpdl-red)" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"></polyline></svg>
 										<span><?php echo esc_html( $pt ); ?></span>
@@ -416,29 +496,31 @@ get_header();
 	<!-- =========================================================
 	     04. TECHNICAL SCHEME GALLERY WITH LIGHTBOX ZOOM
 	     ========================================================= -->
-	<section class="gallery-light-deck">
-		<div class="container">
-			<div class="section-head-centered" data-reveal>
-				<div class="mono-tag"><?php esc_html_e( 'Drawing & Milestone Archive', 'vpdl-theme' ); ?></div>
-				<h2><?php esc_html_e( 'VERIFIED STAGE PHOTOGRAPHY & PLANS', 'vpdl-theme' ); ?></h2>
-				<p><?php esc_html_e( 'Click any technical plate below to inspect drawings, structural node details, and verified on-site milestone audits.', 'vpdl-theme' ); ?></p>
-			</div>
+	<?php if ( ! empty( $p['gallery'] ) ) : ?>
+		<section class="gallery-light-deck">
+			<div class="container">
+				<div class="section-head-centered" data-reveal>
+					<div class="mono-tag"><?php esc_html_e( 'Drawing & Milestone Archive', 'vpdl-theme' ); ?></div>
+					<h2><?php esc_html_e( 'VERIFIED STAGE PHOTOGRAPHY & PLANS', 'vpdl-theme' ); ?></h2>
+					<p><?php esc_html_e( 'Click any technical plate below to inspect drawings, structural node details, and verified on-site milestone audits.', 'vpdl-theme' ); ?></p>
+				</div>
 
-			<div class="lightbox-gallery-grid" data-reveal>
-				<?php foreach ( $p['gallery'] as $gItem ) : ?>
-					<figure class="gallery-photo-card" data-lightbox-src="<?php echo esc_url( $gItem['img'] ); ?>" data-lightbox-caption="<?php echo esc_attr( $gItem['cap'] ); ?>">
-						<button type="button" class="gallery-photo-trigger" aria-label="<?php echo esc_attr( $gItem['cap'] ); ?>">
-							<img src="<?php echo esc_url( $gItem['img'] ); ?>" alt="<?php echo esc_attr( $gItem['cap'] ); ?>" loading="lazy">
-							<span class="gallery-hover-overlay">
-								<span class="zoom-icon" aria-hidden="true">⤢</span>
-								<strong><?php echo esc_html( $gItem['cap'] ); ?></strong>
-							</span>
-						</button>
-					</figure>
-				<?php endforeach; ?>
+				<div class="lightbox-gallery-grid" data-reveal>
+					<?php foreach ( $p['gallery'] as $g_item ) : ?>
+						<figure class="gallery-photo-card" data-lightbox-src="<?php echo esc_url( $g_item['img'] ); ?>" data-lightbox-caption="<?php echo esc_attr( $g_item['cap'] ); ?>">
+							<button type="button" class="gallery-photo-trigger" aria-label="<?php echo esc_attr( $g_item['cap'] ); ?>">
+								<img src="<?php echo esc_url( $g_item['img'] ); ?>" alt="<?php echo esc_attr( $g_item['cap'] ); ?>" loading="lazy">
+								<span class="gallery-hover-overlay">
+									<span class="zoom-icon" aria-hidden="true">⤢</span>
+									<strong><?php echo esc_html( $g_item['cap'] ); ?></strong>
+								</span>
+							</button>
+						</figure>
+					<?php endforeach; ?>
+				</div>
 			</div>
-		</div>
-	</section>
+		</section>
+	<?php endif; ?>
 
 	<!-- =========================================================
 	     05. RELATED SCHEMES CAROUSEL
@@ -458,7 +540,9 @@ get_header();
 					<?php $rel_url = add_query_arg( array( 'id' => $key ), home_url( '/project-single' ) ); ?>
 					<a class="related-card" href="<?php echo esc_url( $rel_url ); ?>">
 						<div class="related-card-img">
-							<img src="<?php echo esc_url( $proj['hero_img'] ); ?>" alt="<?php echo esc_attr( $proj['title'] ); ?>" loading="lazy">
+							<?php if ( ! empty( $proj['hero_img'] ) ) : ?>
+								<img src="<?php echo esc_url( $proj['hero_img'] ); ?>" alt="<?php echo esc_attr( $proj['title'] ); ?>" loading="lazy">
+							<?php endif; ?>
 							<span class="related-card-tag"><?php echo esc_html( $proj['scheme_type'] ); ?></span>
 						</div>
 						<div class="related-card-body">

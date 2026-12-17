@@ -821,6 +821,160 @@ function vpdl_ajax_portal_update_password() {
 }
 add_action( 'wp_ajax_vpdl_portal_update_password', 'vpdl_ajax_portal_update_password' );
 
+/**
+ * 7. Dynamic Website Helpers (Pulse API Bridge + Local Option Fallback).
+ */
+
+/**
+ * Fetch Quote Calculator settings & repeaters from Pulse API with caching & local fallback.
+ *
+ * @param string $key     Option suffix (without 'vpdl_web_' prefix).
+ * @param mixed  $default Default fallback value.
+ * @return mixed
+ */
+function vpdl_get_calculator_setting( $key, $default = '' ) {
+	static $remote_settings = null;
+
+	if ( null === $remote_settings ) {
+		$remote_settings = array();
+
+		if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
+			$remote = planning_vpdl_fetch_pulse_data(
+				'/pulse-data',
+				array( 'resource' => 'calculator' ),
+				300
+			);
+
+			if ( ! is_wp_error( $remote ) && is_array( $remote ) ) {
+				if ( isset( $remote['calculator'] ) && is_array( $remote['calculator'] ) ) {
+					$remote_settings = $remote['calculator'];
+				} elseif ( isset( $remote['settings'] ) && is_array( $remote['settings'] ) ) {
+					$remote_settings = $remote['settings'];
+				} else {
+					$remote_settings = $remote;
+				}
+			}
+		}
+	}
+
+	if ( isset( $remote_settings[ $key ] ) && '' !== $remote_settings[ $key ] ) {
+		return $remote_settings[ $key ];
+	}
+
+	$full_key = 'vpdl_web_' . $key;
+	if ( isset( $remote_settings[ $full_key ] ) && '' !== $remote_settings[ $full_key ] ) {
+		return $remote_settings[ $full_key ];
+	}
+
+	$local = get_option( $full_key, null );
+	if ( null !== $local && false !== $local && '' !== $local ) {
+		return $local;
+	}
+
+	return $default;
+}
+
+/**
+ * Fetch all active Careers from Pulse API with local fallback.
+ *
+ * @return array
+ */
+function vpdl_get_all_careers() {
+	if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
+		$remote = planning_vpdl_fetch_pulse_data(
+			'/pulse-data',
+			array(
+				'resource' => 'careers',
+				'limit'    => 100,
+			),
+			300
+		);
+
+		if ( ! is_wp_error( $remote ) && is_array( $remote ) ) {
+			if ( ! empty( $remote['careers'] ) && is_array( $remote['careers'] ) ) {
+				return array_values( $remote['careers'] );
+			}
+			if ( ! empty( $remote['items'] ) && is_array( $remote['items'] ) ) {
+				return array_values( $remote['items'] );
+			}
+		}
+	}
+
+	$local = get_option( 'vpdl_web_careers_list', array() );
+	return is_array( $local ) ? array_values( $local ) : array();
+}
+
+/**
+ * Fetch Projects bundle (list, stats, gallery, hubs, settings) from Pulse API with local fallback.
+ *
+ * @return array
+ */
+function vpdl_get_projects_bundle() {
+	if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
+		$remote = planning_vpdl_fetch_pulse_data(
+			'/pulse-data',
+			array(
+				'resource' => 'projects',
+				'limit'    => 100,
+			),
+			300
+		);
+
+		if ( ! is_wp_error( $remote ) && is_array( $remote ) ) {
+			return isset( $remote['projects_data'] ) && is_array( $remote['projects_data'] )
+				? $remote['projects_data']
+				: $remote;
+		}
+	}
+
+	return array(
+		'projects'      => array_values( (array) get_option( 'vpdl_web_projects_list', array() ) ),
+		'stats'         => (array) get_option( 'vpdl_web_proj_stats', array() ),
+		'gallery'       => (array) get_option( 'vpdl_web_proj_gallery', array() ),
+		'hubs'          => (array) get_option( 'vpdl_web_proj_hubs', array() ),
+		'hero_kicker'   => get_option( 'vpdl_web_proj_hero_kicker', '' ),
+		'hero_title'    => get_option( 'vpdl_web_proj_hero_title', '' ),
+		'hero_lead'     => get_option( 'vpdl_web_proj_hero_lead', '' ),
+		'map_embed_url' => get_option( 'vpdl_web_proj_map_embed_url', '' ),
+	);
+}
+
+/**
+ * Fetch Services bundle (services, tariffs, faqs, settings) from Pulse API with local fallback.
+ *
+ * @return array
+ */
+function vpdl_get_services_bundle() {
+	if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
+		$remote = planning_vpdl_fetch_pulse_data(
+			'/pulse-data',
+			array(
+				'resource' => 'services',
+				'limit'    => 100,
+			),
+			300
+		);
+
+		if ( ! is_wp_error( $remote ) && is_array( $remote ) ) {
+			return isset( $remote['services_data'] ) && is_array( $remote['services_data'] )
+				? $remote['services_data']
+				: $remote;
+		}
+	}
+
+	return array(
+		'services'      => array_values( (array) get_option( 'vpdl_web_services_list', array() ) ),
+		'tariffs'       => (array) get_option( 'vpdl_web_srv_tariffs', array() ),
+		'faqs'          => (array) get_option( 'vpdl_web_srv_faqs', array() ),
+		'hero_tag'      => get_option( 'vpdl_web_srv_hero_tag', '' ),
+		'hero_title'    => get_option( 'vpdl_web_srv_hero_title', '' ),
+		'hero_lead'     => get_option( 'vpdl_web_srv_hero_lead', '' ),
+		'phone_display' => get_option( 'vpdl_web_srv_phone_display', '' ),
+		'phone_link'    => get_option( 'vpdl_web_srv_phone_link', '' ),
+		'hours'         => get_option( 'vpdl_web_srv_hours', '' ),
+	);
+}
+
 $vpdl_theme_settings_file = get_template_directory() . '/inc/theme-settings.php';
 if ( file_exists( $vpdl_theme_settings_file ) ) {
 	require_once $vpdl_theme_settings_file;

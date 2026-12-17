@@ -3,7 +3,7 @@
  * Template Name: Careers
  * Template Post Type: page
  *
- * Dynamic Careers & Practice Opportunities: VPDL.
+ * Dynamic Careers & Practice Opportunities: VPDL (Pulse API + Local Fallback).
  *
  * @package VPDL_Theme
  */
@@ -13,7 +13,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $vpdl_apply_url = home_url( '/career-single' );
-$vpdl_careers   = function_exists( 'vpdl_get_all_careers' ) ? vpdl_get_all_careers() : array();
+$vpdl_careers   = array();
+
+// 1. Primary: Fetch from Pulse plugin REST API via existing bridge in functions.php.
+if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
+	$remote = planning_vpdl_fetch_pulse_data(
+		'/pulse-data',
+		array(
+			'resource' => 'careers',
+			'limit'    => 100,
+		),
+		300 // Cache for 5 minutes.
+	);
+
+	if ( ! is_wp_error( $remote ) && is_array( $remote ) ) {
+		if ( isset( $remote['careers'] ) && is_array( $remote['careers'] ) ) {
+			$vpdl_careers = $remote['careers'];
+		} elseif ( isset( $remote['items'] ) && is_array( $remote['items'] ) ) {
+			$vpdl_careers = $remote['items'];
+		}
+	}
+}
+
+// 2. Fallback: Existing theme helper if present.
+if ( empty( $vpdl_careers ) && function_exists( 'vpdl_get_all_careers' ) ) {
+	$local_helper = vpdl_get_all_careers();
+	if ( is_array( $local_helper ) && ! empty( $local_helper ) ) {
+		$vpdl_careers = $local_helper;
+	}
+}
+
+// 3. Fallback: Local option saved by views/website/page-careers.php.
+if ( empty( $vpdl_careers ) ) {
+	$local_opt = get_option( 'vpdl_web_careers_list', array() );
+	if ( is_array( $local_opt ) && ! empty( $local_opt ) ) {
+		$vpdl_careers = array_values( $local_opt );
+	}
+}
 
 $vpdl_job_postings_graph = array(
 	array(
