@@ -1,9 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
   'use strict';
 
-  // =========================================================
-  // 1. HEADER ELEVATION & SCROLL OFFSET
-  // =========================================================
+  // Header scroll class toggle.
   const vpdlMasterHeader = document.getElementById('vpdlSiteHeaderMaster');
   const vpdlScrollThreshold = 38;
 
@@ -19,9 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('scroll', vpdlOnScroll, { passive: true });
   vpdlOnScroll();
 
-  // =========================================================
-  // 2. MOBILE DRAWER CONTROLS
-  // =========================================================
+  // Mobile drawer controls.
   const vpdlOpenBtn = document.getElementById('vpdlMobileMenuOpen');
   const vpdlCloseBtn = document.getElementById('vpdlMobileMenuClose');
   const vpdlDrawer = document.getElementById('vpdlMobileDrawer');
@@ -66,9 +62,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // =========================================================
-  // 3. HOMEPAGE: TESTIMONIAL SLIDER
-  // =========================================================
+  // Homepage testimonial slider.
   const vpdlTrack = document.getElementById('vpdlTestimonialTrack');
   const vpdlSlides = vpdlTrack ? vpdlTrack.querySelectorAll('.vpdl-testimonial-slide') : [];
   const vpdlDots = document.querySelectorAll('.vpdl-slider-dot');
@@ -98,9 +92,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // =========================================================
-  // 4. HOMEPAGE: FAQ ACCORDION
-  // =========================================================
+  // Homepage FAQ accordion.
   const vpdlFaqUnits = document.querySelectorAll('.vpdl-faq-unit');
   vpdlFaqUnits.forEach(function(unit) {
     const btn = unit.querySelector('button');
@@ -119,14 +111,12 @@ document.addEventListener('DOMContentLoaded', function() {
       if (!isOpen) {
         unit.classList.add('vpdl-is-open');
         btn.setAttribute('aria-expanded', 'true');
-        if (content) content.style.maxHeight = content.scrollHeight + 30 + 'px';
+        if (content) content.style.maxHeight = (content.scrollHeight + 30) + 'px';
       }
     });
   });
 
-  // =========================================================
-  // 5. HOMEPAGE: CONSULTATION INTAKE FORM
-  // =========================================================
+  // Homepage consultation intake form.
   const vpdlIntakeForm = document.getElementById('vpdlProjectIntakeForm');
   if (vpdlIntakeForm) {
     vpdlIntakeForm.addEventListener('submit', function(e) {
@@ -165,15 +155,32 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // =========================================================
-  // 6. HOMEPAGE: VIDEO DROPZONE & APPRAISAL FORM
-  // =========================================================
+  // Homepage video dropzone and appraisal form.
   const vpdlDropzone = document.getElementById('vpdlVideoDropzone');
   const vpdlFileInput = document.getElementById('vpdlSiteVideoFile');
   const vpdlDropzoneContent = document.getElementById('vpdlDropzoneContent');
   const vpdlSelectedChip = document.getElementById('vpdlDropzoneSelectedChip');
   const vpdlSelectedFileName = document.getElementById('vpdlSelectedVideoName');
   const vpdlRemoveFileBtn = document.getElementById('vpdlRemoveVideoFileBtn');
+
+  function vpdlUpdateFileState(file) {
+    if (!file || !vpdlFileInput) return;
+    const maxBytes = 100 * 1024 * 1024;
+    const vStatus = document.getElementById('vpdlVideoSuccessMessage');
+    if (file.size > maxBytes) {
+      vpdlFileInput.value = '';
+      if (vStatus) {
+        vStatus.classList.remove('vpdl-is-hidden');
+        vStatus.classList.add('vpdl-is-error');
+        vStatus.innerText = 'Selected file exceeds the 100MB limit. Please compress the video or use Option B (cloud link).';
+      }
+      return;
+    }
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+    if (vpdlSelectedFileName) vpdlSelectedFileName.innerText = file.name + ' (' + sizeMb + ' MB)';
+    if (vpdlDropzoneContent) vpdlDropzoneContent.classList.add('vpdl-is-hidden');
+    if (vpdlSelectedChip) vpdlSelectedChip.classList.remove('vpdl-is-hidden');
+  }
 
   if (vpdlDropzone && vpdlFileInput) {
     vpdlDropzone.addEventListener('click', function(e) {
@@ -210,25 +217,6 @@ document.addEventListener('DOMContentLoaded', function() {
         vpdlUpdateFileState(vpdlFileInput.files[0]);
       }
     });
-
-    function vpdlUpdateFileState(file) {
-      if (!file) return;
-      const maxBytes = 100 * 1024 * 1024;
-      const vStatus = document.getElementById('vpdlVideoSuccessMessage');
-      if (file.size > maxBytes) {
-        vpdlFileInput.value = '';
-        if (vStatus) {
-          vStatus.classList.remove('vpdl-is-hidden');
-          vStatus.classList.add('vpdl-is-error');
-          vStatus.innerText = 'Selected file exceeds the 100MB limit. Please compress the video or use Option B (cloud link).';
-        }
-        return;
-      }
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-      if (vpdlSelectedFileName) vpdlSelectedFileName.innerText = file.name + ' (' + sizeMb + ' MB)';
-      if (vpdlDropzoneContent) vpdlDropzoneContent.classList.add('vpdl-is-hidden');
-      if (vpdlSelectedChip) vpdlSelectedChip.classList.remove('vpdl-is-hidden');
-    }
 
     if (vpdlRemoveFileBtn) {
       vpdlRemoveFileBtn.addEventListener('click', function(e) {
@@ -293,38 +281,36 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // =========================================================
-  // 7. SERVICES PAGE VERTICAL TAB & HASH SYNC ENGINE
-  // =========================================================
+  // Services page vertical tabs and hash sync.
   const vpdlVtabBtns = document.querySelectorAll('.vpdl-vtab-btn');
   const vpdlTabPanels = document.querySelectorAll('.vpdl-tab-panel');
 
-  if (vpdlVtabBtns.length > 0 && vpdlTabPanels.length > 0) {
-    function vpdlActivateServiceTab(tabKey) {
-      if (!tabKey) return;
+  function vpdlActivateServiceTab(tabKey) {
+    if (!tabKey) return;
 
-      const targetBtn = document.querySelector('.vpdl-vtab-btn[data-tab="' + tabKey + '"]');
-      const targetPanel = document.getElementById('vpdlPanel-' + tabKey);
+    const targetBtn = document.querySelector('.vpdl-vtab-btn[data-tab="' + tabKey + '"]');
+    const targetPanel = document.getElementById('vpdlPanel-' + tabKey);
 
-      if (targetBtn && targetPanel) {
-        vpdlVtabBtns.forEach(function(b) {
-          b.classList.remove('vpdl-is-active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        vpdlTabPanels.forEach(function(p) {
-          p.classList.remove('vpdl-is-active');
-        });
+    if (targetBtn && targetPanel) {
+      vpdlVtabBtns.forEach(function(b) {
+        b.classList.remove('vpdl-is-active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      vpdlTabPanels.forEach(function(p) {
+        p.classList.remove('vpdl-is-active');
+      });
 
-        targetBtn.classList.add('vpdl-is-active');
-        targetBtn.setAttribute('aria-selected', 'true');
-        targetPanel.classList.add('vpdl-is-active');
+      targetBtn.classList.add('vpdl-is-active');
+      targetBtn.setAttribute('aria-selected', 'true');
+      targetPanel.classList.add('vpdl-is-active');
 
-        if (window.innerWidth <= 900) {
-          targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+      if (window.innerWidth <= 900) {
+        targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
+  }
 
+  if (vpdlVtabBtns.length > 0 && vpdlTabPanels.length > 0) {
     vpdlVtabBtns.forEach(function(btn) {
       btn.addEventListener('click', function() {
         const tabKey = this.getAttribute('data-tab');
@@ -341,9 +327,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // =========================================================
-  // 8. STAGGERED SCROLL REVEAL OBSERVER (GLOBAL & ABOUT PAGE)
-  // =========================================================
+  // Scroll reveal observer.
   const vpdlRevealTargets = document.querySelectorAll('[data-reveal]');
 
   if (vpdlRevealTargets.length > 0) {
@@ -352,14 +336,12 @@ document.addEventListener('DOMContentLoaded', function() {
         entries.forEach(function(entry) {
           if (entry.isIntersecting) {
             const target = entry.target;
-
             const children = target.querySelectorAll('.vpdl-phil-card, .vpdl-leader-card, .vpdl-timeline-item');
             if (children.length > 0) {
               children.forEach(function(child, index) {
                 child.style.transitionDelay = (index * 0.075) + 's';
               });
             }
-
             target.classList.add('vpdl-is-visible');
             revealObserver.unobserve(target);
           }
@@ -379,9 +361,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // =========================================================
-  // 9. IN-PAGE SCROLLSPY FOR GUIDELINES SUBNAV (RESOURCES PAGE)
-  // =========================================================
+  // Resources page scrollspy for subnav chips.
   const vpdlGuidelineSections = document.querySelectorAll('.vpdl-guideline-block');
   const vpdlSubnavChips = document.querySelectorAll('.vpdl-subnav-chip');
 
@@ -407,9 +387,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }, { passive: true });
   }
 
-  // =========================================================
-  // 10. SINGLE CAREER APPLICATION MODAL CONTROLLER
-  // =========================================================
+  // Single career application modal.
   const vpdlCareerModal = document.getElementById('vpdlApplyModal');
   const vpdlOpenCareerModalBtns = document.querySelectorAll('.vpdl-open-apply-modal-btn');
   const vpdlCloseCareerModalBtn = document.getElementById('vpdlCloseApplyModal');
@@ -417,6 +395,13 @@ document.addEventListener('DOMContentLoaded', function() {
   const vpdlCareerAlertBox = document.getElementById('vpdlModalSuccessAlert');
   const vpdlCareerSubmitBtn = document.getElementById('vpdlBtnSubmitModal');
   const vpdlCareerSubmitText = document.getElementById('vpdlBtnModalText');
+
+  function vpdlCloseCareerModal() {
+    if (!vpdlCareerModal) return;
+    vpdlCareerModal.classList.remove('vpdl-is-open');
+    vpdlCareerModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
 
   if (vpdlCareerModal) {
     vpdlOpenCareerModalBtns.forEach(function(btn) {
@@ -429,13 +414,9 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     });
 
-    function vpdlCloseCareerModal() {
-      vpdlCareerModal.classList.remove('vpdl-is-open');
-      vpdlCareerModal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+    if (vpdlCloseCareerModalBtn) {
+      vpdlCloseCareerModalBtn.addEventListener('click', vpdlCloseCareerModal);
     }
-
-    if (vpdlCloseCareerModalBtn) vpdlCloseCareerModalBtn.addEventListener('click', vpdlCloseCareerModal);
 
     vpdlCareerModal.addEventListener('click', function(e) {
       if (e.target === vpdlCareerModal) vpdlCloseCareerModal();
@@ -483,9 +464,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // =========================================================
-  // 11. REAL-TIME 60-SECOND TARIFF ENGINE (QUOTE CALCULATOR)
-  // =========================================================
+  // Quote calculator engine.
   const vpdlCalcWrapper = document.querySelector('.vpdl-calculator-page-wrapper');
 
   if (vpdlCalcWrapper) {
@@ -582,7 +561,7 @@ document.addEventListener('DOMContentLoaded', function() {
       updateSliderTrack(area);
 
       const scaleMultiplier = area > 45 ? 1 + ((area - 45) / 190) : 1.0;
-      const t = tariffs[selectedTyp];
+      const t = tariffs[selectedTyp] || tariffs.extension;
 
       const feePlanning     = Math.round((t.planning * scaleMultiplier) / 25) * 25;
       const feeArchitecture = Math.round((t.architecture * scaleMultiplier) / 25) * 25;
@@ -742,9 +721,7 @@ document.addEventListener('DOMContentLoaded', function() {
     recalculateFees();
   }
 
-  // =========================================================
-  // 12. PROJECTS FILTER, REGIONAL MAP SWITCHER & LIGHTBOX
-  // =========================================================
+  // Projects category filter.
   const vpdlProjectFilterBtns = document.querySelectorAll('.vpdl-filter-btn');
   const vpdlProjectCards      = document.querySelectorAll('.vpdl-project-card');
 
@@ -771,7 +748,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Regional Project Management Google Map Switcher
+  // Regional map hub switcher.
   const vpdlHubItems  = document.querySelectorAll('.vpdl-hub-item');
   const vpdlMapIframe = document.getElementById('vpdlRegionalMapIframe');
 
@@ -796,7 +773,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Fullscreen Lightbox Controls
+  // Projects gallery lightbox.
   const vpdlGalleryItems     = document.querySelectorAll('.vpdl-gallery-item');
   const vpdlLightboxModal    = document.getElementById('vpdlGalleryLightbox');
   const vpdlLightboxImage    = document.getElementById('vpdlLightboxImage');
@@ -804,12 +781,13 @@ document.addEventListener('DOMContentLoaded', function() {
   const vpdlLightboxDesc     = document.getElementById('vpdlLightboxDesc');
   const vpdlCloseLightboxBtn = document.getElementById('vpdlCloseGalleryLightboxBtn');
 
-  if (vpdlLightboxModal && vpdlGalleryItems.length > 0) {
-    function vpdlCloseGalleryLightbox() {
-      vpdlLightboxModal.classList.remove('vpdl-is-open');
-      document.body.style.overflow = '';
-    }
+  function vpdlCloseGalleryLightbox() {
+    if (!vpdlLightboxModal) return;
+    vpdlLightboxModal.classList.remove('vpdl-is-open');
+    document.body.style.overflow = '';
+  }
 
+  if (vpdlLightboxModal && vpdlGalleryItems.length > 0) {
     vpdlGalleryItems.forEach(function(item) {
       item.addEventListener('click', function() {
         const src   = this.getAttribute('data-lightbox-src');
@@ -842,4 +820,50 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
   }
+
+  // Active menu link highlight (desktop, mobile, and hash links).
+  const vpdlMenuLinks = document.querySelectorAll('.nav-link, .vpdl-mobile-link, .vpdl-mobile-menu-list a');
+
+  function vpdlNormalizePath(url) {
+    try {
+      const parsed = new URL(url, window.location.origin);
+      const cleanPath = parsed.pathname.replace(/\/+$/, '');
+      return cleanPath === '' ? '/' : cleanPath;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function vpdlHighlightActiveMenu() {
+    if (vpdlMenuLinks.length === 0) return;
+
+    const currentPath = vpdlNormalizePath(window.location.href);
+    const currentHash = window.location.hash || '';
+
+    vpdlMenuLinks.forEach(function(link) {
+      const rawHref = link.getAttribute('href');
+      if (!rawHref || rawHref === '#') return;
+
+      const linkPath = vpdlNormalizePath(link.href);
+      const linkHash = link.hash || '';
+
+      const isPathMatch = linkPath === currentPath;
+      const isHashMatch = linkHash ? (linkHash === currentHash) : (currentHash === '' || linkPath !== '/services');
+
+      const parentLi = link.closest('li');
+
+      if (isPathMatch && isHashMatch) {
+        link.classList.add('vpdl-is-active');
+        link.setAttribute('aria-current', 'page');
+        if (parentLi) parentLi.classList.add('current-menu-item');
+      } else {
+        link.classList.remove('vpdl-is-active');
+        link.removeAttribute('aria-current');
+        if (parentLi && linkHash) parentLi.classList.remove('current-menu-item');
+      }
+    });
+  }
+
+  vpdlHighlightActiveMenu();
+  window.addEventListener('hashchange', vpdlHighlightActiveMenu);
 });
