@@ -1,19 +1,13 @@
 <?php
-/**
- * Template Name: Services
- * Template Post Type: page
- *
- * Multidisciplinary Practice Disciplines Encyclopedia (100% Dynamic + Pulse API Sync).
- * Practice: Volume Planning and Developments Ltd (VPDL).
- *
- * @package VPDL_Theme
- */
+// Services page template for VPDL.
+// Template Name: Services
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-// 1. Fetch remote Services bundle from Pulse API (with caching).
+// Fetch services from Pulse API.
 $vpdl_remote_services_data = array();
 if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 	$remote = planning_vpdl_fetch_pulse_data(
@@ -46,17 +40,17 @@ $vpdl_srv_opt = static function ( $key, $default = '' ) use ( $vpdl_remote_servi
 	return $default;
 };
 
-// Dynamic Hero & Contact Desk.
-$hero_tag           = $vpdl_srv_opt( 'hero_tag', 'Chartered Multidisciplinary Practice' );
+// Hero and contact details.
+$hero_tag           = $vpdl_srv_opt( 'hero_tag', 'Multidisciplinary Practice' );
 $hero_title         = $vpdl_srv_opt( 'hero_title', 'INTEGRATED EXPERTISE. <span class="vpdl-highlight-brand">ENGINEERED CERTAINTY.</span>' );
-$hero_lead          = $vpdl_srv_opt( 'hero_lead', 'Eliminating the friction between conceptual design, statutory planning permissions, Eurocode structural calculations, and live site management. Explore our operational disciplines below.' );
-$vpdl_phone_display = $vpdl_srv_opt( 'phone_display', '+44 (0) 3333 44 5807' );
-$vpdl_phone_link    = $vpdl_srv_opt( 'phone_link', 'tel:+443333445807' );
+$hero_lead          = $vpdl_srv_opt( 'hero_lead', 'Reducing friction between conceptual design, statutory planning permissions, Eurocode structural calculations, and live site management. Explore our operational disciplines below.' );
+$vpdl_phone_display = $vpdl_srv_opt( 'phone_display', '+44 7806 990035' );
+$vpdl_wa_link       = $vpdl_srv_opt( 'phone_link', 'https://wa.me/447806990035' );
 $vpdl_hours         = $vpdl_srv_opt( 'hours', 'Mon–Fri: 08:30 – 17:30 GMT' );
 $vpdl_calc_base_url = home_url( '/quote-calculator' );
 $vpdl_consult_url   = home_url( '/consultation' );
 
-// 2. Dynamic Services List (with original 6 units as fallback).
+// Services list.
 $services_list = array();
 if ( ! empty( $vpdl_remote_services_data['services'] ) && is_array( $vpdl_remote_services_data['services'] ) ) {
 	$services_list = array_values( $vpdl_remote_services_data['services'] );
@@ -76,7 +70,7 @@ if ( empty( $services_list ) ) {
 			'nav_subtitle'  => 'LPA Submissions & Prior Approval',
 			'kicker'        => 'Stage 01 · Statutory Compliance & Strategic Feasibility',
 			'title'         => 'Town Planning & Development Management',
-			'lead_text'     => 'Navigating complex planning frameworks across South Wales, Bristol, Northern England, and Greater London. We de-risk land acquisitions, resolve local development plan (LDP) policies, and secure viable statutory approvals without speculative delays.',
+			'lead_text'     => 'Navigating complex planning frameworks across South Wales, Bristol, Northern England, and Greater London. We de-risk land acquisitions, resolve local development plan (LDP) policies, and support viable statutory approvals without speculative delays.',
 			'deliverables'  => array(
 				'Permitted Development & Prior Approval: Class MA commercial-to-residential conversions, Class E alterations, Class Q agricultural conversions, residential larger home rear extensions, and Lawful Development Certificates (LDC).',
 				'Full Planning Applications: Comprehensive architectural submission packages, Design and Access Statements (DAS), Heritage Impact Assessments, Flood Consequence Assessments (FCA / TAN 15), and Ecology appraisals.',
@@ -154,7 +148,7 @@ if ( empty( $services_list ) ) {
 			'number'        => '03',
 			'nav_title'     => 'Structural Engineering',
 			'nav_subtitle'  => 'Eurocode Steel, Concrete & Timber',
-			'kicker'        => 'Stage 03 · Chartered Engineering & Eurocode Rigour',
+			'kicker'        => 'Stage 03 · Engineering & Eurocode Rigour',
 			'title'         => 'Structural Calculations & Design',
 			'lead_text'     => 'Over 25 years of principal engineering experience across domestic alterations, commercial frame extensions, and heavy civil substructures. Complete calculation books ready for Building Control plan approval.',
 			'deliverables'  => array(
@@ -192,7 +186,7 @@ if ( empty( $services_list ) ) {
 	);
 }
 
-// 3. Dynamic Tariff Matrix Repeater.
+// Tariff table items.
 $tariffs_list = array();
 if ( ! empty( $vpdl_remote_services_data['tariffs'] ) && is_array( $vpdl_remote_services_data['tariffs'] ) ) {
 	$tariffs_list = $vpdl_remote_services_data['tariffs'];
@@ -204,16 +198,16 @@ if ( ! empty( $vpdl_remote_services_data['tariffs'] ) && is_array( $vpdl_remote_
 }
 if ( empty( $tariffs_list ) ) {
 	$tariffs_list = array(
-		array( 'name' => 'Structural Calculations', 'deliverable' => 'Individual beam/bearing or single wall removal', 'turnaround' => '3–5 Business Days', 'fee' => 'From £295 + VAT' ),
-		array( 'name' => 'Full House Extension Engineering', 'deliverable' => 'Foundations, goalposts, steels, padstones, roof trimmers', 'turnaround' => '5–10 Business Days', 'fee' => 'From £650 + VAT' ),
-		array( 'name' => 'Planning Submissions (Householder)', 'deliverable' => 'Full 2D CAD existing/proposed, DAS, location plans, LPA management', 'turnaround' => '2–3 Weeks', 'fee' => 'From £850 + VAT' ),
-		array( 'name' => 'Class MA Prior Approval', 'deliverable' => 'Prior approval pack, transport statements, daylight checks', 'turnaround' => '3–4 Weeks', 'fee' => 'From £1,950 + VAT' ),
-		array( 'name' => 'Party Wall Award (Single Wall)', 'deliverable' => 'Statutory notices, photographic schedule of condition, legal award', 'turnaround' => '2–4 Weeks', 'fee' => 'From £750 + VAT' ),
-		array( 'name' => 'Combined Extension Package', 'deliverable' => 'Planning + Architectural BIM + Full Structural Engineering', 'turnaround' => '4–6 Weeks Complete', 'fee' => 'From £1,750 + VAT (Save up to 25%)' ),
+		array( 'name' => 'Structural Calculations', 'deliverable' => 'Individual beam/bearing or single wall removal', 'turnaround' => '3–5 Business Days', 'fee' => 'From £295 (No VAT)' ),
+		array( 'name' => 'Full House Extension Engineering', 'deliverable' => 'Foundations, goalposts, steels, padstones, roof trimmers', 'turnaround' => '5–10 Business Days', 'fee' => 'From £650 (No VAT)' ),
+		array( 'name' => 'Planning Submissions (Householder)', 'deliverable' => 'Full 2D CAD existing/proposed, DAS, location plans, LPA management', 'turnaround' => '2–3 Weeks', 'fee' => 'From £850 (No VAT)' ),
+		array( 'name' => 'Class MA Prior Approval', 'deliverable' => 'Prior approval pack, transport statements, daylight checks', 'turnaround' => '3–4 Weeks', 'fee' => 'From £1,950 (No VAT)' ),
+		array( 'name' => 'Party Wall Award (Single Wall)', 'deliverable' => 'Statutory notices, photographic schedule of condition, legal award', 'turnaround' => '2–4 Weeks', 'fee' => 'From £750 (No VAT)' ),
+		array( 'name' => 'Combined Extension Package', 'deliverable' => 'Planning + Architectural BIM + Full Structural Engineering', 'turnaround' => '4–6 Weeks Complete', 'fee' => 'From £1,750 (No VAT, Save up to 25%)' ),
 	);
 }
 
-// 4. Dynamic FAQs Repeater.
+// FAQ items.
 $faqs_list = array();
 if ( ! empty( $vpdl_remote_services_data['faqs'] ) && is_array( $vpdl_remote_services_data['faqs'] ) ) {
 	$faqs_list = $vpdl_remote_services_data['faqs'];
@@ -225,13 +219,14 @@ if ( ! empty( $vpdl_remote_services_data['faqs'] ) && is_array( $vpdl_remote_ser
 }
 if ( empty( $faqs_list ) ) {
 	$faqs_list = array(
-		array( 'q' => 'Why should I bundle planning, architecture, and structural engineering under one practice?', 'a' => 'Traditional property projects hire separate architects and independent structural engineers, which often creates communication gaps and redesign delays. At VPDL, architects design alongside chartered structural engineers under one roof, streamlining Building Control clearance and saving up to 25% on combined consultant fees.' ),
+		array( 'q' => 'Why should I bundle planning, architecture, and structural engineering under one practice?', 'a' => 'Traditional property projects hire separate architects and independent structural engineers, which often creates communication gaps and redesign delays. At VPDL, architects design alongside structural engineers under one roof, streamlining Building Control clearance and saving up to 25% on combined consultant fees.' ),
 		array( 'q' => 'How quickly can I get structural calculations for a load-bearing wall or extension?', 'a' => 'Standard turnaround for domestic alterations is typically 5 to 10 business days, including a full calculation booklet and dimensioned connection details.' ),
+		array( 'q' => 'Do you charge VAT?', 'a' => 'No. VPDL does not charge VAT to clients. Any VAT figures shown in estimates are included strictly for client budgeting purposes.' ),
 		array( 'q' => 'Do I need planning permission or can I use Permitted Development Rights?', 'a' => 'Many residential extensions, loft conversions, and commercial Class MA conversions fall under Permitted Development rights, though securing a Lawful Development Certificate (LDC) or Prior Approval is recommended to legally verify compliance.' ),
 	);
 }
 
-// Build Dynamic Schema.org JSON-LD.
+// Build schema data.
 $schema_offers = array();
 foreach ( $services_list as $s_row ) {
 	$schema_offers[] = array(
@@ -270,7 +265,7 @@ $vpdl_services_schema = array(
 			'@type'           => 'Service',
 			'@id'             => home_url( '/services#catalog' ),
 			'name'            => __( 'VPDL Multidisciplinary Planning, Architecture & Structural Engineering Services', 'vpdl-theme' ),
-			'provider'        => array( '@type' => 'ProfessionalService', 'name' => 'Volume Planning and Developments Limited', 'url' => home_url( '/' ) ),
+			'provider'        => array( '@type' => 'ProfessionalService', 'name' => 'VPDL', 'url' => home_url( '/' ) ),
 			'hasOfferCatalog' => array( '@type' => 'OfferCatalog', 'name' => __( 'Practice Disciplines', 'vpdl-theme' ), 'itemListElement' => $schema_offers ),
 		),
 		array(
@@ -284,14 +279,14 @@ $vpdl_services_schema = array(
 get_header();
 ?>
 
-<!-- Schema.org JSON-LD Structured Data: Service Catalog + FAQPage + BreadcrumbList -->
+<!-- Schema data -->
 <script type="application/ld+json">
 <?php echo wp_json_encode( $vpdl_services_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
 </script>
 
 <main id="vpdl-primary" class="vpdl-services-page-wrapper">
 
-	<!-- 1. BREADCRUMB & HERO BACKDROP -->
+	<!-- Hero backdrop -->
 	<div class="vpdl-services-top-backdrop">
 		<div class="vpdl-breadcrumb-section">
 			<div class="vpdl-container vpdl-breadcrumb-container">
@@ -318,12 +313,12 @@ get_header();
 		</section>
 	</div>
 
-	<!-- 2. VERTICAL TWO-COLUMN DESK -->
+	<!-- Services desk -->
 	<section class="vpdl-services-desk-section" id="vpdl-services-desk">
 		<div class="vpdl-container">
 			<div class="vpdl-services-desk-grid">
 
-				<!-- LEFT SIDEBAR -->
+				<!-- Sidebar -->
 				<aside class="vpdl-services-sidebar-col" id="vpdl-services-sidebar">
 					<div class="vpdl-services-sidebar-sticky">
 						<div class="vpdl-sidebar-desk-header">
@@ -350,13 +345,13 @@ get_header();
 						<div class="vpdl-sidebar-help-box">
 							<small><?php esc_html_e( 'Need multi-stage packaging?', 'vpdl-theme' ); ?></small>
 							<strong><?php esc_html_e( 'Direct Engineering Desk', 'vpdl-theme' ); ?></strong>
-							<a href="<?php echo esc_url( $vpdl_phone_link ); ?>"><?php echo esc_html( $vpdl_phone_display ); ?></a>
+							<a href="<?php echo esc_url( $vpdl_wa_link ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $vpdl_phone_display ); ?></a>
 							<span class="vpdl-operating-hours"><?php echo esc_html( $vpdl_hours ); ?></span>
 						</div>
 					</div>
 				</aside>
 
-				<!-- RIGHT COLUMN -->
+				<!-- Content panels -->
 				<div class="vpdl-services-content-col" id="vpdl-services-content">
 					<div class="vpdl-tab-content-area">
 						<?php foreach ( $services_list as $idx => $srv ) : ?>
@@ -488,13 +483,13 @@ get_header();
 		</div>
 	</section>
 
-	<!-- 3. TARIFF MATRIX -->
+	<!-- Fee table -->
 	<section class="vpdl-services-tariffs-zone" id="vpdl-services-tariffs">
 		<div class="vpdl-container">
 			<div class="vpdl-section-head-centered" data-reveal>
 				<div class="vpdl-mono-tag"><?php esc_html_e( 'Pricing Transparency', 'vpdl-theme' ); ?></div>
 				<h2><?php echo wp_kses( __( 'INDICATIVE PROFESSIONAL <span class="vpdl-text-brand-red">FEES &amp; TIMEFRAMES.</span>', 'vpdl-theme' ), array( 'span' => array( 'class' => array() ) ) ); ?></h2>
-				<p><?php esc_html_e( 'Transparent fee structures for individual professional disciplines and integrated multi-stage project packages across our regional service hubs.', 'vpdl-theme' ); ?></p>
+				<p><?php esc_html_e( 'Transparent fee structures for individual disciplines and integrated multi-stage project packages across our regional service hubs. VPDL does not charge VAT.', 'vpdl-theme' ); ?></p>
 			</div>
 
 			<div class="vpdl-tariff-matrix-card" data-reveal>
@@ -521,7 +516,7 @@ get_header();
 					</table>
 				</div>
 				<div class="vpdl-tariff-card-foot">
-					<small><?php esc_html_e( '* All fees are indicative and vary by site complexity, boundary conditions, and LPA statutory requirements. Use our 60-second estimator for a tailored quote.', 'vpdl-theme' ); ?></small>
+					<small><?php esc_html_e( '* All fees are indicative and vary by site complexity, boundary conditions, and LPA statutory requirements. VPDL does not charge VAT.', 'vpdl-theme' ); ?></small>
 					<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_base_url ); ?>">
 						<span><?php esc_html_e( 'Calculate Your Project', 'vpdl-theme' ); ?></span>
 						<span class="vpdl-calc-pill-time"><?php esc_html_e( 'Live', 'vpdl-theme' ); ?></span>
@@ -532,7 +527,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- 4. FAQ SECTION -->
+	<!-- FAQ section -->
 	<section class="vpdl-services-faq-section" id="vpdl-services-faq">
 		<div class="vpdl-container">
 			<div class="vpdl-section-head-centered" data-reveal>
@@ -552,7 +547,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- 5. INTER-SECTION CTA BANNER -->
+	<!-- Bottom CTA banner -->
 	<section class="vpdl-inter-section-cta-zone vpdl-services-bottom-cta" id="vpdl-services-bottom-cta">
 		<div class="vpdl-container">
 			<div class="vpdl-inter-cta-banner" data-reveal>
@@ -567,8 +562,8 @@ get_header();
 						<span class="vpdl-calc-pill-time"><?php esc_html_e( 'Free', 'vpdl-theme' ); ?></span>
 						<i aria-hidden="true">↗</i>
 					</a>
-					<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_phone_link ); ?>">
-						<?php printf( esc_html__( 'Call %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) ); ?>
+					<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_wa_link ); ?>" target="_blank" rel="noopener noreferrer">
+						<?php printf( esc_html__( 'WhatsApp %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) ); ?>
 					</a>
 				</div>
 			</div>

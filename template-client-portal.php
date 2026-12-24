@@ -1,14 +1,7 @@
 <?php
-/**
- * Template Name: Client Portal
- * Template Post Type: page
- *
- * All-in-one Frontend Client Portal connected to Pulse CRM/Billing data,
- * with Login, Account Creation, Password Update, Dynamic Invoices & Receipts,
- * SVG Icons, Formatted Invoice Modal, Reliable Print, and Non-Blank Direct PDF Download.
- *
- * @package VPDL_Theme
- */
+// Client Portal page template for VPDL.
+// Template Name: Client Portal
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,13 +17,7 @@ $active_portal_tab = in_array( $raw_portal_tab, array( 'info', 'invoices' ), tru
 $info_tab_url     = add_query_arg( 'portal_tab', 'info', $portal_url );
 $invoices_tab_url = add_query_arg( 'portal_tab', 'invoices', $portal_url );
 
-/**
- * Render clean inline SVG icons for the client portal.
- *
- * @param string $name Icon identifier.
- * @param int    $size Pixel dimension.
- * @return string
- */
+// Inline SVG icon helper.
 $vpdl_portal_svg = static function ( $name, $size = 15 ) {
 	$size = absint( $size );
 	$map  = array(
@@ -56,19 +43,12 @@ $vpdl_portal_svg = static function ( $name, $size = 15 ) {
 	);
 };
 
-/**
- * Resolve dynamic company & remittance settings from Pulse/WP options.
- *
- * @return array
- */
+// Resolve company and bank settings.
 $vpdl_get_dynamic_pulse_settings = static function () {
-	$biz_name = (string) get_option( 'vpdl_business_name', 'VOLUME PLANNING AND DEVELOPMENTS LIMITED' );
-	$tagline  = (string) get_option( 'vpdl_company_tag', 'Offers Project Management, Civil and Structural Engineering, Planning and Survey Services' );
-	$address  = (string) get_option( 'vpdl_address', 'ESL Office 256B, 182-184 High Street North, London, England, E6 2JA' );
-	$phone    = (string) get_option( 'vpdl_phone', '+44 3333 445 807' );
-	$email    = (string) get_option( 'vpdl_email', 'vpdl.uk@gmail.com' );
-	$reg_no   = (string) get_option( 'vpdl_reg_no', '08456916' );
-	$vat_no   = (string) get_option( 'vpdl_vat_number', 'GB 123 4567 89' );
+	$biz_name = (string) get_option( 'vpdl_business_name', 'VPDL' );
+	$tagline  = (string) get_option( 'vpdl_company_tag', 'Registered in England · Planning, Structural Engineering, Architecture & Project Management' );
+	$phone    = (string) get_option( 'vpdl_phone', '+44 7806 990035' );
+	$email    = (string) get_option( 'vpdl_email', 'info@vpdl.co.uk' );
 
 	$logo_url = (string) get_option( 'vpdl_logo_url', '' );
 	if ( '' === $logo_url && function_exists( 'vpdl_get_company_logo_url' ) ) {
@@ -79,13 +59,10 @@ $vpdl_get_dynamic_pulse_settings = static function () {
 	}
 
 	return array(
-		'business_name'    => '' !== $biz_name ? $biz_name : 'VOLUME PLANNING AND DEVELOPMENTS LIMITED',
-		'tagline'          => '' !== $tagline ? $tagline : 'Offers Project Management, Civil and Structural Engineering, Planning and Survey Services',
-		'address'          => '' !== $address ? $address : 'ESL Office 256B, 182-184 High Street North, London, England, E6 2JA',
-		'phone'            => '' !== $phone ? $phone : '+44 3333 445 807',
-		'email'            => '' !== $email ? $email : 'vpdl.uk@gmail.com',
-		'reg_no'           => '' !== $reg_no ? $reg_no : '08456916',
-		'vat_number'       => '' !== $vat_no ? $vat_no : 'GB 123 4567 89',
+		'business_name'    => '' !== $biz_name ? $biz_name : 'VPDL',
+		'tagline'          => '' !== $tagline ? $tagline : 'Registered in England · Planning, Structural Engineering, Architecture & Project Management',
+		'phone'            => '' !== $phone ? $phone : '+44 7806 990035',
+		'email'            => '' !== $email ? $email : 'info@vpdl.co.uk',
 		'logo_url'         => $logo_url,
 		'currency'         => (string) get_option( 'vpdl_currency', '£' ),
 		'bank_name'        => (string) get_option( 'vpdl_bank_name', '' ),
@@ -99,14 +76,7 @@ $vpdl_get_dynamic_pulse_settings = static function () {
 	);
 };
 
-/**
- * Normalize a Pulse invoice record into a clean portal item array.
- *
- * @param array  $inv_data     Raw invoice data from Pulse.
- * @param string $default_curr Fallback currency symbol.
- * @param string $fallback_cli Fallback client name.
- * @return array
- */
+// Normalize invoice row.
 $vpdl_format_pulse_invoice = static function ( array $inv_data, $default_curr, $fallback_cli ) {
 	$decoded_items = array();
 	if ( ! empty( $inv_data['items'] ) && is_array( $inv_data['items'] ) ) {
@@ -219,14 +189,7 @@ $vpdl_format_pulse_invoice = static function ( array $inv_data, $default_curr, $
 	);
 };
 
-/**
- * Load client invoices directly from Pulse DB tables or Pulse REST endpoint.
- *
- * @param WP_User  $user         Current logged-in user.
- * @param string   $default_curr Fallback currency symbol.
- * @param callable $formatter    Row formatter callback.
- * @return array
- */
+// Load client invoices from Pulse DB or REST API.
 $vpdl_load_invoices_from_pulse = static function ( WP_User $user, $default_curr, callable $formatter ) {
 	$fallback_client = $user->display_name ? $user->display_name : $user->user_email;
 	$rows_out        = array();
@@ -357,6 +320,7 @@ $auth_state = array(
 	'active_tab' => ( isset( $_GET['mode'] ) && 'register' === sanitize_key( wp_unslash( $_GET['mode'] ) ) ) ? 'register' : 'login',
 );
 
+// Handle login and registration.
 $vpdl_process_portal_auth = static function ( $action, array $input ) use ( $portal_url ) {
 	if ( 'login' === $action ) {
 		$user_login = isset( $input['log'] ) ? sanitize_text_field( wp_unslash( $input['log'] ) ) : '';
@@ -824,7 +788,6 @@ get_header();
 					<span>
 						<?php
 						printf(
-							/* translators: %s: dynamic business name */
 							esc_html__( '%s · Account & Billing Desk', 'vpdl-theme' ),
 							esc_html( $pulse_cfg['business_name'] )
 						);
@@ -873,7 +836,6 @@ get_header();
 						<p>
 							<?php
 							printf(
-								/* translators: %s: dynamic business name */
 								esc_html__( 'Access your client profile, inspect your live invoices & PDFs, and stay connected with %s.', 'vpdl-theme' ),
 								esc_html( $pulse_cfg['business_name'] )
 							);
@@ -898,8 +860,8 @@ get_header();
 
 					<?php if ( '' !== $pulse_cfg['phone'] ) : ?>
 						<div class="vpdl-portal-aside-foot">
-							<small><?php esc_html_e( 'Direct Practice Desk', 'vpdl-theme' ); ?></small>
-							<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $pulse_cfg['phone'] ) ); ?>">
+							<small><?php esc_html_e( 'WhatsApp Support Desk', 'vpdl-theme' ); ?></small>
+							<a href="https://wa.me/447806990035" target="_blank" rel="noopener noreferrer">
 								<?php echo esc_html( $pulse_cfg['phone'] ); ?>
 							</a>
 						</div>
@@ -1111,7 +1073,6 @@ get_header();
 						<h2>
 							<?php
 							printf(
-								/* translators: %s: user display name or email */
 								esc_html__( 'Welcome back, %s', 'vpdl-theme' ),
 								esc_html( $current_user->display_name ? $current_user->display_name : $current_user->user_email )
 							);
@@ -1310,7 +1271,6 @@ get_header();
 								<span class="vpdl-portal-count-badge">
 									<?php
 									printf(
-										/* translators: %d: number of invoices */
 										esc_html__( '%d Invoices', 'vpdl-theme' ),
 										count( $invoices )
 									);
@@ -1400,7 +1360,7 @@ get_header();
 		<?php endif; ?>
 	</section>
 
-	<!-- CLEAN FORMATTED INVOICE VIEW MODAL -->
+	<!-- Invoice modal -->
 	<div id="vpdlInvoiceModal" class="vpdl-portal-modal-backdrop vpdl-is-hidden" role="dialog" aria-modal="true" aria-labelledby="vpdlModalTitle">
 		<div class="vpdl-portal-modal-box">
 			<div class="vpdl-portal-modal-header">
@@ -1409,20 +1369,17 @@ get_header();
 						<img src="<?php echo esc_url( $pulse_cfg['logo_url'] ); ?>" alt="<?php echo esc_attr( $pulse_cfg['business_name'] ); ?>" class="vpdl-portal-modal-logo" loading="lazy" decoding="async">
 					<?php endif; ?>
 					<div>
-						<div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:#0284c7;">
+						<div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:#0284c7;">
 							<?php echo esc_html( $pulse_cfg['business_name'] ); ?>
 						</div>
 						<div style="font-size:11px;color:#475569;margin-top:2px;">
 							<?php echo esc_html( $pulse_cfg['tagline'] ); ?>
 						</div>
 						<div style="font-size:11px;color:#64748b;margin-top:2px;">
-							<?php echo esc_html( $pulse_cfg['address'] ); ?>
-						</div>
-						<div style="font-size:11px;color:#64748b;margin-top:2px;">
-							<?php echo esc_html( 'Tel: ' . $pulse_cfg['phone'] . ' • ' . $pulse_cfg['email'] ); ?>
+							<?php echo esc_html( 'WhatsApp: ' . $pulse_cfg['phone'] . ' • ' . $pulse_cfg['email'] ); ?>
 						</div>
 						<div style="font-size:11px;color:#475569;margin-top:2px;">
-							<?php echo esc_html( 'Company Reg: ' . $pulse_cfg['reg_no'] . ' • VAT No: ' . $pulse_cfg['vat_number'] ); ?>
+							<?php esc_html_e( 'VPDL does not charge VAT.', 'vpdl-theme' ); ?>
 						</div>
 						<h3 id="vpdlModalTitle" style="margin:8px 0 0 0; font-size:18px; font-weight:800;color:#0f172a;"><?php esc_html_e( 'Invoice Details', 'vpdl-theme' ); ?></h3>
 						<p id="vpdlModalSubtitle" style="margin:3px 0 0 0; font-size:12.5px; color:#64748b;"></p>
@@ -1502,11 +1459,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	var defaultCurr      = '<?php echo esc_js( $pulse_cfg['currency'] ); ?>';
 	var companyName      = '<?php echo esc_js( $pulse_cfg['business_name'] ); ?>';
 	var companyTagline   = '<?php echo esc_js( $pulse_cfg['tagline'] ); ?>';
-	var companyAddress   = '<?php echo esc_js( $pulse_cfg['address'] ); ?>';
 	var companyPhone     = '<?php echo esc_js( $pulse_cfg['phone'] ); ?>';
 	var companyEmail     = '<?php echo esc_js( $pulse_cfg['email'] ); ?>';
-	var companyReg       = '<?php echo esc_js( $pulse_cfg['reg_no'] ); ?>';
-	var companyVat       = '<?php echo esc_js( $pulse_cfg['vat_number'] ); ?>';
 	var bankSummaryText  = '<?php echo esc_js( implode( ' | ', array_filter( array( $pulse_cfg['bank_acc_name'], $pulse_cfg['bank_name'], $pulse_cfg['bank_sort_code'] ? 'Sort: ' . $pulse_cfg['bank_sort_code'] : '', $pulse_cfg['bank_acc_no'] ? 'Acc: ' . $pulse_cfg['bank_acc_no'] : '', $pulse_cfg['bank_iban'] ? 'IBAN: ' . $pulse_cfg['bank_iban'] : '' ) ) ) ); ?>';
 	var loginBtn         = document.getElementById('vpdlShowLoginFormBtn');
 	var registerBtn      = document.getElementById('vpdlShowRegisterFormBtn');
@@ -1772,11 +1726,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		}).join('');
 
 		var sub = Number(data.subtotal || 0);
-		var vat = Number(data.vat_amount || 0);
-		var tot = Number(data.amount_num || (sub + vat));
+		var tot = Number(data.amount_num || sub);
 
-		var contactLine = [companyPhone ? 'Tel: ' + escText(companyPhone) : '', companyEmail ? escText(companyEmail) : ''].filter(Boolean).join(' &bull; ');
-		var regVatLine  = [companyReg ? 'Company Reg: ' + escText(companyReg) : '', companyVat ? 'VAT No: ' + escText(companyVat) : ''].filter(Boolean).join(' &bull; ');
+		var contactLine = [companyPhone ? 'WhatsApp: ' + escText(companyPhone) : '', companyEmail ? escText(companyEmail) : ''].filter(Boolean).join(' &bull; ');
 
 		return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escText(docCode) + '</title>' +
 			'<style>body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;margin:28px;background:#fff;}' +
@@ -1787,11 +1739,10 @@ document.addEventListener('DOMContentLoaded', function () {
 			'.tot{margin-left:auto;max-width:280px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;font-size:13.5px;}' +
 			'.line{display:flex;justify-content:space-between;padding:5px 0;}.grand{border-top:2px solid #0284c7;margin-top:6px;padding-top:8px;font-size:15px;font-weight:800;color:#0284c7;}' +
 			'.bank{margin-top:18px;padding:12px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;font-size:12px;color:#475569;}</style></head><body>' +
-			'<div class="hdr"><div style="max-width:66%;"><div style="font-size:16px;font-weight:800;color:#0f172a;">' + escText(companyName) + '</div>' +
+			'<div class="hdr"><div style="max-width:66%;"><div style="font-size:18px;font-weight:800;color:#0f172a;">' + escText(companyName) + '</div>' +
 			(companyTagline ? '<div style="font-size:11.5px;color:#334155;margin-top:3px;">' + escText(companyTagline) + '</div>' : '') +
-			(companyAddress ? '<div style="font-size:11.5px;color:#64748b;margin-top:3px;">' + escText(companyAddress) + '</div>' : '') +
 			(contactLine ? '<div style="font-size:11.5px;color:#64748b;margin-top:2px;">' + contactLine + '</div>' : '') +
-			(regVatLine ? '<div style="font-size:11.5px;color:#334155;font-weight:600;margin-top:3px;">' + regVatLine + '</div>' : '') +
+			'<div style="font-size:11.5px;color:#334155;font-weight:600;margin-top:3px;">No VAT Charged</div>' +
 			'</div><div style="text-align:right;flex-shrink:0;"><div style="font-size:20px;font-weight:900;color:#0284c7;">' + escText(docLabel) + '</div>' +
 			'<div style="font-family:monospace;font-weight:700;margin-top:4px;">' + escText(docCode) + '</div>' +
 			(data.date ? '<div style="font-size:12px;color:#64748b;">Issued: ' + escText(data.date) + '</div>' : '') +
@@ -1802,7 +1753,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			'<div><strong>Status:</strong> ' + escText(data.status || 'Unpaid') + '</div></div>' +
 			'<table><thead><tr><th>Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
 			'<div class="tot"><div class="line"><span>Subtotal:</span><strong>' + escText(formatDisplayMoney(curr, sub)) + '</strong></div>' +
-			'<div class="line"><span>VAT:</span><strong>' + escText(formatDisplayMoney(curr, vat)) + '</strong></div>' +
+			'<div class="line"><span>VAT:</span><strong>No VAT Charged</strong></div>' +
 			'<div class="line grand"><span>Grand Total:</span><span>' + escText(formatDisplayMoney(curr, tot)) + '</span></div></div>' +
 			(bankSummaryText ? '<div class="bank"><strong>Remittance:</strong> ' + escText(bankSummaryText) + '</div>' : '') +
 			'</body></html>';
@@ -1826,7 +1777,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		var data = inv || {};
 		var baseCode = isReceipt && receiptNum ? receiptNum : (data.number || 'Document');
 		var safeName = String(baseCode).replace(/[^A-Za-z0-9_-]/g, '_') + '.pdf';
-		var docLabel = isReceipt ? 'PAYMENT RECEIPT' : 'VAT INVOICE';
+		var docLabel = isReceipt ? 'PAYMENT RECEIPT' : 'INVOICE';
 
 		var jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
 		if (!jspdfLib) {
@@ -1839,9 +1790,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		var y = 16;
 
 		doc.setFont('helvetica', 'bold');
-		doc.setFontSize(12.5);
+		doc.setFontSize(14);
 		doc.setTextColor(15, 23, 42);
-		doc.text(String(companyName || 'VOLUME PLANNING AND DEVELOPMENTS LIMITED'), 14, y);
+		doc.text(String(companyName || 'VPDL'), 14, y);
 
 		doc.setFontSize(15);
 		doc.setTextColor(2, 132, 199);
@@ -1859,25 +1810,16 @@ document.addEventListener('DOMContentLoaded', function () {
 			y += 2;
 		}
 
-		if (companyAddress) {
-			var addrLines = doc.splitTextToSize(String(companyAddress), 125);
-			doc.text(addrLines, 14, y);
-			y += (addrLines.length * 3.8);
-		}
-
-		var contactStr = [companyPhone ? 'Tel: ' + companyPhone : '', companyEmail || ''].filter(Boolean).join('  |  ');
+		var contactStr = [companyPhone ? 'WhatsApp: ' + companyPhone : '', companyEmail || ''].filter(Boolean).join('  |  ');
 		if (contactStr) {
 			doc.text(contactStr, 14, y);
 			y += 4;
 		}
 
-		var regVatStr = [companyReg ? 'Company Reg: ' + companyReg : '', companyVat ? 'VAT No: ' + companyVat : ''].filter(Boolean).join('  |  ');
-		if (regVatStr) {
-			doc.setFont('helvetica', 'bold');
-			doc.setTextColor(15, 23, 42);
-			doc.text(regVatStr, 14, y);
-			y += 4;
-		}
+		doc.setFont('helvetica', 'bold');
+		doc.setTextColor(15, 23, 42);
+		doc.text('No VAT Charged', 14, y);
+		y += 4;
 
 		doc.setFont('helvetica', 'bold');
 		doc.setFontSize(9.5);
@@ -1962,15 +1904,14 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		var sub = Number(data.subtotal || 0);
-		var vat = Number(data.vat_amount || 0);
-		var tot = Number(data.amount_num || (sub + vat));
+		var tot = Number(data.amount_num || sub);
 
 		doc.setFontSize(10);
 		doc.setFont('helvetica', 'normal');
 		doc.setTextColor(15, 23, 42);
 		doc.text('Subtotal: ' + formatPdfMoney(curr, sub), 196, y, { align: 'right' });
 		y += 6;
-		doc.text('VAT: ' + formatPdfMoney(curr, vat), 196, y, { align: 'right' });
+		doc.text('VAT: No VAT Charged', 196, y, { align: 'right' });
 		y += 7;
 		doc.setFont('helvetica', 'bold');
 		doc.setFontSize(12);
@@ -2025,12 +1966,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		}).join('');
 
 		var sub = Number(inv.subtotal || 0);
-		var vat = Number(inv.vat_amount || 0);
-		var tot = Number(inv.amount_num || (sub + vat));
+		var tot = Number(inv.amount_num || sub);
 
 		modalTotals.innerHTML =
 			'<div class="vpdl-portal-modal-total-line"><span><?php echo esc_js( __( 'Subtotal:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, sub)) + '</strong></div>' +
-			'<div class="vpdl-portal-modal-total-line"><span><?php echo esc_js( __( 'VAT:', 'vpdl-theme' ) ); ?></span><strong style="font-family:monospace;">' + escText(formatDisplayMoney(curr, vat)) + '</strong></div>' +
+			'<div class="vpdl-portal-modal-total-line"><span><?php echo esc_js( __( 'VAT:', 'vpdl-theme' ) ); ?></span><strong><?php echo esc_js( __( 'No VAT Charged', 'vpdl-theme' ) ); ?></strong></div>' +
 			'<div class="vpdl-portal-modal-total-line vpdl-portal-modal-grand"><span><?php echo esc_js( __( 'Grand Total:', 'vpdl-theme' ) ); ?></span><span style="font-family:monospace;">' + escText(formatDisplayMoney(curr, tot)) + '</span></div>';
 
 		modal.classList.remove('vpdl-is-hidden');
@@ -2084,7 +2024,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	if (printBtn) {
 		printBtn.addEventListener('click', function () {
 			if (activeModalInv) {
-				printDocumentNow(activeModalInv.number || 'Invoice', 'VAT INVOICE', activeModalInv);
+				printDocumentNow(activeModalInv.number || 'Invoice', 'INVOICE', activeModalInv);
 			}
 		});
 	}

@@ -1,19 +1,13 @@
 <?php
-/**
- * Template Name: Single Project Case Study
- * Template Post Type: page
- *
- * Technical multidisciplinary presentation featuring Before/After interactive slider,
- * engineering metrics, tabbed scope breakdown, responsive sidebar, and full-screen lightbox.
- *
- * @package VPDL_Theme
- */
+// Single Project Case Study template for VPDL.
+// Template Name: Single Project Case Study
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-// 1. Default Technical Project Registry (Fallback).
+// Default project registry (fallback).
 $default_projects = array(
 	'bentry-road'     => array(
 		'title'         => 'House Extension & Garden Integration',
@@ -36,17 +30,17 @@ $default_projects = array(
 			'planning'     => array(
 				'title'  => 'Statutory Planning & Permitted Development',
 				'points' => array(
-					'Lawful Development Certificate (LDC) application prepared and submitted with zero LPA pushback.',
+					'Lawful Development Certificate (LDC) application prepared and submitted.',
 					'Permitted development rights audited against Article 4 boundary constraints.',
-					'Full party wall notices served under Sections 2 & 6 of the Party Wall etc. Act 1996.',
+					'Party wall notices served under Sections 2 & 6 of the Party Wall etc. Act 1996.',
 				),
 			),
 			'architecture' => array(
 				'title'  => 'Architectural BIM & Spatial Detailing',
 				'points' => array(
-					'High-density 3D Revit digital twin coordinating mechanical ducts with ceiling joist heights.',
+					'3D Revit digital twin coordinating mechanical ducts with ceiling joist heights.',
 					'Sun-path daylight calculations optimizing roof lantern orientation.',
-					'Bespoke flush-threshold detailing ensuring zero trip hazard between living zone and terrace.',
+					'Flush-threshold detailing between living zone and terrace.',
 				),
 			),
 			'structural'   => array(
@@ -93,7 +87,7 @@ $default_projects = array(
 		'after_img'     => 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
 		'summary'       => 'Corporate headquarters overhaul converting cellular partitions into high-density agile zones, board meeting pods, and certified fire escape circulation corridors.',
 		'challenge'     => 'Balancing high-density open-plan layout demands while adhering to travel distance safety regulations under Approved Document B and acoustic separation thresholds.',
-		'solution'      => 'Implemented acoustic glass partitions with structural steel trimmers supporting heavier plant equipment on upper levels, fully administered under JCT Minor Works.',
+		'solution'      => 'Implemented acoustic glass partitions with structural steel trimmers supporting heavier plant equipment on upper levels, administered under JCT Minor Works.',
 		'deliverables'  => array(
 			'planning'     => array(
 				'title'  => 'Statutory Compliance & Building Notice',
@@ -135,12 +129,12 @@ $default_projects = array(
 			),
 		),
 	),
-	'johor-warehouse' => array(
+	'industrial-warehouse' => array(
 		'title'         => 'Major Industrial Logistics Complex',
 		'scheme_type'   => 'Industrial Infrastructure & Civil Design',
-		'location'      => 'Johor, Malaysia',
+		'location'      => 'England, UK',
 		'riba_stage'    => 'RIBA Stages 2–4 · Masterplanning',
-		'lpa'           => 'Regional Development Authority',
+		'lpa'           => 'Local Planning Authority',
 		'duration'      => '28 Weeks',
 		'area_uplift'   => '120,000 sq ft Logistics Capacity',
 		'steel_tonnage' => '140 Tonnes Portal Frame',
@@ -149,14 +143,14 @@ $default_projects = array(
 		'hero_img'      => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1800&q=80',
 		'before_img'    => 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1200&q=80',
 		'after_img'     => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-		'summary'       => 'State-of-the-art 34-meter clear-span portal frame distribution warehouse incorporating high-bay automated racking and dual-storey operational administration suites.',
-		'challenge'     => 'Variable alluvial soil with high water table posing high differential settlement risks under 45 kN/m² dynamic floor loads.',
+		'summary'       => '34-meter clear-span portal frame distribution warehouse incorporating high-bay automated racking and dual-storey operational administration suites.',
+		'challenge'     => 'Variable alluvial soil with high water table posing differential settlement risks under 45 kN/m² dynamic floor loads.',
 		'solution'      => 'Engineered driven precast displacement piles tied directly with continuous ground tie beams and steel-fiber reinforced floor slabs with saw-cut movement joints.',
 		'deliverables'  => array(
 			'planning'     => array(
 				'title'  => 'Civil Masterplanning & Traffic Flow',
 				'points' => array(
-					'HGV turning circle modeling ensuring seamless articulated truck turnaround.',
+					'HGV turning circle modeling supporting articulated truck turnaround.',
 					'Surface water attenuation ponds calculated for 1-in-100 year storm events.',
 					'Industrial boundary zoning and environmental acoustic mitigation buffers.',
 				),
@@ -195,7 +189,7 @@ $default_projects = array(
 	),
 );
 
-// 2. Fetch live projects from Pulse API (or local option fallback) & merge with defaults.
+// Fetch projects from Pulse API or local option.
 $remote_projects_raw = array();
 if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 	$remote = planning_vpdl_fetch_pulse_data(
@@ -234,7 +228,7 @@ foreach ( $remote_projects_raw as $row ) {
 	$base = isset( $projects[ $slug ] ) ? $projects[ $slug ] : array(
 		'title'         => '',
 		'scheme_type'   => 'Multidisciplinary Project',
-		'location'      => 'United Kingdom',
+		'location'      => 'England, UK',
 		'riba_stage'    => 'RIBA Stage 4',
 		'lpa'           => 'Local Planning Authority',
 		'duration'      => '12–16 Weeks',
@@ -274,13 +268,13 @@ foreach ( $remote_projects_raw as $row ) {
 	);
 }
 
-// 3. Dynamic Router / Fallback Handler.
+// Resolve requested project ID.
 $requested_id = isset( $_GET['id'] ) ? sanitize_key( wp_unslash( $_GET['id'] ) ) : 'bentry-road';
 $project_id   = array_key_exists( $requested_id, $projects ) ? $requested_id : array_key_first( $projects );
 $p            = $projects[ $project_id ];
 
-$vpdl_phone_display = '+44 (0) 3333 44 5807';
-$vpdl_phone_link    = 'tel:+443333445807';
+$vpdl_phone_display = '+44 7806 990035';
+$vpdl_wa_link       = 'https://wa.me/447806990035';
 $vpdl_projects_url  = home_url( '/projects' );
 $vpdl_calc_url      = home_url( '/quote-calculator' );
 $vpdl_consult_url   = home_url( '/consultation' );
@@ -290,9 +284,7 @@ get_header();
 
 <main class="single-project-wrapper">
 
-	<!-- =========================================================
-	     1. ARCHITECTURAL HERO BANNER
-	     ========================================================= -->
+	<!-- Hero banner -->
 	<header class="project-hero-deck">
 		<div class="container">
 			<nav class="breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
@@ -313,7 +305,7 @@ get_header();
 				<p class="project-standfirst"><?php echo esc_html( $p['summary'] ); ?></p>
 			</div>
 
-			<!-- Quick Metrics Ribbon -->
+			<!-- Quick metrics -->
 			<div class="project-metrics-grid" data-reveal>
 				<div class="p-metric-cell">
 					<small><?php esc_html_e( 'Spatial Transformation', 'vpdl-theme' ); ?></small>
@@ -335,9 +327,7 @@ get_header();
 		</div>
 	</header>
 
-	<!-- =========================================================
-	     02. INTERACTIVE BEFORE / AFTER SLIDER
-	     ========================================================= -->
+	<!-- Before / After slider -->
 	<?php if ( ! empty( $p['before_img'] ) && ! empty( $p['after_img'] ) ) : ?>
 		<section class="container project-ba-section">
 			<div class="slider-wrapper-deck" data-reveal>
@@ -350,17 +340,14 @@ get_header();
 				</div>
 
 				<div class="ba-slider-container" id="baSlider">
-					<!-- After Image (Base) -->
 					<img class="ba-img ba-after" src="<?php echo esc_url( $p['after_img'] ); ?>" alt="<?php esc_attr_e( 'After Completion', 'vpdl-theme' ); ?>" loading="eager">
 					<span class="ba-badge ba-badge-after"><?php esc_html_e( 'Completed Works', 'vpdl-theme' ); ?></span>
 
-					<!-- Before Image (Clipped Overlay) -->
 					<div class="ba-before-wrapper" id="baBeforeWrapper">
 						<img class="ba-img ba-before" src="<?php echo esc_url( $p['before_img'] ); ?>" alt="<?php esc_attr_e( 'Pre-existing Site Condition', 'vpdl-theme' ); ?>" loading="eager">
 						<span class="ba-badge ba-badge-before"><?php esc_html_e( 'Pre-Existing Condition', 'vpdl-theme' ); ?></span>
 					</div>
 
-					<!-- Slider Handle -->
 					<div class="ba-handle" id="baHandle" aria-hidden="true">
 						<div class="ba-handle-line"></div>
 						<div class="ba-handle-button">
@@ -373,13 +360,10 @@ get_header();
 		</section>
 	<?php endif; ?>
 
-	<!-- =========================================================
-	     03. TECHNICAL CASE STUDY NARRATIVE & TABS
-	     ========================================================= -->
+	<!-- Narrative and tabs -->
 	<section class="container project-detail-section">
 		<div class="project-grid-layout">
 
-			<!-- Main Content Column -->
 			<div class="project-main-column">
 				<?php if ( ! empty( $p['challenge'] ) ) : ?>
 					<div class="narrative-card" data-reveal>
@@ -401,7 +385,7 @@ get_header();
 					</div>
 				<?php endif; ?>
 
-				<!-- Interactive Deliverable Tabs -->
+				<!-- Deliverable tabs -->
 				<div class="deliverable-tabs-deck" data-reveal>
 					<div class="d-tabs-nav" role="tablist" aria-label="<?php esc_attr_e( 'Project Deliverables', 'vpdl-theme' ); ?>">
 						<button type="button" class="d-tab-btn active" data-target="d-tab-planning" role="tab" aria-selected="true"><?php esc_html_e( 'Planning (PDM)', 'vpdl-theme' ); ?></button>
@@ -449,7 +433,7 @@ get_header();
 				</div>
 			</div>
 
-			<!-- Sticky Technical Sidebar -->
+			<!-- Sticky sidebar -->
 			<aside class="project-sidebar-column">
 				<div class="sidebar-sticky-box" data-reveal>
 					<div class="blueprint-stamp"><?php esc_html_e( 'VPDL / APPROVED SCHEME', 'vpdl-theme' ); ?></div>
@@ -484,8 +468,8 @@ get_header();
 					</div>
 
 					<div class="desk-direct-contact">
-						<small><?php esc_html_e( 'Direct Principal Engineering Desk:', 'vpdl-theme' ); ?></small>
-						<a href="<?php echo esc_url( $vpdl_phone_link ); ?>"><?php echo esc_html( $vpdl_phone_display ); ?></a>
+						<small><?php esc_html_e( 'WhatsApp Engineering Desk:', 'vpdl-theme' ); ?></small>
+						<a href="<?php echo esc_url( $vpdl_wa_link ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $vpdl_phone_display ); ?></a>
 					</div>
 				</div>
 			</aside>
@@ -493,9 +477,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	     04. TECHNICAL SCHEME GALLERY WITH LIGHTBOX ZOOM
-	     ========================================================= -->
+	<!-- Gallery section -->
 	<?php if ( ! empty( $p['gallery'] ) ) : ?>
 		<section class="gallery-light-deck">
 			<div class="container">
@@ -522,9 +504,7 @@ get_header();
 		</section>
 	<?php endif; ?>
 
-	<!-- =========================================================
-	     05. RELATED SCHEMES CAROUSEL
-	     ========================================================= -->
+	<!-- Related schemes -->
 	<section class="container related-schemes-section">
 		<div class="related-strip-head" data-reveal>
 			<div>
@@ -555,7 +535,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- Lightbox Modal Container -->
+	<!-- Lightbox modal -->
 	<div class="lightbox-modal" id="imageLightbox" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Image Zoom', 'vpdl-theme' ); ?>">
 		<div class="lightbox-content">
 			<button type="button" class="lightbox-close-btn" id="closeSingleLightboxBtn" aria-label="<?php esc_attr_e( 'Close Lightbox', 'vpdl-theme' ); ?>">&times;</button>

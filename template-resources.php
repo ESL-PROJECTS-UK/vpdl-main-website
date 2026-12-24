@@ -1,16 +1,10 @@
 <?php
-/**
- * Template Name: Resources
- * Template Post Type: page
- *
- * Technical Project Guidelines & Statutory Directory.
- * Practice: Volume Planning and Developments Ltd (VPDL).
- *
- * @package VPDL_Theme
- */
+// Resources / Technical Guidelines page template for VPDL.
+// Template Name: Resources
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
 $vpdl_calc_base_url     = home_url( '/quote-calculator' );
@@ -42,34 +36,34 @@ $vpdl_resources_schema = array(
 		array(
 			'@type'       => 'TechArticle',
 			'headline'    => __( 'UK Building Law, Permitted Development & Party Wall Act 1996 Technical Guidelines', 'vpdl-theme' ),
-			'description' => __( 'An authoritative technical reference on town planning orders, Approved Documents (Parts A–S), and statutory boundary rights written by chartered engineers.', 'vpdl-theme' ),
+			'description' => __( 'A technical reference on town planning orders, Approved Documents (Parts A–S), and statutory boundary rights prepared by VPDL.', 'vpdl-theme' ),
 			'author'      => array(
 				'@type' => 'Organization',
-				'name'  => 'Volume Planning and Developments Limited',
+				'name'  => 'VPDL',
 				'url'   => home_url( '/' ),
 			),
 			'publisher'   => array(
 				'@type' => 'Organization',
-				'name'  => 'Volume Planning and Developments Limited',
+				'name'  => 'VPDL',
 				'url'   => home_url( '/' ),
 			),
 		),
 		array(
 			'@type'       => 'HowTo',
 			'name'        => __( '8-Step UK Architectural & Structural Project Delivery Workflow', 'vpdl-theme' ),
-			'description' => __( 'A disciplined engineering roadmap taking projects from laser measured survey through to final Building Control sign-off.', 'vpdl-theme' ),
+			'description' => __( 'A structured engineering roadmap taking projects from laser measured survey through to final Building Control sign-off.', 'vpdl-theme' ),
 			'step'        => array(
 				array(
 					'@type'    => 'HowToStep',
 					'position' => 1,
 					'name'     => __( 'Laser Measured Survey', 'vpdl-theme' ),
-					'text'     => __( 'Millimeter-accurate 3D point-cloud and laser surveying documenting internal floor plates, ceiling joist levels, and exterior elevations.', 'vpdl-theme' ),
+					'text'     => __( '3D point-cloud and laser surveying documenting internal floor plates, ceiling joist levels, and exterior elevations.', 'vpdl-theme' ),
 				),
 				array(
 					'@type'    => 'HowToStep',
 					'position' => 2,
 					'name'     => __( 'Architectural BIM Concepts', 'vpdl-theme' ),
-					'text'     => __( '2D layouts, spatial flow modeling, and photorealistic 3D external visualizations to explore options with clients and stakeholders.', 'vpdl-theme' ),
+					'text'     => __( '2D layouts, spatial flow modeling, and 3D external visualizations to explore options with clients and stakeholders.', 'vpdl-theme' ),
 				),
 				array(
 					'@type'    => 'HowToStep',
@@ -81,13 +75,13 @@ $vpdl_resources_schema = array(
 					'@type'    => 'HowToStep',
 					'position' => 4,
 					'name'     => __( 'Party Wall Notices', 'vpdl-theme' ),
-					'text'     => __( 'Serving statutory Section 1, 2, and 6 notices to adjoining owners and publishing legally binding Party Wall Awards.', 'vpdl-theme' ),
+					'text'     => __( 'Serving statutory Section 1, 2, and 6 notices to adjoining owners and preparing Party Wall Awards.', 'vpdl-theme' ),
 				),
 				array(
 					'@type'    => 'HowToStep',
 					'position' => 5,
 					'name'     => __( 'Eurocode Calculations', 'vpdl-theme' ),
-					'text'     => __( 'Comprehensive calculations for steel universal beams, moment plates, foundation trenches, and timber trimmers under Eurocodes.', 'vpdl-theme' ),
+					'text'     => __( 'Calculations for steel universal beams, moment plates, foundation trenches, and timber trimmers under Eurocodes.', 'vpdl-theme' ),
 				),
 				array(
 					'@type'    => 'HowToStep',
@@ -99,13 +93,13 @@ $vpdl_resources_schema = array(
 					'@type'    => 'HowToStep',
 					'position' => 7,
 					'name'     => __( 'Tender Procurement & JCT', 'vpdl-theme' ),
-					'text'     => __( 'Preparing contractor tender packages, auditing contractor insurance and references, and drafting JCT Minor Works contracts.', 'vpdl-theme' ),
+					'text'     => __( 'Preparing contractor tender packages, reviewing contractor insurance and references, and drafting JCT Minor Works contracts.', 'vpdl-theme' ),
 				),
 				array(
 					'@type'    => 'HowToStep',
 					'position' => 8,
 					'name'     => __( 'Site Milestone Audits', 'vpdl-theme' ),
-					'text'     => __( 'Chartered engineers inspect and certify foundation trenches, steel frame bolt torquing, and padstone alignments prior to concrete pours.', 'vpdl-theme' ),
+					'text'     => __( 'Site engineers inspect foundation trenches, steel frame bolt torquing, and padstone alignments prior to concrete pours.', 'vpdl-theme' ),
 				),
 			),
 		),
@@ -115,16 +109,14 @@ $vpdl_resources_schema = array(
 get_header();
 ?>
 
-<!-- Schema.org JSON-LD Structured Data: TechArticle + HowTo + BreadcrumbList -->
+<!-- Schema data -->
 <script type="application/ld+json">
 <?php echo wp_json_encode( $vpdl_resources_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
 </script>
 
 <main id="vpdl-primary" class="vpdl-guidelines-page-wrapper">
 
-	<!-- =========================================================
-	1. ARCHITECTURAL DATUM HERO
-	     ========================================================= -->
+	<!-- Hero section -->
 	<div class="vpdl-guidelines-top-backdrop">
 		<div class="vpdl-blueprint-grid-overlay" aria-hidden="true"></div>
 
@@ -158,9 +150,9 @@ get_header();
 					);
 					?>
 				</h1>
-				<p class="vpdl-hero-lead"><?php esc_html_e( 'An authoritative technical reference on town planning orders, Approved Documents, and statutory boundary rights. Written by chartered engineers to de-risk acquisitions, extensions, and commercial conversions.', 'vpdl-theme' ); ?></p>
+				<p class="vpdl-hero-lead"><?php esc_html_e( 'A technical reference on town planning orders, Approved Documents, and statutory boundary rights prepared by VPDL to help de-risk acquisitions, extensions, and commercial conversions.', 'vpdl-theme' ); ?></p>
 
-				<!-- Fast Executive Stat Badges -->
+				<!-- Stat badges -->
 				<div class="vpdl-hero-stats-band">
 					<div class="vpdl-h-stat-item">
 						<strong><?php esc_html_e( '56 Days', 'vpdl-theme' ); ?></strong>
@@ -178,17 +170,15 @@ get_header();
 					</div>
 					<div class="vpdl-h-stat-separator" aria-hidden="true"></div>
 					<div class="vpdl-h-stat-item">
-						<strong><?php esc_html_e( '100%', 'vpdl-theme' ); ?></strong>
-						<small><?php esc_html_e( 'Statutory Compliance Guarantee', 'vpdl-theme' ); ?></small>
+						<strong><?php esc_html_e( 'Compliant', 'vpdl-theme' ); ?></strong>
+						<small><?php esc_html_e( 'Statutory Compliance Focus', 'vpdl-theme' ); ?></small>
 					</div>
 				</div>
 			</div>
 		</section>
 	</div>
 
-	<!-- =========================================================
-	02. STICKY IN-PAGE SUB-NAVIGATION DOCK
-	     ========================================================= -->
+	<!-- Sticky sub-navigation -->
 	<nav class="vpdl-guidelines-subnav" id="vpdlGuidelineNav" aria-label="<?php esc_attr_e( 'Guidelines jump links', 'vpdl-theme' ); ?>">
 		<div class="vpdl-container vpdl-guidelines-subnav-inner">
 			<a class="vpdl-subnav-chip vpdl-active" href="#vpdl-permitted-development">
@@ -209,9 +199,7 @@ get_header();
 		</div>
 	</nav>
 
-	<!-- =========================================================
-	03. SECTION 1: PERMITTED DEVELOPMENT (Bento Layout)
-	     ========================================================= -->
+	<!-- Section 1: Permitted Development -->
 	<section class="vpdl-guideline-block" id="vpdl-permitted-development">
 		<div class="vpdl-container">
 
@@ -221,10 +209,9 @@ get_header();
 				<p><?php esc_html_e( 'Execute conversions and residential expansions without full planning permission. All allowances require adherence to statutory limits and formal verification.', 'vpdl-theme' ); ?></p>
 			</div>
 
-			<!-- Bento Grid Layout -->
 			<div class="vpdl-bento-grid" data-reveal>
 
-				<!-- Bento Big Card: Class MA Commercial to Residential -->
+				<!-- Class MA card -->
 				<div class="vpdl-bento-card vpdl-bento-span-2 vpdl-bento-card-featured">
 					<div class="vpdl-bento-badge-row">
 						<span class="vpdl-tag-accent"><?php esc_html_e( 'Class MA', 'vpdl-theme' ); ?></span>
@@ -261,7 +248,7 @@ get_header();
 						<p>
 							<?php
 							echo wp_kses(
-								__( '<strong>Critical Constraint:</strong> Areas designated under an Article 4 Direction require a standard Full Planning Application. Our directors review council registers prior to acquisition.', 'vpdl-theme' ),
+								__( '<strong>Critical Constraint:</strong> Areas designated under an Article 4 Direction require a standard Full Planning Application. Our team reviews council registers prior to acquisition.', 'vpdl-theme' ),
 								array( 'strong' => array() )
 							);
 							?>
@@ -269,7 +256,7 @@ get_header();
 					</div>
 				</div>
 
-				<!-- Bento Card: Lawful Development Certificate -->
+				<!-- LDC card -->
 				<div class="vpdl-bento-card vpdl-bento-card-light">
 					<div class="vpdl-bento-badge-row">
 						<span class="vpdl-tag-neutral"><?php esc_html_e( 'Sections 191 & 192', 'vpdl-theme' ); ?></span>
@@ -284,7 +271,7 @@ get_header();
 					<a class="vpdl-btn-ghost-dark vpdl-mt-14" href="<?php echo esc_url( $vpdl_calc_planning_url ); ?>"><?php esc_html_e( 'Check Certificate Fees →', 'vpdl-theme' ); ?></a>
 				</div>
 
-				<!-- Bento Card: Residential Extensions (Class A) -->
+				<!-- Rear extensions card -->
 				<div class="vpdl-bento-card">
 					<div class="vpdl-bento-badge-row">
 						<span class="vpdl-tag-neutral"><?php esc_html_e( 'Class A Domestic', 'vpdl-theme' ); ?></span>
@@ -307,7 +294,7 @@ get_header();
 					</div>
 				</div>
 
-				<!-- Bento Card: Loft Conversions (Class B/C) -->
+				<!-- Loft conversions card -->
 				<div class="vpdl-bento-card">
 					<div class="vpdl-bento-badge-row">
 						<span class="vpdl-tag-neutral"><?php esc_html_e( 'Class B Roofspace', 'vpdl-theme' ); ?></span>
@@ -334,9 +321,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	04. SECTION 2: BUILDING REGULATIONS (Card Grid)
-	     ========================================================= -->
+	<!-- Section 2: Building Regulations -->
 	<section class="vpdl-guideline-block vpdl-alt-surface" id="vpdl-building-regulations">
 		<div class="vpdl-container">
 
@@ -346,7 +331,6 @@ get_header();
 				<p><?php esc_html_e( 'Every structural alteration, habitable conversion, and commercial fit-out must adhere to the Building Act 1984. Below is our practice checklist for technical clearance.', 'vpdl-theme' ); ?></p>
 			</div>
 
-			<!-- Approved Documents Grid -->
 			<div class="vpdl-reg-matrix-grid" data-reveal>
 
 				<div class="vpdl-reg-card">
@@ -407,7 +391,7 @@ get_header();
 
 			</div>
 
-			<!-- Comparative Authority Selector -->
+			<!-- Building Control routes -->
 			<div class="vpdl-dual-authority-banner" data-reveal>
 				<div class="vpdl-authority-side">
 					<div class="vpdl-auth-tag"><?php esc_html_e( 'Route A', 'vpdl-theme' ); ?></div>
@@ -425,9 +409,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	05. SECTION 3: PARTY WALL ACT 1996 (Notice Protocol)
-	     ========================================================= -->
+	<!-- Section 3: Party Wall Act 1996 -->
 	<section class="vpdl-guideline-block" id="vpdl-party-wall">
 		<div class="vpdl-container">
 
@@ -439,7 +421,7 @@ get_header();
 
 			<div class="vpdl-party-wall-split" data-reveal>
 
-				<!-- Left: Statutory Notice Types -->
+				<!-- Notice types -->
 				<div class="vpdl-notices-timeline-column">
 
 					<div class="vpdl-notice-card-interactive">
@@ -477,7 +459,7 @@ get_header();
 
 				</div>
 
-				<!-- Right: Legal Protocol & Schedule of Condition Box -->
+				<!-- Schedule of Condition box -->
 				<div class="vpdl-party-wall-aside">
 					<div class="vpdl-aside-framed-box">
 						<div class="vpdl-mono-tag vpdl-mb-10"><?php esc_html_e( 'Essential Safeguard', 'vpdl-theme' ); ?></div>
@@ -514,9 +496,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	06. SECTION 4: 8-STEP WORKFLOW (Architectural Timeline)
-	     ========================================================= -->
+	<!-- Section 4: 8-Step Workflow -->
 	<section class="vpdl-guideline-block vpdl-alt-surface" id="vpdl-workflow">
 		<div class="vpdl-container">
 
@@ -526,20 +506,19 @@ get_header();
 				<p><?php esc_html_e( 'A disciplined, multidisciplinary engineering roadmap taking projects from initial measured laser survey through to final Building Control sign-off.', 'vpdl-theme' ); ?></p>
 			</div>
 
-			<!-- 8-Step Interactive Timeline Deck -->
 			<div class="vpdl-timeline-deck" data-reveal>
 
 				<div class="vpdl-timeline-card">
 					<div class="vpdl-t-card-num">01</div>
 					<h4><?php esc_html_e( 'Laser Measured Survey', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( 'Millimeter-accurate 3D point-cloud and laser surveying documenting internal floor plates, ceiling joist levels, and exterior elevations.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( '3D point-cloud and laser surveying documenting internal floor plates, ceiling joist levels, and exterior elevations.', 'vpdl-theme' ); ?></p>
 					<span class="vpdl-t-card-stage"><?php esc_html_e( 'RIBA Stage 0–1', 'vpdl-theme' ); ?></span>
 				</div>
 
 				<div class="vpdl-timeline-card">
 					<div class="vpdl-t-card-num">02</div>
 					<h4><?php esc_html_e( 'Architectural BIM Concepts', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( '2D layouts, spatial flow modeling, and photorealistic 3D external visualizations to explore options with clients and stakeholders.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( '2D layouts, spatial flow modeling, and 3D external visualizations to explore options with clients and stakeholders.', 'vpdl-theme' ); ?></p>
 					<span class="vpdl-t-card-stage"><?php esc_html_e( 'RIBA Stage 2', 'vpdl-theme' ); ?></span>
 				</div>
 
@@ -553,14 +532,14 @@ get_header();
 				<div class="vpdl-timeline-card">
 					<div class="vpdl-t-card-num">04</div>
 					<h4><?php esc_html_e( 'Party Wall Notices', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( 'Serving statutory Section 1, 2, and 6 notices to adjoining owners and publishing legally binding Party Wall Awards.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Serving statutory Section 1, 2, and 6 notices to adjoining owners and preparing Party Wall Awards.', 'vpdl-theme' ); ?></p>
 					<span class="vpdl-t-card-stage"><?php esc_html_e( 'Statutory Act', 'vpdl-theme' ); ?></span>
 				</div>
 
 				<div class="vpdl-timeline-card">
 					<div class="vpdl-t-card-num">05</div>
 					<h4><?php esc_html_e( 'Eurocode Calculations', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( 'Comprehensive calculations for steel universal beams, moment plates, foundation trenches, and timber trimmers under Eurocodes.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Calculations for steel universal beams, moment plates, foundation trenches, and timber trimmers under Eurocodes.', 'vpdl-theme' ); ?></p>
 					<span class="vpdl-t-card-stage"><?php esc_html_e( 'RIBA Stage 4', 'vpdl-theme' ); ?></span>
 				</div>
 
@@ -574,14 +553,14 @@ get_header();
 				<div class="vpdl-timeline-card">
 					<div class="vpdl-t-card-num">07</div>
 					<h4><?php esc_html_e( 'Tender Procurement & JCT', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( 'Preparing contractor tender packages, auditing contractor insurance and references, and drafting JCT Minor Works contracts.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Preparing contractor tender packages, reviewing contractor insurance and references, and drafting JCT Minor Works contracts.', 'vpdl-theme' ); ?></p>
 					<span class="vpdl-t-card-stage"><?php esc_html_e( 'RIBA Stage 5', 'vpdl-theme' ); ?></span>
 				</div>
 
 				<div class="vpdl-timeline-card">
 					<div class="vpdl-t-card-num">08</div>
 					<h4><?php esc_html_e( 'Site Milestone Audits', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( 'Chartered engineers inspect and certify foundation trenches, steel frame bolt torquing, and padstone alignments prior to concrete pours.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Site engineers inspect foundation trenches, steel frame bolt torquing, and padstone alignments prior to concrete pours.', 'vpdl-theme' ); ?></p>
 					<span class="vpdl-t-card-stage"><?php esc_html_e( 'RIBA Stage 6', 'vpdl-theme' ); ?></span>
 				</div>
 
@@ -590,16 +569,14 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	07. INTERACTIVE FAST ESTIMATOR BRIDGE
-	     ========================================================= -->
+	<!-- Bottom CTA banner -->
 	<section class="vpdl-inter-section-cta-zone vpdl-guidelines-bottom-cta" id="vpdl-guidelines-estimator-cta">
 		<div class="vpdl-container">
 			<div class="vpdl-inter-cta-banner" data-reveal>
 				<div class="vpdl-inter-cta-copy">
 					<div class="vpdl-mono-tag vpdl-mb-8"><?php esc_html_e( 'Instant Cost Breakdown', 'vpdl-theme' ); ?></div>
 					<h3><?php esc_html_e( 'CHECK STATUTORY & ENGINEERING FEES IN 60 SECONDS', 'vpdl-theme' ); ?></h3>
-					<p><?php esc_html_e( 'Select your property type, extension parameters, and required disciplines to get an itemized professional fee estimate instantly.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Select your property type, extension parameters, and required disciplines to get an itemized professional fee estimate instantly. VPDL does not charge VAT.', 'vpdl-theme' ); ?></p>
 				</div>
 				<div class="vpdl-inter-cta-actions">
 					<a class="vpdl-btn-calc-fast" href="<?php echo esc_url( $vpdl_calc_base_url ); ?>">

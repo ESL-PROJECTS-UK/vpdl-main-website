@@ -1,19 +1,13 @@
 <?php
-/**
- * Template Name: Single Career
- * Template Post Type: page
- *
- * Single Career Opportunity Detail: VPDL.
- * Dedicated dynamic position dossier, specification profile, and direct in-page application gateway (No Modal).
- *
- * @package VPDL_Theme
- */
+// Single Career template for VPDL.
+// Template Name: Single Career
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-// 1. Load Dynamic Careers from Settings.
+// Load dynamic careers.
 $vpdl_all_careers = function_exists( 'vpdl_get_all_careers' ) ? vpdl_get_all_careers() : array();
 
 $vpdl_roles = array();
@@ -54,7 +48,7 @@ foreach ( $vpdl_all_careers as $vpdl_item ) {
 	);
 }
 
-// 2. Determine Active Role from Query String (?role= or ?id=).
+// Resolve active role.
 $vpdl_requested_id = '';
 if ( isset( $_GET['role'] ) ) {
 	$vpdl_requested_id = sanitize_title( wp_unslash( $_GET['role'] ) );
@@ -71,7 +65,7 @@ $vpdl_role      = ( '' !== $vpdl_requested_id && isset( $vpdl_roles[ $vpdl_reque
 		'discipline'       => __( 'VPDL Practice', 'vpdl-theme' ),
 		'discipline_tag'   => 'vpdl-tag-blue',
 		'ref_code'         => 'VPDL-2026',
-		'location'         => __( 'United Kingdom', 'vpdl-theme' ),
+		'location'         => __( 'England, UK', 'vpdl-theme' ),
 		'type'             => __( 'Full-Time', 'vpdl-theme' ),
 		'experience'       => __( 'UK Practice', 'vpdl-theme' ),
 		'remuneration'     => __( 'Competitive', 'vpdl-theme' ),
@@ -86,9 +80,9 @@ $vpdl_role      = ( '' !== $vpdl_requested_id && isset( $vpdl_roles[ $vpdl_reque
 $vpdl_single_base_url = home_url( '/career-single' );
 $vpdl_careers_url     = home_url( '/careers' );
 $vpdl_current_url     = add_query_arg( array( 'role' => $vpdl_role['id'] ), $vpdl_single_base_url );
-$vpdl_email           = (string) get_option( 'vpdl_careers_hr_email', 'vpdl.uk@gmail.com' );
+$vpdl_email           = (string) get_option( 'vpdl_careers_hr_email', 'info@vpdl.co.uk' );
 
-// 3. Handle Direct In-Page Application Submission -> Save to Applications Tab + Send Email.
+// Handle application submission.
 $vpdl_apply_success = false;
 $vpdl_apply_error   = '';
 
@@ -173,14 +167,14 @@ $vpdl_career_schema = array(
 			'description'        => $vpdl_role['lead'],
 			'identifier'         => array(
 				'@type' => 'PropertyValue',
-				'name'  => 'Volume Planning & Developments Ltd',
+				'name'  => 'VPDL',
 				'value' => $vpdl_role['ref_code'],
 			),
 			'datePosted'         => $vpdl_role['posted'],
 			'employmentType'     => 'FULL_TIME',
 			'hiringOrganization' => array(
 				'@type'  => 'Organization',
-				'name'   => 'Volume Planning & Developments Ltd',
+				'name'   => 'VPDL',
 				'sameAs' => home_url( '/' ),
 			),
 			'jobLocation'        => array(
@@ -198,19 +192,15 @@ $vpdl_career_schema = array(
 get_header();
 ?>
 
-	<!-- Schema.org JSON-LD Structured Data: Dynamic JobPosting -->
+	<!-- Schema data -->
 	<script type="application/ld+json">
 	<?php echo wp_json_encode( $vpdl_career_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
 	</script>
 
-	<!-- =========================================================
-	     SINGLE CAREER ROLE DOSSIER (NO MODAL - DIRECT IN-PAGE FORM)
-	     ========================================================= -->
 	<main id="vpdl-primary" class="vpdl-single-career-wrapper">
 
-		<!-- Top Ambient Backdrop -->
+		<!-- Hero backdrop -->
 		<div class="vpdl-career-top-backdrop">
-			<!-- Centered Breadcrumbs -->
 			<div class="vpdl-breadcrumb-section">
 				<div class="vpdl-container vpdl-breadcrumb-container">
 					<nav class="vpdl-breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
@@ -226,7 +216,6 @@ get_header();
 				</div>
 			</div>
 
-			<!-- Hero Header -->
 			<section class="vpdl-career-hero vpdl-centered-hero" id="vpdl-career-hero">
 				<div class="vpdl-container vpdl-hero-container" data-reveal>
 					<h1><?php echo esc_html( $vpdl_role['title'] ); ?></h1>
@@ -235,14 +224,13 @@ get_header();
 			</section>
 		</div>
 
-		<!-- Main Workspace Layout -->
+		<!-- Main layout -->
 		<section class="vpdl-container vpdl-single-career-main-section" id="vpdl-single-career-main">
 			<div class="vpdl-single-career-grid" data-reveal>
 
-				<!-- Left Column: Detailed Specification Dossier & Direct Application Form -->
+				<!-- Role details and form -->
 				<article class="vpdl-career-spec-panel" id="vpdl-career-spec-panel">
 
-					<!-- Key Metrics Pill Ribbon -->
 					<div class="vpdl-spec-metrics-ribbon">
 						<div class="vpdl-metric-node">
 							<span class="vpdl-metric-title"><?php esc_html_e( 'Location', 'vpdl-theme' ); ?></span>
@@ -262,7 +250,6 @@ get_header();
 						</div>
 					</div>
 
-					<!-- Role Overview -->
 					<?php if ( '' !== trim( $vpdl_role['overview'] ) ) : ?>
 						<div class="vpdl-spec-section">
 							<div class="vpdl-spec-section-header">
@@ -273,7 +260,6 @@ get_header();
 						</div>
 					<?php endif; ?>
 
-					<!-- Responsibilities -->
 					<?php if ( ! empty( $vpdl_role['responsibilities'] ) ) : ?>
 						<div class="vpdl-spec-section">
 							<div class="vpdl-spec-section-header">
@@ -291,7 +277,6 @@ get_header();
 						</div>
 					<?php endif; ?>
 
-					<!-- Candidate Requirements -->
 					<?php if ( ! empty( $vpdl_role['requirements'] ) ) : ?>
 						<div class="vpdl-spec-section">
 							<div class="vpdl-spec-section-header">
@@ -309,7 +294,6 @@ get_header();
 						</div>
 					<?php endif; ?>
 
-					<!-- Benefits -->
 					<?php if ( ! empty( $vpdl_role['benefits'] ) ) : ?>
 						<div class="vpdl-spec-section">
 							<div class="vpdl-spec-section-header">
@@ -327,18 +311,18 @@ get_header();
 						</div>
 					<?php endif; ?>
 
-					<!-- Direct In-Page Application Section (No Modal) -->
+					<!-- Direct application form -->
 					<div class="vpdl-spec-section" id="vpdl-direct-application-form">
 						<div class="vpdl-spec-section-header">
 							<span class="vpdl-mono-idx"><?php echo ! empty( $vpdl_role['benefits'] ) ? '05' : '04'; ?></span>
 							<h2><?php esc_html_e( 'Apply for this Position', 'vpdl-theme' ); ?></h2>
 						</div>
 
-						<p class="vpdl-mb-12"><?php esc_html_e( 'Applications are reviewed directly by our founders and practice directors with absolute confidentiality.', 'vpdl-theme' ); ?></p>
+						<p class="vpdl-mb-12"><?php esc_html_e( 'Applications are reviewed directly by our practice team with confidentiality.', 'vpdl-theme' ); ?></p>
 
 						<?php if ( $vpdl_apply_success ) : ?>
 							<div class="vpdl-form-status-alert vpdl-mb-12" id="vpdlCareerSuccessAlert" role="status" aria-live="polite">
-								<?php esc_html_e( 'Thank you. Your candidate dossier has been recorded and forwarded directly to our directors. We will contact you following technical review.', 'vpdl-theme' ); ?>
+								<?php esc_html_e( 'Thank you. Your candidate dossier has been recorded and forwarded to our team. We will contact you following review.', 'vpdl-theme' ); ?>
 							</div>
 						<?php elseif ( '' !== $vpdl_apply_error ) : ?>
 							<div class="vpdl-form-status-alert vpdl-is-error vpdl-mb-12" id="vpdlCareerErrorAlert" role="alert">
@@ -355,17 +339,17 @@ get_header();
 							<div class="vpdl-modal-form-grid">
 								<div>
 									<label class="vpdl-form-label" for="vpdlAppName"><?php esc_html_e( 'Full Name', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-									<input class="vpdl-form-control" type="text" id="vpdlAppName" name="applicant_name" required placeholder="<?php esc_attr_e( 'e.g. John Doe', 'vpdl-theme' ); ?>">
+									<input class="vpdl-form-control" type="text" id="vpdlAppName" name="applicant_name" required placeholder="<?php esc_attr_e( 'Your name', 'vpdl-theme' ); ?>">
 								</div>
 
 								<div>
 									<label class="vpdl-form-label" for="vpdlAppEmail"><?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-									<input class="vpdl-form-control" type="email" id="vpdlAppEmail" name="applicant_email" required placeholder="<?php esc_attr_e( 'john@example.com', 'vpdl-theme' ); ?>">
+									<input class="vpdl-form-control" type="email" id="vpdlAppEmail" name="applicant_email" required placeholder="<?php esc_attr_e( 'you@example.com', 'vpdl-theme' ); ?>">
 								</div>
 
 								<div>
-									<label class="vpdl-form-label" for="vpdlAppPhone"><?php esc_html_e( 'Phone Number', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-									<input class="vpdl-form-control" type="tel" id="vpdlAppPhone" name="applicant_phone" required placeholder="<?php esc_attr_e( '+44 7123 456789', 'vpdl-theme' ); ?>">
+									<label class="vpdl-form-label" for="vpdlAppPhone"><?php esc_html_e( 'WhatsApp / Phone', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
+									<input class="vpdl-form-control" type="tel" id="vpdlAppPhone" name="applicant_phone" required placeholder="<?php esc_attr_e( '+44 7806 990035', 'vpdl-theme' ); ?>">
 								</div>
 
 								<div>
@@ -385,7 +369,7 @@ get_header();
 
 								<div class="vpdl-modal-field-full vpdl-mt-6">
 									<button type="submit" name="vpdl_career_apply_submit" value="1" id="vpdlBtnSubmitCareer" class="vpdl-btn-brand-submit vpdl-btn-career-cta vpdl-w-100">
-										<span id="vpdlBtnCareerText"><?php esc_html_e( 'Submit Application to Practice Directors', 'vpdl-theme' ); ?></span>
+										<span id="vpdlBtnCareerText"><?php esc_html_e( 'Submit Application', 'vpdl-theme' ); ?></span>
 										<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
 									</button>
 								</div>
@@ -395,14 +379,13 @@ get_header();
 
 				</article>
 
-				<!-- Right Column: Sticky Navigation & Practice Sidebar -->
+				<!-- Sidebar -->
 				<aside class="vpdl-career-sidebar" id="vpdl-career-sidebar">
 
-					<!-- Sticky Snapshot Box -->
 					<div class="vpdl-sidebar-action-card">
 						<span class="vpdl-box-kicker"><?php esc_html_e( 'Candidate Gateway', 'vpdl-theme' ); ?></span>
 						<h4><?php esc_html_e( 'Apply for this Role', 'vpdl-theme' ); ?></h4>
-						<p><?php esc_html_e( 'Direct applications are processed directly by our directorate team within 5 business days.', 'vpdl-theme' ); ?></p>
+						<p><?php esc_html_e( 'Direct applications are typically reviewed by our team within 5 business days.', 'vpdl-theme' ); ?></p>
 
 						<a href="#vpdl-direct-application-form" class="vpdl-btn-brand-submit vpdl-btn-career-cta vpdl-w-100">
 							<span><?php esc_html_e( 'Start Application', 'vpdl-theme' ); ?></span>
@@ -414,7 +397,6 @@ get_header();
 							<span>
 								<?php
 								printf(
-									/* translators: %s: email link */
 									esc_html__( 'Enquiries: %s', 'vpdl-theme' ),
 									'<a href="' . esc_url( 'mailto:' . antispambot( $vpdl_email ) ) . '">' . esc_html( antispambot( $vpdl_email ) ) . '</a>'
 								);
@@ -423,7 +405,6 @@ get_header();
 						</div>
 					</div>
 
-					<!-- Other Active Opportunities -->
 					<div class="vpdl-sidebar-roles-box">
 						<h4><?php esc_html_e( 'Other Open Roles', 'vpdl-theme' ); ?></h4>
 						<nav class="vpdl-sidebar-roles-list" aria-label="<?php esc_attr_e( 'Other Open Roles', 'vpdl-theme' ); ?>">

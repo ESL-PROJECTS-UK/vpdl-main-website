@@ -1,24 +1,15 @@
 <?php
-/**
- * VPDL Theme functions and definitions.
- *
- * @package VPDL_Theme
- */
+// VPDL Theme functions and definitions.
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
 if ( ! defined( 'VPDL_THEME_VERSION' ) ) {
 	define( 'VPDL_THEME_VERSION', '1.0.0' );
 }
 
-/**
- * Helper to resolve asset cache-busting version safely.
- *
- * @param string $relative_path Relative path inside theme directory.
- * @return string
- */
+// Get asset version for cache busting.
 function vpdl_theme_get_asset_version( $relative_path ) {
 	$full_path = get_template_directory() . '/' . ltrim( $relative_path, '/' );
 
@@ -29,12 +20,7 @@ function vpdl_theme_get_asset_version( $relative_path ) {
 	return VPDL_THEME_VERSION;
 }
 
-/**
- * Helper to get Client Portal page URL.
- * Looks for a page using the 'Client Portal' template, with '/client-portal' fallback.
- *
- * @return string
- */
+// Get Client Portal page URL.
 function vpdl_get_client_portal_url() {
 	static $cached_portal_url = null;
 
@@ -59,13 +45,7 @@ function vpdl_get_client_portal_url() {
 	return $cached_portal_url;
 }
 
-/**
- * Helper: Match a backend invoice record against the current client user.
- *
- * @param array        $inv_arr Invoice row array from Pulse API.
- * @param WP_User|null $user    Current logged-in user object.
- * @return bool
- */
+// Match an invoice record against the current client user.
 function vpdl_invoice_matches_client_user( array $inv_arr, $user ) {
 	if ( ! $user || ! is_a( $user, 'WP_User' ) || 0 === (int) $user->ID ) {
 		return false;
@@ -93,14 +73,7 @@ function vpdl_invoice_matches_client_user( array $inv_arr, $user ) {
 	return false;
 }
 
-/**
- * Helper: Normalize a single invoice item or full invoice structure.
- *
- * @param array        $inv_arr  Raw invoice array.
- * @param string       $currency Currency symbol.
- * @param WP_User|null $user     User object.
- * @return array
- */
+// Normalize an invoice record.
 function vpdl_normalize_client_invoice( array $inv_arr, $currency = '£', $user = null ) {
 	$currency    = ! empty( $currency ) ? (string) $currency : '£';
 	$subtotal    = (float) ( $inv_arr['subtotal'] ?? 0.00 );
@@ -164,13 +137,7 @@ function vpdl_normalize_client_invoice( array $inv_arr, $currency = '£', $user 
 	);
 }
 
-/**
- * Helper to retrieve and filter client invoices from backend Pulse API,
- * with user meta and default fallback support.
- *
- * @param int $user_id WordPress User ID.
- * @return array
- */
+// Retrieve client invoices from Pulse API with local fallback.
 function vpdl_get_client_portal_invoices( $user_id = 0 ) {
 	$user_id = $user_id > 0 ? absint( $user_id ) : get_current_user_id();
 	$user    = $user_id > 0 ? get_userdata( $user_id ) : null;
@@ -221,16 +188,16 @@ function vpdl_get_client_portal_invoices( $user_id = 0 ) {
 				'date'        => '01 Dec 2026',
 				'amount_num'  => 750.00,
 				'amount_text' => '£750.00',
-				'subtotal'    => 625.00,
-				'vat_amount'  => 125.00,
+				'subtotal'    => 750.00,
+				'vat_amount'  => 0.00,
 				'currency'    => '£',
 				'status'      => 'Paid',
 				'items'       => array(
 					array(
-						'description' => 'Planning & Feasibility Review',
+						'description' => 'Planning & Feasibility Review (No VAT Charged)',
 						'quantity'    => 1,
-						'unit_price'  => 625.00,
-						'total'       => 625.00,
+						'unit_price'  => 750.00,
+						'total'       => 750.00,
 					),
 				),
 			),
@@ -242,16 +209,16 @@ function vpdl_get_client_portal_invoices( $user_id = 0 ) {
 				'date'        => '04 Dec 2026',
 				'amount_num'  => 975.00,
 				'amount_text' => '£975.00',
-				'subtotal'    => 812.50,
-				'vat_amount'  => 162.50,
+				'subtotal'    => 975.00,
+				'vat_amount'  => 0.00,
 				'currency'    => '£',
 				'status'      => 'Pending',
 				'items'       => array(
 					array(
-						'description' => 'Eurocode Structural Calculations Pack',
+						'description' => 'Eurocode Structural Calculations Pack (No VAT Charged)',
 						'quantity'    => 1,
-						'unit_price'  => 812.50,
-						'total'       => 812.50,
+						'unit_price'  => 975.00,
+						'total'       => 975.00,
 					),
 				),
 			),
@@ -259,20 +226,10 @@ function vpdl_get_client_portal_invoices( $user_id = 0 ) {
 		$filtered_invoices = $default_invoices;
 	}
 
-	/**
-	 * Filter invoices displayed in the client portal.
-	 *
-	 * @param array $invoices Filtered invoice items.
-	 * @param int   $user_id  Current user ID.
-	 */
 	return apply_filters( 'vpdl_client_portal_invoices', $filtered_invoices, $user_id );
 }
 
-/**
- * Register custom client role on theme activation (avoids running on every page load).
- *
- * @return void
- */
+// Register custom client role on theme activation.
 function vpdl_theme_activate_roles() {
 	if ( ! get_role( 'vpdl_client' ) ) {
 		add_role(
@@ -286,11 +243,7 @@ function vpdl_theme_activate_roles() {
 }
 add_action( 'after_switch_theme', 'vpdl_theme_activate_roles' );
 
-/**
- * Register basic theme supports and navigation menus.
- *
- * @return void
- */
+// Register theme supports and navigation menus.
 function vpdl_theme_setup() {
 	load_theme_textdomain( 'vpdl-theme', get_template_directory() . '/languages' );
 
@@ -335,14 +288,7 @@ function vpdl_theme_setup() {
 }
 add_action( 'after_setup_theme', 'vpdl_theme_setup' );
 
-/**
- * Add custom 'nav-link' class to Primary Desktop Menu anchor tags.
- *
- * @param array    $atts HTML attributes applied to the menu item's anchor element.
- * @param WP_Post  $item The current menu item object.
- * @param stdClass $args An object of wp_nav_menu() arguments.
- * @return array
- */
+// Add 'nav-link' class to Primary Desktop Menu links.
 function vpdl_theme_add_menu_link_class( $atts, $item, $args ) {
 	if ( isset( $args->theme_location ) && 'vpdl-theme-primary-menu' === $args->theme_location ) {
 		if ( empty( $atts['class'] ) ) {
@@ -356,11 +302,7 @@ function vpdl_theme_add_menu_link_class( $atts, $item, $args ) {
 }
 add_filter( 'nav_menu_link_attributes', 'vpdl_theme_add_menu_link_class', 10, 3 );
 
-/**
- * Enqueue theme stylesheets and scripts.
- *
- * @return void
- */
+// Enqueue theme stylesheets and scripts.
 function vpdl_theme_scripts() {
 	wp_enqueue_style(
 		'vpdl-theme-google-fonts',
@@ -403,13 +345,7 @@ function vpdl_theme_scripts() {
 }
 add_action( 'wp_enqueue_scripts', 'vpdl_theme_scripts' );
 
-/**
- * Add preconnect hints for Google Fonts to improve loading performance.
- *
- * @param array  $urls          URLs to print for resource hints.
- * @param string $relation_type The relation type the URLs are printed for.
- * @return array
- */
+// Preconnect hints for Google Fonts.
 function vpdl_theme_resource_hints( $urls, $relation_type ) {
 	if ( 'preconnect' === $relation_type ) {
 		$urls[] = array(
@@ -425,11 +361,7 @@ function vpdl_theme_resource_hints( $urls, $relation_type ) {
 }
 add_filter( 'wp_resource_hints', 'vpdl_theme_resource_hints', 10, 2 );
 
-/**
- * 1. Register REST API endpoint on planning.vpdl.co.uk to share theme data.
- *
- * @return void
- */
+// Register REST API endpoint to share theme data.
 function planning_vpdl_register_theme_data_route() {
 	register_rest_route(
 		'planning/v1',
@@ -459,12 +391,7 @@ function planning_vpdl_register_theme_data_route() {
 }
 add_action( 'rest_api_init', 'planning_vpdl_register_theme_data_route' );
 
-/**
- * 2. Verify shared API key for incoming requests.
- *
- * @param WP_REST_Request $request REST request object.
- * @return bool|WP_Error
- */
+// Verify shared API key for incoming requests.
 function planning_vpdl_check_api_key( $request ) {
 	$provided = $request->get_header( 'x-vpdl-api-key' );
 	if ( empty( $provided ) ) {
@@ -483,12 +410,7 @@ function planning_vpdl_check_api_key( $request ) {
 	return true;
 }
 
-/**
- * Filter non-protected post meta for REST responses.
- *
- * @param int $post_id Post ID.
- * @return array
- */
+// Filter non-protected post meta for REST responses.
 function planning_vpdl_get_public_post_meta( $post_id ) {
 	$raw_meta = get_post_meta( $post_id );
 	if ( ! is_array( $raw_meta ) ) {
@@ -510,12 +432,7 @@ function planning_vpdl_get_public_post_meta( $post_id ) {
 	return $clean_meta;
 }
 
-/**
- * 3. Return theme posts, pages, custom post types, and non-protected metadata.
- *
- * @param WP_REST_Request $request REST request object.
- * @return WP_REST_Response
- */
+// Return theme posts, pages, and public metadata.
 function planning_vpdl_get_theme_data_callback( $request ) {
 	$post_type = sanitize_key( (string) $request->get_param( 'post_type' ) );
 	$per_page  = max( 1, min( 100, (int) $request->get_param( 'per_page' ) ) );
@@ -579,14 +496,7 @@ function planning_vpdl_get_theme_data_callback( $request ) {
 	);
 }
 
-/**
- * 4. Helper to fetch data from pulse.vpdl.co.uk plugin REST API (with caching).
- *
- * @param string $endpoint_path Relative REST path under pulse/v1 (e.g. '/pulse-data').
- * @param array  $query_args    Optional query parameters.
- * @param int    $cache_ttl     Cache duration in seconds (default 60s).
- * @return array|WP_Error
- */
+// Fetch data from Pulse plugin REST API with caching.
 function planning_vpdl_fetch_pulse_data( $endpoint_path = '/pulse-data', $query_args = array(), $cache_ttl = 60 ) {
 	$pulse_base_url = defined( 'VPDL_PULSE_SITE_URL' )
 		? untrailingslashit( VPDL_PULSE_SITE_URL )
@@ -631,7 +541,6 @@ function planning_vpdl_fetch_pulse_data( $endpoint_path = '/pulse-data', $query_
 	if ( $code < 200 || $code >= 300 ) {
 		return new WP_Error(
 			'pulse_api_error',
-			/* translators: %d: HTTP response status code */
 			sprintf( __( 'Pulse API returned status %d.', 'vpdl-theme' ), $code ),
 			array(
 				'status' => $code,
@@ -647,11 +556,7 @@ function planning_vpdl_fetch_pulse_data( $endpoint_path = '/pulse-data', $query_
 	return is_array( $body ) ? $body : array();
 }
 
-/**
- * 5. Direct Cache-Proof AJAX Auth for VPDL Client Portal.
- *
- * @return void
- */
+// Direct AJAX auth for Client Portal.
 function vpdl_ajax_portal_direct_auth() {
 	if ( isset( $_POST['nonce'] ) && ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'vpdl_portal_nonce' ) ) {
 		wp_send_json_error( array( 'message' => __( 'Security check failed. Please refresh the page and try again.', 'vpdl-theme' ) ), 403 );
@@ -774,11 +679,7 @@ function vpdl_ajax_portal_direct_auth() {
 add_action( 'wp_ajax_nopriv_vpdl_portal_direct_auth', 'vpdl_ajax_portal_direct_auth' );
 add_action( 'wp_ajax_vpdl_portal_direct_auth', 'vpdl_ajax_portal_direct_auth' );
 
-/**
- * 6. Client Portal Password Update AJAX Handler.
- *
- * @return void
- */
+// Client Portal password update AJAX handler.
 function vpdl_ajax_portal_update_password() {
 	if ( ! is_user_logged_in() ) {
 		wp_send_json_error( array( 'message' => __( 'You must be signed in to update your password.', 'vpdl-theme' ) ), 401 );
@@ -821,17 +722,7 @@ function vpdl_ajax_portal_update_password() {
 }
 add_action( 'wp_ajax_vpdl_portal_update_password', 'vpdl_ajax_portal_update_password' );
 
-/**
- * 7. Dynamic Website Helpers (Pulse API Bridge + Local Option Fallback).
- */
-
-/**
- * Fetch Quote Calculator settings & repeaters from Pulse API with caching & local fallback.
- *
- * @param string $key     Option suffix (without 'vpdl_web_' prefix).
- * @param mixed  $default Default fallback value.
- * @return mixed
- */
+// Fetch Quote Calculator settings from Pulse API with local fallback.
 function vpdl_get_calculator_setting( $key, $default = '' ) {
 	static $remote_settings = null;
 
@@ -874,11 +765,7 @@ function vpdl_get_calculator_setting( $key, $default = '' ) {
 	return $default;
 }
 
-/**
- * Fetch all active Careers from Pulse API with local fallback.
- *
- * @return array
- */
+// Fetch active Careers from Pulse API with local fallback.
 function vpdl_get_all_careers() {
 	if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 		$remote = planning_vpdl_fetch_pulse_data(
@@ -904,11 +791,7 @@ function vpdl_get_all_careers() {
 	return is_array( $local ) ? array_values( $local ) : array();
 }
 
-/**
- * Fetch Projects bundle (list, stats, gallery, hubs, settings) from Pulse API with local fallback.
- *
- * @return array
- */
+// Fetch Projects bundle from Pulse API with local fallback.
 function vpdl_get_projects_bundle() {
 	if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 		$remote = planning_vpdl_fetch_pulse_data(
@@ -939,11 +822,7 @@ function vpdl_get_projects_bundle() {
 	);
 }
 
-/**
- * Fetch Services bundle (services, tariffs, faqs, settings) from Pulse API with local fallback.
- *
- * @return array
- */
+// Fetch Services bundle from Pulse API with local fallback.
 function vpdl_get_services_bundle() {
 	if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 		$remote = planning_vpdl_fetch_pulse_data(
