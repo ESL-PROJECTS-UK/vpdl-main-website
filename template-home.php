@@ -1,17 +1,13 @@
 <?php
-/**
- * Template Name: Home
- * Template Post Type: page
- *
- * @package VPDL_Theme
- */
+// Home page template for VPDL.
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-$vpdl_phone_display = '+44 (0) 3333 44 5807';
-$vpdl_phone_link    = 'tel:+443333445807';
+$vpdl_phone_display = '+44 7806 990035';
+$vpdl_wa_link       = 'https://wa.me/447806990035';
+$vpdl_email         = 'info@vpdl.co.uk';
 $vpdl_calc_url      = home_url( '/quote-calculator' );
 $vpdl_consult_url   = home_url( '/consultation' );
 $vpdl_case_url      = add_query_arg( array( 'id' => 'bentry-road' ), home_url( '/project-single' ) );
@@ -21,9 +17,8 @@ get_header();
 ?>
 
 <main id="vpdl-primary" class="vpdl-homepage-wrapper">
-	<!-- =========================================================
-	1. HERO SECTION
-	========================================================= -->
+
+	<!-- Hero section -->
 	<div class="vpdl-hero-top-backdrop">
 		<div class="vpdl-blueprint-grid-overlay" aria-hidden="true"></div>
 
@@ -61,7 +56,7 @@ get_header();
 					<div class="vpdl-hero-card">
 						<img
 							src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
-							alt="<?php esc_attr_e( 'Bentry Road Residential Development - Volume Planning & Developments Ltd', 'vpdl-theme' ); ?>"
+							alt="<?php esc_attr_e( 'Bentry Road Residential Development - VPDL', 'vpdl-theme' ); ?>"
 							width="1200"
 							height="800"
 							loading="eager"
@@ -85,7 +80,7 @@ get_header();
 					</div>
 				</div>
 
-				<!-- Metric Ribbon -->
+				<!-- Stats bar -->
 				<div class="vpdl-metric-ribbon" data-reveal>
 					<article class="vpdl-metric-block">
 						<div class="vpdl-metric-value">2013</div>
@@ -108,15 +103,13 @@ get_header();
 		</section>
 	</div>
 
-	<!-- =========================================================
-	02. ABOUT PRACTICE
-	========================================================= -->
+	<!-- About section -->
 	<section class="vpdl-about-zone" id="vpdl-about">
 		<div class="vpdl-container">
 			<div class="vpdl-about-grid" data-reveal>
 				<div class="vpdl-about-visual-cluster">
 					<div class="vpdl-about-img-large">
-						<img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" alt="<?php esc_attr_e( 'VPDL Chartered Planning and Engineering Studio', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
+						<img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" alt="<?php esc_attr_e( 'VPDL Planning and Engineering Studio', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
 					</div>
 					<div class="vpdl-about-img-small">
 						<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Site Inspection and Engineering Verification', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
@@ -133,7 +126,7 @@ get_header();
 						?>
 					</h2>
 					<p class="vpdl-about-subtitle"><?php esc_html_e( 'Successful projects start with coordinated decisions before construction begins.', 'vpdl-theme' ); ?></p>
-					<p class="vpdl-about-desc"><?php esc_html_e( 'Volume Planning and Developments Limited (VPDL) unites statutory town planning, architectural BIM design, Eurocode structural engineering, party wall surveying, and on-site project management. By keeping all key disciplines under one roof, we eliminate consultant miscommunication and prevent expensive variations on site.', 'vpdl-theme' ); ?></p>
+					<p class="vpdl-about-desc"><?php esc_html_e( 'VPDL unites statutory town planning, architectural BIM design, Eurocode structural engineering, party wall surveying, and on-site project management. By keeping all key disciplines under one roof, we reduce consultant miscommunication and help prevent expensive variations on site.', 'vpdl-theme' ); ?></p>
 
 					<div class="vpdl-value-cards">
 						<div class="vpdl-value-card">
@@ -163,9 +156,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	03. CORE DISCIPLINES BENTO
-	========================================================= -->
+	<!-- Services section -->
 	<section class="vpdl-services-zone" id="vpdl-services">
 		<div class="vpdl-container">
 			<div class="vpdl-services-bento" data-reveal>
@@ -215,9 +206,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	04. ON-SITE OPERATIONS & VERIFICATION
-	========================================================= -->
+	<!-- Site operations section -->
 	<section class="vpdl-field-zone" id="vpdl-on-site">
 		<div class="vpdl-container">
 			<div class="vpdl-section-head" data-reveal>
@@ -236,7 +225,6 @@ get_header();
 			</div>
 
 			<div class="vpdl-field-equal-grid" data-reveal>
-				<!-- 01. Structural Steel & Padstone Checks -->
 				<article class="vpdl-field-box">
 					<div class="vpdl-field-box-img">
 						<img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80" alt="<?php esc_attr_e( 'Steel beam installation and padstone bearing inspection', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
@@ -252,7 +240,6 @@ get_header();
 					</div>
 				</article>
 
-				<!-- 02. Substructure & Geotechnical Verification -->
 				<article class="vpdl-field-box">
 					<div class="vpdl-field-box-img">
 						<img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=900&q=80" alt="<?php esc_attr_e( 'Substructure excavation and foundation ground bearing verification', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
@@ -268,7 +255,6 @@ get_header();
 					</div>
 				</article>
 
-				<!-- 03. Statutory Building Control Inspections -->
 				<article class="vpdl-field-box">
 					<div class="vpdl-field-box-img">
 						<img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=900&q=80" alt="<?php esc_attr_e( 'Site engineer reviewing architectural specifications with site contractor', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
@@ -285,7 +271,6 @@ get_header();
 				</article>
 			</div>
 
-			<!-- Technical On-Site Support Footer -->
 			<div class="vpdl-field-equal-footer vpdl-mt-30" data-reveal>
 				<div class="vpdl-field-equal-footer-left">
 					<span class="vpdl-field-footer-idx">04</span>
@@ -302,9 +287,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	05. WHY CHOOSE VPDL
-	========================================================= -->
+	<!-- Why choose VPDL -->
 	<section class="vpdl-why-zone" id="vpdl-why-choose">
 		<div class="vpdl-container">
 			<div class="vpdl-why-grid" data-reveal>
@@ -361,9 +344,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	06. STRUCTURED 5-STAGE PROCESS
-	========================================================= -->
+	<!-- Process section -->
 	<section class="vpdl-process-zone" id="vpdl-process">
 		<div class="vpdl-container">
 			<div class="vpdl-process-header" data-reveal>
@@ -402,9 +383,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	07. SECTORS OVERVIEW
-	========================================================= -->
+	<!-- Sectors section -->
 	<section class="vpdl-sectors-zone" id="vpdl-sectors">
 		<div class="vpdl-container">
 			<div class="vpdl-sector-duo" data-reveal>
@@ -428,9 +407,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	08. LEADERSHIP & TEAM
-	========================================================= -->
+	<!-- Team section (SVG avatars only, no personal names) -->
 	<section class="vpdl-team-zone" id="vpdl-leadership">
 		<div class="vpdl-container">
 			<div class="vpdl-section-head" data-reveal>
@@ -443,37 +420,62 @@ get_header();
 
 			<div class="vpdl-team-grid" data-reveal>
 				<div class="vpdl-team-card">
-					<div class="vpdl-team-photo"><img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1000&q=86" alt="<?php esc_attr_e( 'Engr. Mir Salauddin', 'vpdl-theme' ); ?>" width="600" height="750" loading="lazy" decoding="async"></div>
+					<div class="vpdl-team-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
+						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="32" cy="22" r="10"></circle>
+							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+						</svg>
+					</div>
 					<div class="vpdl-team-meta">
 						<span>01</span>
 						<div>
-							<h3 class="vpdl-team-name"><?php esc_html_e( 'ENGR. MIR SALAUDDIN', 'vpdl-theme' ); ?></h3>
-							<p class="vpdl-team-role"><?php esc_html_e( 'Founder & Principal Consultant (25+ Yrs Exp)', 'vpdl-theme' ); ?></p>
+							<h3 class="vpdl-team-name"><?php esc_html_e( 'PRINCIPAL CONSULTANT', 'vpdl-theme' ); ?></h3>
+							<p class="vpdl-team-role"><?php esc_html_e( 'Structural Engineering Leadership (25+ Yrs Exp)', 'vpdl-theme' ); ?></p>
 						</div>
 					</div>
 				</div>
+
 				<div class="vpdl-team-card">
-					<div class="vpdl-team-photo"><img src="https://images.unsplash.com/photo-1744301062835-b5b8fd23251b?auto=format&fit=crop&w=1000&q=86" alt="<?php esc_attr_e( 'Kaniz Fatema', 'vpdl-theme' ); ?>" width="600" height="750" loading="lazy" decoding="async"></div>
+					<div class="vpdl-team-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
+						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="32" cy="22" r="10"></circle>
+							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+						</svg>
+					</div>
 					<div class="vpdl-team-meta">
 						<span>02</span>
 						<div>
-							<h3 class="vpdl-team-name"><?php esc_html_e( 'KANIZ FATEMA', 'vpdl-theme' ); ?></h3>
-							<p class="vpdl-team-role"><?php esc_html_e( 'Director (HR & Operations Leadership)', 'vpdl-theme' ); ?></p>
+							<h3 class="vpdl-team-name"><?php esc_html_e( 'OPERATIONS DIRECTOR', 'vpdl-theme' ); ?></h3>
+							<p class="vpdl-team-role"><?php esc_html_e( 'HR & Operations Leadership', 'vpdl-theme' ); ?></p>
 						</div>
 					</div>
 				</div>
+
 				<div class="vpdl-team-card">
-					<div class="vpdl-team-photo"><img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1000&q=86" alt="<?php esc_attr_e( 'Nigran Islam Mizan', 'vpdl-theme' ); ?>" width="600" height="750" loading="lazy" decoding="async"></div>
+					<div class="vpdl-team-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
+						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="32" cy="22" r="10"></circle>
+							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+						</svg>
+					</div>
 					<div class="vpdl-team-meta">
 						<span>03</span>
 						<div>
-							<h3 class="vpdl-team-name"><?php esc_html_e( 'NIGRAN ISLAM MIZAN', 'vpdl-theme' ); ?></h3>
-							<p class="vpdl-team-role"><?php esc_html_e( 'Director & IT Manager (Systems & BIM Tech)', 'vpdl-theme' ); ?></p>
+							<h3 class="vpdl-team-name"><?php esc_html_e( 'IT & BIM DIRECTOR', 'vpdl-theme' ); ?></h3>
+							<p class="vpdl-team-role"><?php esc_html_e( 'Systems & BIM Technology', 'vpdl-theme' ); ?></p>
 						</div>
 					</div>
 				</div>
+
 				<div class="vpdl-team-card">
-					<div class="vpdl-team-photo"><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80" alt="<?php esc_attr_e( 'Technical Delivery Team', 'vpdl-theme' ); ?>" width="600" height="750" loading="lazy" decoding="async"></div>
+					<div class="vpdl-team-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
+						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="24" cy="24" r="8"></circle>
+							<path d="M10 52c0-8 6-13 14-13s14 5 14 13"></path>
+							<circle cx="43" cy="26" r="7"></circle>
+							<path d="M36 42c2-2 5-3 8-3 7 0 12 4 12 11"></path>
+						</svg>
+					</div>
 					<div class="vpdl-team-meta">
 						<span>04</span>
 						<div>
@@ -486,9 +488,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	09. CLIENT TESTIMONIAL SLIDER
-	========================================================= -->
+	<!-- Testimonials section -->
 	<section class="vpdl-testimonial-zone" id="vpdl-testimonials">
 		<div class="vpdl-container">
 			<div class="vpdl-section-head" data-reveal>
@@ -508,7 +508,6 @@ get_header();
 			<div class="vpdl-testimonial-slider-wrap" data-reveal>
 				<div class="vpdl-testimonial-track-container">
 					<div class="vpdl-testimonial-track" id="vpdlTestimonialTrack">
-						<!-- Slide 1 -->
 						<div class="vpdl-testimonial-slide">
 							<div class="vpdl-testimonial-media">
 								<img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Bentry Road Residential Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
@@ -520,7 +519,7 @@ get_header();
 								</blockquote>
 								<div class="vpdl-client-foot">
 									<div>
-										<strong class="vpdl-client-name"><?php esc_html_e( 'David Jenkins', 'vpdl-theme' ); ?></strong>
+										<strong class="vpdl-client-name"><?php esc_html_e( 'Residential Client', 'vpdl-theme' ); ?></strong>
 										<span class="vpdl-client-project"><?php esc_html_e( 'Residential Extension Scheme · Bentry Road', 'vpdl-theme' ); ?></span>
 									</div>
 									<div class="vpdl-rating-stars" aria-label="<?php esc_attr_e( '5 out of 5 stars', 'vpdl-theme' ); ?>">★★★★★</div>
@@ -528,7 +527,6 @@ get_header();
 							</div>
 						</div>
 
-						<!-- Slide 2 -->
 						<div class="vpdl-testimonial-slide">
 							<div class="vpdl-testimonial-media">
 								<img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Commercial Fit-Out Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
@@ -540,7 +538,7 @@ get_header();
 								</blockquote>
 								<div class="vpdl-client-foot">
 									<div>
-										<strong class="vpdl-client-name"><?php esc_html_e( 'Elinor Hughes', 'vpdl-theme' ); ?></strong>
+										<strong class="vpdl-client-name"><?php esc_html_e( 'Commercial Client', 'vpdl-theme' ); ?></strong>
 										<span class="vpdl-client-project"><?php esc_html_e( 'Commercial Office Fit-Out · Hayes', 'vpdl-theme' ); ?></span>
 									</div>
 									<div class="vpdl-rating-stars" aria-label="<?php esc_attr_e( '5 out of 5 stars', 'vpdl-theme' ); ?>">★★★★★</div>
@@ -548,7 +546,6 @@ get_header();
 							</div>
 						</div>
 
-						<!-- Slide 3 -->
 						<div class="vpdl-testimonial-slide">
 							<div class="vpdl-testimonial-media">
 								<img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Property Investment Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
@@ -560,7 +557,7 @@ get_header();
 								</blockquote>
 								<div class="vpdl-client-foot">
 									<div>
-										<strong class="vpdl-client-name"><?php esc_html_e( 'Marcus Vance', 'vpdl-theme' ); ?></strong>
+										<strong class="vpdl-client-name"><?php esc_html_e( 'Investment Client', 'vpdl-theme' ); ?></strong>
 										<span class="vpdl-client-project"><?php esc_html_e( 'Buy-to-Let Investment Portfolio · South Wales', 'vpdl-theme' ); ?></span>
 									</div>
 									<div class="vpdl-rating-stars" aria-label="<?php esc_attr_e( '5 out of 5 stars', 'vpdl-theme' ); ?>">★★★★★</div>
@@ -585,9 +582,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	10. PRACTICE FAQ
-	========================================================= -->
+	<!-- FAQ section -->
 	<section class="vpdl-faq-zone" id="vpdl-faq">
 		<div class="vpdl-container">
 			<div class="vpdl-faq-grid" data-reveal>
@@ -621,7 +616,7 @@ get_header();
 							<i aria-hidden="true">+</i>
 						</button>
 						<div class="vpdl-faq-content" id="vpdl-faq3">
-							<p><?php esc_html_e( 'Our core UK operations cover Wales, Newport, Bristol, Northern England, and Greater London, alongside international engineering hubs in Dhaka (Bangladesh) and Johor (Malaysia).', 'vpdl-theme' ); ?></p>
+							<p><?php esc_html_e( 'Our core UK operations cover Wales, Newport, Bristol, Northern England, and Greater London. Registered in England.', 'vpdl-theme' ); ?></p>
 						</div>
 					</div>
 					<div class="vpdl-faq-unit">
@@ -638,9 +633,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	11. DIRECT PROJECT INTAKE FORM
-	========================================================= -->
+	<!-- Consultation intake form -->
 	<section class="vpdl-intake-zone" id="vpdl-consultation">
 		<div class="vpdl-container">
 			<div class="vpdl-intake-card" data-reveal>
@@ -653,8 +646,10 @@ get_header();
 					<div class="vpdl-direct-callout-box">
 						<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
 						<div>
-							<strong><?php esc_html_e( 'Prefer To Call Directly?', 'vpdl-theme' ); ?></strong>
-							<a href="<?php echo esc_url( $vpdl_phone_link ); ?>"><?php echo esc_html( $vpdl_phone_display ); ?></a>
+							<strong><?php esc_html_e( 'Prefer WhatsApp or Email?', 'vpdl-theme' ); ?></strong>
+							<a href="<?php echo esc_url( $vpdl_wa_link ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $vpdl_phone_display ); ?></a>
+							<br>
+							<a href="<?php echo esc_url( 'mailto:' . antispambot( $vpdl_email ) ); ?>"><?php echo esc_html( antispambot( $vpdl_email ) ); ?></a>
 						</div>
 					</div>
 				</div>
@@ -689,17 +684,17 @@ get_header();
 
 							<div>
 								<label class="vpdl-form-label" for="vpdlClientName"><?php esc_html_e( 'Full Name', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="text" id="vpdlClientName" name="client_name" required placeholder="<?php esc_attr_e( 'John Smith', 'vpdl-theme' ); ?>">
+								<input class="vpdl-form-control" type="text" id="vpdlClientName" name="client_name" required placeholder="<?php esc_attr_e( 'Your name', 'vpdl-theme' ); ?>">
 							</div>
 
 							<div>
 								<label class="vpdl-form-label" for="vpdlClientEmail"><?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="email" id="vpdlClientEmail" name="client_email" required placeholder="<?php esc_attr_e( 'john@example.com', 'vpdl-theme' ); ?>">
+								<input class="vpdl-form-control" type="email" id="vpdlClientEmail" name="client_email" required placeholder="<?php esc_attr_e( 'you@example.com', 'vpdl-theme' ); ?>">
 							</div>
 
 							<div>
-								<label class="vpdl-form-label" for="vpdlClientPhone"><?php esc_html_e( 'Phone Number', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="tel" id="vpdlClientPhone" name="client_phone" required placeholder="<?php esc_attr_e( '+44 3333 44 5807', 'vpdl-theme' ); ?>">
+								<label class="vpdl-form-label" for="vpdlClientPhone"><?php esc_html_e( 'WhatsApp / Phone', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
+								<input class="vpdl-form-control" type="tel" id="vpdlClientPhone" name="client_phone" required placeholder="<?php esc_attr_e( '+44 7806 990035', 'vpdl-theme' ); ?>">
 							</div>
 
 							<div>
@@ -731,10 +726,11 @@ get_header();
 
 							<div class="vpdl-form-group-full">
 								<label class="vpdl-form-label" for="vpdlProjectSummary"><?php esc_html_e( 'Project Brief & Key Requirements', 'vpdl-theme' ); ?></label>
-								<textarea class="vpdl-form-control" id="vpdlProjectSummary" name="project_summary" placeholder="<?php esc_attr_e( 'Outline your property address, current stage, timeline goals, or structural requirements...', 'vpdl-theme' ); ?>"></textarea>
+								<textarea class="vpdl-form-control" id="vpdlProjectSummary" name="project_summary" placeholder="<?php esc_attr_e( 'Outline your property type, current stage, timeline goals, or structural requirements...', 'vpdl-theme' ); ?>"></textarea>
 							</div>
 
 							<div class="vpdl-form-group-full">
+								<small style="display:block;margin-bottom:10px;color:#4b5563;"><?php esc_html_e( 'Note: VPDL does not charge VAT. Any VAT shown in estimates is for client budgeting purposes only.', 'vpdl-theme' ); ?></small>
 								<button type="submit" id="vpdlHomeConsultationBtn" class="vpdl-btn-brand-submit vpdl-w-100">
 									<span id="vpdlHomeBtnText"><?php esc_html_e( 'Submit Free Consultation Request', 'vpdl-theme' ); ?></span>
 									<i aria-hidden="true">↗</i>
@@ -750,25 +746,18 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	12. INTER-SECTION CTA BRIDGE
-	========================================================= -->
+	<!-- CTA bridge -->
 	<section class="vpdl-inter-section-cta-zone" id="vpdl-direct-appraisal">
 		<div class="vpdl-container">
 			<div class="vpdl-inter-cta-banner" data-reveal>
 				<div class="vpdl-inter-cta-copy">
 					<div class="vpdl-mono-tag vpdl-mb-8"><?php esc_html_e( 'Direct Practice Access', 'vpdl-theme' ); ?></div>
-					<h3><?php esc_html_e( 'PREFER AN IMMEDIATE TELEPHONE APPRAISAL?', 'vpdl-theme' ); ?></h3>
+					<h3><?php esc_html_e( 'PREFER AN IMMEDIATE WHATSAPP APPRAISAL?', 'vpdl-theme' ); ?></h3>
 					<p><?php esc_html_e( 'Speak directly with our chartered consultants to confirm planning thresholds, permitted development allowances, or structural bearing constraints before preparing documents.', 'vpdl-theme' ); ?></p>
 				</div>
 				<div class="vpdl-inter-cta-actions">
-					<a class="vpdl-btn-brand-submit" href="<?php echo esc_url( $vpdl_phone_link ); ?>">
-						<span>
-							<?php
-							/* translators: %s: telephone number */
-							printf( esc_html__( 'Call %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) );
-							?>
-						</span>
+					<a class="vpdl-btn-brand-submit" href="<?php echo esc_url( $vpdl_wa_link ); ?>" target="_blank" rel="noopener noreferrer">
+						<span><?php printf( esc_html__( 'WhatsApp %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) ); ?></span>
 						<i aria-hidden="true">↗</i>
 					</a>
 					<a class="vpdl-btn-ghost-dark" href="#vpdl-consultation">
@@ -780,13 +769,10 @@ get_header();
 		</div>
 	</section>
 
-	<!-- =========================================================
-	13. VIRTUAL SITE WALKTHROUGH & VIDEO CONSULTATION APPRAISAL
-	========================================================= -->
+	<!-- Video walkthrough form -->
 	<section class="vpdl-video-appraisal-zone" id="vpdl-video-consultation">
 		<div class="vpdl-container">
 			<div class="vpdl-video-appraisal-card" data-reveal>
-				<!-- Left Overview & Technical Video Guidelines -->
 				<div class="vpdl-video-appraisal-info">
 					<div>
 						<div class="vpdl-mono-tag vpdl-mono-tag-red-tint vpdl-mb-12"><?php esc_html_e( 'Virtual Feasibility Desk', 'vpdl-theme' ); ?></div>
@@ -794,7 +780,6 @@ get_header();
 						<p><?php esc_html_e( 'Cannot accommodate an immediate on-site visit? Film a quick 60–90 second smartphone video walkthrough of your property. Our structural engineers and planning consultants review your footage in advance of your scheduled video meeting.', 'vpdl-theme' ); ?></p>
 					</div>
 
-					<!-- Video Recording Tips -->
 					<div class="vpdl-video-guidance-box">
 						<h4 class="vpdl-video-guidance-title"><?php esc_html_e( 'Recommended Filming Protocol:', 'vpdl-theme' ); ?></h4>
 						<ul class="vpdl-video-guidance-list">
@@ -835,7 +820,6 @@ get_header();
 					</div>
 				</div>
 
-				<!-- Right: Video Upload & Meeting Preference Form -->
 				<div class="vpdl-video-appraisal-form-deck">
 					<form id="vpdlVideoAppraisalForm" method="POST" action="<?php echo esc_url( $vpdl_consult_url ); ?>" enctype="multipart/form-data" novalidate>
 						<?php wp_nonce_field( 'vpdl_video_appraisal_action', 'vpdl_video_appraisal_nonce' ); ?>
@@ -844,25 +828,24 @@ get_header();
 						<div class="vpdl-intake-form-grid">
 							<div>
 								<label class="vpdl-form-label" for="vpdlVideoClientName"><?php esc_html_e( 'Full Name', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="text" id="vpdlVideoClientName" name="video_client_name" required placeholder="<?php esc_attr_e( 'e.g. David Morrison', 'vpdl-theme' ); ?>">
+								<input class="vpdl-form-control" type="text" id="vpdlVideoClientName" name="video_client_name" required placeholder="<?php esc_attr_e( 'Your name', 'vpdl-theme' ); ?>">
 							</div>
 
 							<div>
 								<label class="vpdl-form-label" for="vpdlVideoClientEmail"><?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="email" id="vpdlVideoClientEmail" name="video_client_email" required placeholder="<?php esc_attr_e( 'david@example.com', 'vpdl-theme' ); ?>">
+								<input class="vpdl-form-control" type="email" id="vpdlVideoClientEmail" name="video_client_email" required placeholder="<?php esc_attr_e( 'you@example.com', 'vpdl-theme' ); ?>">
 							</div>
 
 							<div>
 								<label class="vpdl-form-label" for="vpdlVideoClientPhone"><?php esc_html_e( 'Telephone / WhatsApp', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="tel" id="vpdlVideoClientPhone" name="video_client_phone" required placeholder="<?php esc_attr_e( '+44 7911 123456', 'vpdl-theme' ); ?>">
+								<input class="vpdl-form-control" type="tel" id="vpdlVideoClientPhone" name="video_client_phone" required placeholder="<?php esc_attr_e( '+44 7806 990035', 'vpdl-theme' ); ?>">
 							</div>
 
 							<div>
 								<label class="vpdl-form-label" for="vpdlVideoSitePostcode"><?php esc_html_e( 'Property Postcode / City', 'vpdl-theme' ); ?></label>
-								<input class="vpdl-form-control" type="text" id="vpdlVideoSitePostcode" name="video_postcode" placeholder="<?php esc_attr_e( 'e.g. NP20 / BS1 / London E6', 'vpdl-theme' ); ?>">
+								<input class="vpdl-form-control" type="text" id="vpdlVideoSitePostcode" name="video_postcode" placeholder="<?php esc_attr_e( 'e.g. NP20 / BS1 / London', 'vpdl-theme' ); ?>">
 							</div>
 
-							<!-- Meeting Preference Platform -->
 							<fieldset class="vpdl-form-group-full">
 								<legend class="vpdl-form-label"><?php esc_html_e( 'Preferred Video Meeting Platform', 'vpdl-theme' ); ?></legend>
 								<div class="vpdl-pill-select-grid vpdl-pill-grid-3">
@@ -881,7 +864,6 @@ get_header();
 								</div>
 							</fieldset>
 
-							<!-- Option 1: File Dropzone (Up to 100MB MP4/MOV) -->
 							<div class="vpdl-form-group-full">
 								<label class="vpdl-form-label" for="vpdlSiteVideoFile"><?php esc_html_e( 'Option A: Upload Site Video File (MP4, MOV, WebM · Max 100MB)', 'vpdl-theme' ); ?></label>
 								<div class="vpdl-video-dropzone" id="vpdlVideoDropzone">
@@ -906,13 +888,11 @@ get_header();
 								</div>
 							</div>
 
-							<!-- Option 2: Cloud Video Link -->
 							<div class="vpdl-form-group-full">
 								<label class="vpdl-form-label" for="vpdlVideoCloudLink"><?php esc_html_e( 'Option B: Or Paste Cloud Video Link (Google Drive / Dropbox / Loom / iCloud)', 'vpdl-theme' ); ?></label>
 								<input class="vpdl-form-control" type="url" id="vpdlVideoCloudLink" name="video_cloud_link" placeholder="<?php esc_attr_e( 'https://drive.google.com/... or https://loom.com/share/...', 'vpdl-theme' ); ?>">
 							</div>
 
-							<!-- Notes -->
 							<div class="vpdl-form-group-full">
 								<label class="vpdl-form-label" for="vpdlVideoNotes"><?php esc_html_e( 'Specific Questions for the Meeting', 'vpdl-theme' ); ?></label>
 								<textarea class="vpdl-form-control vpdl-textarea-sm" id="vpdlVideoNotes" name="video_notes" rows="2" placeholder="<?php esc_attr_e( 'e.g. Can we remove the rear loadbearing wall without an intermediate column?', 'vpdl-theme' ); ?>"></textarea>

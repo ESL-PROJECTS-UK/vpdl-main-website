@@ -1,22 +1,13 @@
 <?php
-/**
- * Global Header Template: VPDL.
- *
- * Streamlined Clean Navigation:
- * - Dynamic WordPress Menus (Desktop & Mobile)
- * - Topbar with essential contact & hours
- * - Fixed scroll-pinned header engine
- *
- * @package VPDL_Theme
- */
+// Header template for VPDL.
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-$vpdl_phone_display = '+44 (0) 3333 44 5807';
-$vpdl_phone_link    = 'tel:+443333445807';
-$vpdl_email         = 'vpdl.uk@gmail.com';
+$vpdl_phone_display = '+44 7806 990035';
+$vpdl_phone_link    = 'https://wa.me/447806990035';
+$vpdl_email         = 'info@vpdl.co.uk';
 $vpdl_hours         = __( 'Mon–Fri · 08:30–17:30 GMT', 'vpdl-theme' );
 $vpdl_calc_url      = home_url( '/quote-calculator' );
 $vpdl_portal_url    = function_exists( 'vpdl_get_client_portal_url' ) ? vpdl_get_client_portal_url() : home_url( '/client-portal' );
@@ -38,15 +29,15 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 		<?php esc_html_e( 'Skip to content', 'vpdl-theme' ); ?>
 	</a>
 
-	<!-- MASTER FIXED HEADER -->
+	<!-- Fixed header -->
 	<div class="vpdl-site-header-master" id="vpdlSiteHeaderMaster">
 
-		<!-- TOPBAR -->
+		<!-- Topbar -->
 		<aside class="vpdl-topbar" aria-label="<?php esc_attr_e( 'Contact Information', 'vpdl-theme' ); ?>">
 			<div class="vpdl-container vpdl-topbar-wrapper">
 				<div class="vpdl-topbar-contact">
-					<a href="<?php echo esc_url( $vpdl_phone_link ); ?>">
-						<span><?php esc_html_e( 'DIRECT', 'vpdl-theme' ); ?></span> <?php echo esc_html( $vpdl_phone_display ); ?>
+					<a href="<?php echo esc_url( $vpdl_phone_link ); ?>" target="_blank" rel="noopener noreferrer">
+						<span><?php esc_html_e( 'WHATSAPP', 'vpdl-theme' ); ?></span> <?php echo esc_html( $vpdl_phone_display ); ?>
 					</a>
 					<a href="<?php echo esc_url( 'mailto:' . antispambot( $vpdl_email ) ); ?>">
 						<span><?php esc_html_e( 'EMAIL', 'vpdl-theme' ); ?></span> <?php echo esc_html( antispambot( $vpdl_email ) ); ?>
@@ -56,11 +47,11 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 			</div>
 		</aside>
 
-		<!-- NAVIGATION DOCK: DYNAMIC MENU -->
+		<!-- Main nav -->
 		<header class="vpdl-nav-dock">
 			<div class="vpdl-container">
 				<div class="vpdl-nav-dock-inner">
-					<!-- Logo acts as Home -->
+					<!-- Logo -->
 					<?php if ( has_custom_logo() ) : ?>
 						<div class="vpdl-brand-mark">
 							<?php the_custom_logo(); ?>
@@ -69,7 +60,7 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 						<a class="vpdl-brand-mark" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'VPDL Homepage', 'vpdl-theme' ); ?>">
 							<img
 								src="<?php echo esc_url( $vpdl_logo_fallback ); ?>"
-								alt="<?php esc_attr_e( 'VPDL - Volume Planning and Developments', 'vpdl-theme' ); ?>"
+								alt="<?php esc_attr_e( 'VPDL', 'vpdl-theme' ); ?>"
 								width="180"
 								height="54"
 								fetchpriority="high"
@@ -78,7 +69,7 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 						</a>
 					<?php endif; ?>
 
-					<!-- Dynamic Desktop Navigation -->
+					<!-- Desktop menu -->
 					<nav class="vpdl-nav-menu" aria-label="<?php esc_attr_e( 'Main Navigation', 'vpdl-theme' ); ?>">
 						<?php
 						wp_nav_menu(
@@ -93,7 +84,7 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 						?>
 					</nav>
 
-					<!-- Portal / Dashboard, 60-Second Calculator Action Button & Mobile Toggle -->
+					<!-- Buttons and mobile toggle -->
 					<div class="vpdl-header-actions">
 						<a class="vpdl-btn-ghost-dark" href="<?php echo esc_url( $vpdl_portal_url ); ?>">
 							<span><?php echo is_user_logged_in() ? esc_html__( 'Dashboard', 'vpdl-theme' ) : esc_html__( 'Client Login', 'vpdl-theme' ); ?></span>
@@ -125,7 +116,7 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 		</header>
 	</div>
 
-	<!-- MOBILE NAVIGATION DRAWER -->
+	<!-- Mobile menu drawer -->
 	<div class="vpdl-mobile-drawer" id="vpdlMobileDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="<?php esc_attr_e( 'Mobile Navigation', 'vpdl-theme' ); ?>">
 		<div class="vpdl-mobile-drawer-body">
 			<div class="vpdl-mobile-drawer-header">
@@ -147,7 +138,7 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 				<button type="button" class="vpdl-mobile-drawer-close" id="vpdlMobileMenuClose" aria-label="<?php esc_attr_e( 'Close menu', 'vpdl-theme' ); ?>">&times;</button>
 			</div>
 
-			<!-- Dynamic Mobile Navigation -->
+			<!-- Mobile menu -->
 			<nav class="vpdl-mobile-drawer-nav" aria-label="<?php esc_attr_e( 'Mobile Navigation Menu', 'vpdl-theme' ); ?>">
 				<?php
 				wp_nav_menu(
@@ -171,11 +162,8 @@ $vpdl_logo_fallback = get_template_directory_uri() . '/assets/img/logo.png';
 					<span class="vpdl-calc-pill-time"><?php esc_html_e( 'Free', 'vpdl-theme' ); ?></span>
 					<i aria-hidden="true">↗</i>
 				</a>
-				<a class="vpdl-mobile-drawer-phone" href="<?php echo esc_url( $vpdl_phone_link ); ?>">
-					<?php
-					/* translators: %s: telephone number */
-					printf( esc_html__( 'Direct: %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) );
-					?>
+				<a class="vpdl-mobile-drawer-phone" href="<?php echo esc_url( $vpdl_phone_link ); ?>" target="_blank" rel="noopener noreferrer">
+					<?php printf( esc_html__( 'WhatsApp: %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) ); ?>
 				</a>
 			</div>
 		</div>
