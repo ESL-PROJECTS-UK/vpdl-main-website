@@ -12,6 +12,7 @@ $vpdl_calc_url      = home_url( '/quote-calculator' );
 $vpdl_consult_url   = home_url( '/consultation' );
 $vpdl_case_url      = add_query_arg( array( 'id' => 'bentry-road' ), home_url( '/project-single' ) );
 $vpdl_site_req_url  = add_query_arg( array( 'subject' => 'Site Inspection Booking' ), home_url( '/contact' ) );
+$vpdl_img_base      = get_template_directory_uri() . '/assets/img/';
 
 get_header();
 ?>
@@ -55,7 +56,7 @@ get_header();
 
 					<div class="vpdl-hero-card">
 						<img
-							src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+							src="<?php echo esc_url( $vpdl_img_base . '22.jpg' ); ?>"
 							alt="<?php esc_attr_e( 'Bentry Road Residential Development - VPDL', 'vpdl-theme' ); ?>"
 							width="1200"
 							height="800"
@@ -109,10 +110,10 @@ get_header();
 			<div class="vpdl-about-grid" data-reveal>
 				<div class="vpdl-about-visual-cluster">
 					<div class="vpdl-about-img-large">
-						<img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80" alt="<?php esc_attr_e( 'VPDL Planning and Engineering Studio', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $vpdl_img_base . '11.jpg' ); ?>" alt="<?php esc_attr_e( 'VPDL Multi-Unit Conversion Design', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
 					</div>
 					<div class="vpdl-about-img-small">
-						<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Site Inspection and Engineering Verification', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $vpdl_img_base . '2.jpg' ); ?>" alt="<?php esc_attr_e( 'VPDL Dormer Roof and Brickwork Elevation', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 					</div>
 				</div>
 				<div class="vpdl-about-copy">
@@ -200,7 +201,7 @@ get_header();
 					</div>
 				</div>
 				<div class="vpdl-services-image-frame">
-					<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Commercial property development by VPDL', 'vpdl-theme' ); ?>" width="1000" height="800" loading="lazy" decoding="async">
+					<img src="<?php echo esc_url( $vpdl_img_base . '3.jpg' ); ?>" alt="<?php esc_attr_e( 'Aerial property context by VPDL', 'vpdl-theme' ); ?>" width="1000" height="800" loading="lazy" decoding="async">
 				</div>
 			</div>
 		</div>
@@ -227,7 +228,7 @@ get_header();
 			<div class="vpdl-field-equal-grid" data-reveal>
 				<article class="vpdl-field-box">
 					<div class="vpdl-field-box-img">
-						<img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80" alt="<?php esc_attr_e( 'Steel beam installation and padstone bearing inspection', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $vpdl_img_base . '1.jpg' ); ?>" alt="<?php esc_attr_e( 'Brickwork elevation and superstructure design', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
 						<span class="vpdl-field-box-badge"><?php esc_html_e( '01 / Superstructure', 'vpdl-theme' ); ?></span>
 					</div>
 					<div class="vpdl-field-box-body">
@@ -242,7 +243,7 @@ get_header();
 
 				<article class="vpdl-field-box">
 					<div class="vpdl-field-box-img">
-						<img src="https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=900&q=80" alt="<?php esc_attr_e( 'Substructure excavation and foundation ground bearing verification', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $vpdl_img_base . '4.jpg' ); ?>" alt="<?php esc_attr_e( 'Residential front elevation and site context', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
 						<span class="vpdl-field-box-badge"><?php esc_html_e( '02 / Substructure', 'vpdl-theme' ); ?></span>
 					</div>
 					<div class="vpdl-field-box-body">
@@ -257,7 +258,7 @@ get_header();
 
 				<article class="vpdl-field-box">
 					<div class="vpdl-field-box-img">
-						<img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=900&q=80" alt="<?php esc_attr_e( 'Site engineer reviewing architectural specifications with site contractor', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $vpdl_img_base . '5.jpg' ); ?>" alt="<?php esc_attr_e( 'Completed rear extension and patio works', 'vpdl-theme' ); ?>" width="900" height="600" loading="lazy" decoding="async">
 						<span class="vpdl-field-box-badge"><?php esc_html_e( '03 / Building Control', 'vpdl-theme' ); ?></span>
 					</div>
 					<div class="vpdl-field-box-body">
@@ -292,7 +293,7 @@ get_header();
 		<div class="vpdl-container">
 			<div class="vpdl-why-grid" data-reveal>
 				<div class="vpdl-why-image-card">
-					<img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'VPDL Multidisciplinary Design Planning', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
+					<img src="<?php echo esc_url( $vpdl_img_base . '6.jpg' ); ?>" alt="<?php esc_attr_e( 'VPDL Rear Extension Project', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 				</div>
 				<div class="vpdl-why-copy">
 					<div class="vpdl-mono-tag vpdl-mb-12"><?php esc_html_e( 'Why Choose VPDL', 'vpdl-theme' ); ?></div>
@@ -388,7 +389,7 @@ get_header();
 		<div class="vpdl-container">
 			<div class="vpdl-sector-duo" data-reveal>
 				<div class="vpdl-sector-frame">
-					<img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80" alt="<?php esc_attr_e( 'Residential sector development', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
+					<img src="<?php echo esc_url( $vpdl_img_base . '22.jpg' ); ?>" alt="<?php esc_attr_e( 'Residential sector development', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
 					<div class="vpdl-sector-frame-overlay">
 						<span class="vpdl-sector-kicker"><?php esc_html_e( '01 / RESIDENTIAL & BTL', 'vpdl-theme' ); ?></span>
 						<h3 class="vpdl-sector-title"><?php echo wp_kses( __( 'HOMES DESIGNED<br>AROUND REAL LIFE.', 'vpdl-theme' ), array( 'br' => array() ) ); ?></h3>
@@ -396,7 +397,7 @@ get_header();
 					</div>
 				</div>
 				<div class="vpdl-sector-frame">
-					<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80" alt="<?php esc_attr_e( 'Commercial and industrial property sector', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
+					<img src="<?php echo esc_url( $vpdl_img_base . '11.jpg' ); ?>" alt="<?php esc_attr_e( 'Commercial and industrial property sector', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
 					<div class="vpdl-sector-frame-overlay">
 						<span class="vpdl-sector-kicker"><?php esc_html_e( '02 / COMMERCIAL & LOGISTICS', 'vpdl-theme' ); ?></span>
 						<h3 class="vpdl-sector-title"><?php echo wp_kses( __( 'SPACES BUILT<br>FOR BUSINESS.', 'vpdl-theme' ), array( 'br' => array() ) ); ?></h3>
@@ -510,7 +511,7 @@ get_header();
 					<div class="vpdl-testimonial-track" id="vpdlTestimonialTrack">
 						<div class="vpdl-testimonial-slide">
 							<div class="vpdl-testimonial-media">
-								<img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Bentry Road Residential Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
+								<img src="<?php echo esc_url( $vpdl_img_base . '6.jpg' ); ?>" alt="<?php esc_attr_e( 'Bentry Road Residential Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 							</div>
 							<div class="vpdl-testimonial-copy">
 								<div class="vpdl-quote-icon" aria-hidden="true">“</div>
@@ -529,7 +530,7 @@ get_header();
 
 						<div class="vpdl-testimonial-slide">
 							<div class="vpdl-testimonial-media">
-								<img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Commercial Fit-Out Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
+								<img src="<?php echo esc_url( $vpdl_img_base . '11.jpg' ); ?>" alt="<?php esc_attr_e( 'Commercial Fit-Out Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 							</div>
 							<div class="vpdl-testimonial-copy">
 								<div class="vpdl-quote-icon" aria-hidden="true">“</div>
@@ -548,7 +549,7 @@ get_header();
 
 						<div class="vpdl-testimonial-slide">
 							<div class="vpdl-testimonial-media">
-								<img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1000&q=80" alt="<?php esc_attr_e( 'Property Investment Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
+								<img src="<?php echo esc_url( $vpdl_img_base . '4.jpg' ); ?>" alt="<?php esc_attr_e( 'Property Investment Client', 'vpdl-theme' ); ?>" width="1000" height="750" loading="lazy" decoding="async">
 							</div>
 							<div class="vpdl-testimonial-copy">
 								<div class="vpdl-quote-icon" aria-hidden="true">“</div>

@@ -7,6 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+$vpdl_img_base = get_template_directory_uri() . '/assets/img/';
+
 get_header();
 ?>
 
@@ -109,10 +111,10 @@ get_header();
 
 				<div class="vpdl-about-visual-cluster">
 					<div class="vpdl-about-img-large">
-						<img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80" alt="<?php esc_attr_e( 'VPDL Architectural & Engineering Studio', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $vpdl_img_base . '22.jpg' ); ?>" alt="<?php esc_attr_e( 'VPDL Residential Extension and Garden Integration', 'vpdl-theme' ); ?>" width="1200" height="800" loading="lazy" decoding="async">
 					</div>
 					<div class="vpdl-about-img-small">
-						<img src="https://images.unsplash.com/photo-1541888946425-d0fbb186c5f8?auto=format&fit=crop&w=600&q=80" alt="<?php esc_attr_e( 'Structural Engineering and Site Verification', 'vpdl-theme' ); ?>" width="600" height="400" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $vpdl_img_base . '1.jpg' ); ?>" alt="<?php esc_attr_e( 'VPDL Brickwork Elevation and Superstructure', 'vpdl-theme' ); ?>" width="600" height="400" loading="lazy" decoding="async">
 					</div>
 				</div>
 

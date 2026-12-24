@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $vpdl_single_project_base = home_url( '/project-single' );
 $vpdl_calc_url            = home_url( '/quote-calculator' );
 $vpdl_consult_url         = home_url( '/consultation' );
+$vpdl_img_base            = get_template_directory_uri() . '/assets/img/';
 
 // Fetch projects from Pulse API.
 $vpdl_remote_projects_data = array();
@@ -92,7 +93,7 @@ if ( empty( $projects_list ) ) {
 			'uplift'     => '+60% Footprint',
 			'discipline' => 'RIBA Stage 4 · Building Control Sign-Off',
 			'location'   => 'Bentry Road, UK',
-			'image_url'  => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+			'image_url'  => $vpdl_img_base . '22.jpg',
 			'image_alt'  => 'Bentry Road Residential Kitchen and Utility Extension',
 			'short_desc' => 'House extension drawings for planning and building control up to RIBA Stage 4. Kitchen enlarged from 500 sq ft to 800 sq ft, incorporating a utility room, linked living area, and redesigned garden access.',
 		),
@@ -104,7 +105,7 @@ if ( empty( $projects_list ) ) {
 			'uplift'     => '140+ Workstations',
 			'discipline' => 'Commercial Extension · Spatial Design',
 			'location'   => 'Hayes, UK',
-			'image_url'  => 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+			'image_url'  => $vpdl_img_base . '11.jpg',
 			'image_alt'  => 'Hayes Commercial Office Fit-Out and Spatial Design Extension',
 			'short_desc' => 'Comprehensive layout reconfiguration creating expansive office space, modern client waiting area, board meeting rooms, employee breakout facilities, and health-focused circulation pathways.',
 		),
@@ -116,7 +117,7 @@ if ( empty( $projects_list ) ) {
 			'uplift'     => '120k sq ft Clear Span',
 			'discipline' => 'Industrial Design · Logistics Layout',
 			'location'   => 'England, UK',
-			'image_url'  => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
+			'image_url'  => $vpdl_img_base . '1.jpg',
 			'image_alt'  => 'Multi-Use Industrial Warehouse Facility Design',
 			'short_desc' => 'Multi-use industrial/office warehouse design delivering high-capacity logistics space, integrated administration suites, meeting hubs, staff facilities, and functional vehicular circulation.',
 		),
@@ -128,7 +129,7 @@ if ( empty( $projects_list ) ) {
 			'uplift'     => '700 → 1,800 sqm',
 			'discipline' => 'Structural Design · Planning Stage',
 			'location'   => 'England, UK',
-			'image_url'  => 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+			'image_url'  => $vpdl_img_base . '2.jpg',
 			'image_alt'  => 'Vertical Residential Development and Engineering Design',
 			'short_desc' => 'Planning and structural engineering drawings for a major vertical residential extension, scaling total gross building area from 700 sqm up to 1,800 sqm with modern open-plan living and landscape integration.',
 		),
@@ -140,7 +141,7 @@ if ( empty( $projects_list ) ) {
 			'uplift'     => '12.4% Net Yield',
 			'discipline' => 'Acquisition · Turnkey Refurbishment',
 			'location'   => 'Newport & Bristol, UK',
-			'image_url'  => 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80',
+			'image_url'  => $vpdl_img_base . '4.jpg',
 			'image_alt'  => 'UK Welsh Property Investment Portfolio',
 			'short_desc' => 'End-to-end investment journey covering property acquisition, structural reconfiguration, building control certification, and full lettings onboarding across high-demand regional growth zones.',
 		),
@@ -152,7 +153,7 @@ if ( empty( $projects_list ) ) {
 			'uplift'     => 'Class MA 14 Units',
 			'discipline' => 'Class MA · Development Consulting',
 			'location'   => 'Northern England, UK',
-			'image_url'  => 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+			'image_url'  => $vpdl_img_base . '3.jpg',
 			'image_alt'  => 'Northern England Commercial Conversion',
 			'short_desc' => 'Development consulting, permitted development prior approval, structural beam engineering, and spatial optimization to repurpose an underutilised commercial asset into multi-unit residential accommodation.',
 		),
@@ -186,12 +187,12 @@ if ( ! empty( $vpdl_remote_projects_data['gallery'] ) && is_array( $vpdl_remote_
 }
 if ( empty( $gallery_list ) ) {
 	$gallery_list = array(
-		array( 'image_url' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85', 'tag' => 'Residential BIM', 'title' => 'Bentry Road Exterior Elevation', 'desc' => '3D Photorealistic Render & Structural Glazing Layout' ),
-		array( 'image_url' => 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1600&q=85', 'tag' => 'Structural Steel', 'title' => 'Eurocode 3 Structural Steel Rigour', 'desc' => 'Padstone Bearings & Moment Connections' ),
-		array( 'image_url' => 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=85', 'tag' => 'Commercial Fit-Out', 'title' => 'Commercial Office Spatial Reconfiguration', 'desc' => 'Hayes Boardroom & Acoustic Partitions' ),
-		array( 'image_url' => 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1600&q=85', 'tag' => 'Site Inspection', 'title' => 'Ground Bearing & Trench Audit', 'desc' => 'Approved Document A Pre-Pour Verification' ),
-		array( 'image_url' => 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1600&q=85', 'tag' => 'Drafting Pack', 'title' => 'BIM Modeling & Working Drawings', 'desc' => 'Full Building Control Statutory Package' ),
-		array( 'image_url' => 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=85', 'tag' => 'Class MA Conversion', 'title' => 'Commercial to Residential Repurposing', 'desc' => 'Northern England Multi-Unit Scheme' ),
+		array( 'image_url' => $vpdl_img_base . '22.jpg', 'tag' => 'Residential BIM', 'title' => 'Bentry Road Exterior Elevation', 'desc' => '3D Photorealistic Render & Structural Glazing Layout' ),
+		array( 'image_url' => $vpdl_img_base . '1.jpg', 'tag' => 'Brickwork & Structure', 'title' => 'Brick Elevation & Superstructure', 'desc' => 'Padstone Bearings & Structural Masonry Layout' ),
+		array( 'image_url' => $vpdl_img_base . '11.jpg', 'tag' => 'Commercial Conversion', 'title' => 'Multi-Unit Front Perspective', 'desc' => 'Glazed Canopy & Parking Integration' ),
+		array( 'image_url' => $vpdl_img_base . '5.jpg', 'tag' => 'Site Completion', 'title' => 'Rear Patio & Extension Works', 'desc' => 'Completed Exterior Envelope & Garden Access' ),
+		array( 'image_url' => $vpdl_img_base . '2.jpg', 'tag' => 'Roof Design', 'title' => 'Dormer Roof & Side Elevation', 'desc' => 'Full Building Control Statutory Package' ),
+		array( 'image_url' => $vpdl_img_base . '6.jpg', 'tag' => 'Existing Condition', 'title' => 'Pre-Existing Rear Elevation', 'desc' => 'Baseline Measured Site Survey' ),
 	);
 }
 
