@@ -172,7 +172,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- Leadership section (SVG avatars only, no personal names) -->
+	<!-- Leadership section -->
 	<section class="vpdl-leadership-section" id="vpdl-executive-leadership">
 		<div class="vpdl-container">
 			<div class="vpdl-leadership-header">
@@ -199,10 +199,15 @@ get_header();
 
 				<!-- Role 1 -->
 				<article class="vpdl-leader-card">
-					<div class="vpdl-leader-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
-						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<circle cx="32" cy="22" r="10"></circle>
-							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+					<div class="vpdl-leader-photo" style="display:flex;align-items:flex-end;justify-content:center;background:#ededed;min-height:240px;overflow:hidden;">
+						<svg viewBox="0 0 240 240" width="100%" height="240" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<path d="M22 240c6-38 30-56 70-62l28 18 28-18c40 6 64 24 70 62H22z" fill="#9ca3af"/>
+							<path d="M92 178l14 26 14-8-28-18zm56 0l-14 26-14-8 28-18z" fill="#b4b9c2"/>
+							<path d="M108 188h24l-12 24-12-24z" fill="#e5e7eb"/>
+							<rect x="96" y="142" width="48" height="44" rx="14" fill="#c4c8cf"/>
+							<path d="M78 106c-6 0-8 10-6 20 2 9 7 15 11 14l-5-34zm84 0c6 0 8 10 6 20-2 9-7 15-11 14l5-34z" fill="#c4c8cf"/>
+							<path d="M80 96c0-28 18-46 40-46s40 18 40 46c0 30-14 58-40 58s-40-28-40-58z" fill="#d1d5db"/>
+							<path d="M78 96c-2-28 14-50 44-50 28 0 42 18 40 46-3-16-8-24-22-24-10 0-20 4-36 2-12-1-20 6-26 26z" fill="#8b9099"/>
 						</svg>
 					</div>
 					<div class="vpdl-leader-info">
@@ -217,10 +222,14 @@ get_header();
 
 				<!-- Role 2 -->
 				<article class="vpdl-leader-card">
-					<div class="vpdl-leader-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
-						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<circle cx="32" cy="22" r="10"></circle>
-							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+					<div class="vpdl-leader-photo" style="display:flex;align-items:flex-end;justify-content:center;background:#ededed;min-height:240px;overflow:hidden;">
+						<svg viewBox="0 0 240 240" width="100%" height="240" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<path d="M28 240c6-36 30-54 68-60l24 22 24-22c38 6 62 24 68 60H28z" fill="#9ca3af"/>
+							<path d="M96 180l24 28 24-28-24 14-24-14z" fill="#e5e7eb"/>
+							<rect x="98" y="142" width="44" height="44" rx="14" fill="#c4c8cf"/>
+							<path d="M74 128c-2-36 8-76 46-76s48 40 46 76c-4 18-10 34-18 42h-56c-8-8-14-24-18-42z" fill="#8b9099"/>
+							<path d="M84 100c0-26 16-44 36-44s36 18 36 44c0 28-13 54-36 54s-36-26-36-54z" fill="#d1d5db"/>
+							<path d="M82 96c2-24 18-40 38-40 22 0 36 16 38 40-10-16-24-24-42-22-14 1-24 8-34 22z" fill="#8b9099"/>
 						</svg>
 					</div>
 					<div class="vpdl-leader-info">
@@ -235,10 +244,15 @@ get_header();
 
 				<!-- Role 3 -->
 				<article class="vpdl-leader-card">
-					<div class="vpdl-leader-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
-						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<circle cx="32" cy="22" r="10"></circle>
-							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+					<div class="vpdl-leader-photo" style="display:flex;align-items:flex-end;justify-content:center;background:#ededed;min-height:240px;overflow:hidden;">
+						<svg viewBox="0 0 240 240" width="100%" height="240" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<path d="M22 240c6-38 30-56 70-62l28 18 28-18c40 6 64 24 70 62H22z" fill="#9ca3af"/>
+							<path d="M92 178l14 26 14-8-28-18zm56 0l-14 26-14-8 28-18z" fill="#b4b9c2"/>
+							<path d="M108 188h24l-12 24-12-24z" fill="#e5e7eb"/>
+							<rect x="96" y="142" width="48" height="44" rx="14" fill="#c4c8cf"/>
+							<path d="M78 106c-6 0-8 10-6 20 2 9 7 15 11 14l-5-34zm84 0c6 0 8 10 6 20-2 9-7 15-11 14l5-34z" fill="#c4c8cf"/>
+							<path d="M80 96c0-28 18-46 40-46s40 18 40 46c0 30-14 58-40 58s-40-28-40-58z" fill="#d1d5db"/>
+							<path d="M78 92c2-26 18-46 44-46 24 0 40 18 40 44-6-12-16-20-34-20-16 0-34 4-50 22z" fill="#8b9099"/>
 						</svg>
 					</div>
 					<div class="vpdl-leader-info">
