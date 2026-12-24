@@ -1,21 +1,16 @@
 <?php
-/**
- * Template Name: Careers
- * Template Post Type: page
- *
- * Dynamic Careers & Practice Opportunities: VPDL (Pulse API + Local Fallback).
- *
- * @package VPDL_Theme
- */
+// Careers page template for VPDL.
+// Template Name: Careers
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
 $vpdl_apply_url = home_url( '/career-single' );
 $vpdl_careers   = array();
 
-// 1. Primary: Fetch from Pulse plugin REST API via existing bridge in functions.php.
+// Primary: Fetch from Pulse API.
 if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 	$remote = planning_vpdl_fetch_pulse_data(
 		'/pulse-data',
@@ -23,7 +18,7 @@ if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 			'resource' => 'careers',
 			'limit'    => 100,
 		),
-		300 // Cache for 5 minutes.
+		300
 	);
 
 	if ( ! is_wp_error( $remote ) && is_array( $remote ) ) {
@@ -35,7 +30,7 @@ if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 	}
 }
 
-// 2. Fallback: Existing theme helper if present.
+// Fallback: Theme helper.
 if ( empty( $vpdl_careers ) && function_exists( 'vpdl_get_all_careers' ) ) {
 	$local_helper = vpdl_get_all_careers();
 	if ( is_array( $local_helper ) && ! empty( $local_helper ) ) {
@@ -43,7 +38,7 @@ if ( empty( $vpdl_careers ) && function_exists( 'vpdl_get_all_careers' ) ) {
 	}
 }
 
-// 3. Fallback: Local option saved by views/website/page-careers.php.
+// Fallback: Local option.
 if ( empty( $vpdl_careers ) ) {
 	$local_opt = get_option( 'vpdl_web_careers_list', array() );
 	if ( is_array( $local_opt ) && ! empty( $local_opt ) ) {
@@ -86,14 +81,14 @@ foreach ( $vpdl_careers as $vpdl_job_item ) {
 		'employmentType'     => 'FULL_TIME',
 		'hiringOrganization' => array(
 			'@type'  => 'Organization',
-			'name'   => 'Volume Planning & Developments Ltd',
+			'name'   => 'VPDL',
 			'sameAs' => home_url( '/' ),
 		),
 		'jobLocation'        => array(
 			'@type'   => 'Place',
 			'address' => array(
 				'@type'           => 'PostalAddress',
-				'addressLocality' => (string) ( $vpdl_job_item['location'] ?? 'United Kingdom' ),
+				'addressLocality' => (string) ( $vpdl_job_item['location'] ?? 'England' ),
 				'addressCountry'  => 'GB',
 			),
 		),
@@ -123,14 +118,14 @@ $vpdl_careers_schema = array(
 get_header();
 ?>
 
-	<!-- Schema.org JSON-LD Structured Data: Breadcrumbs + Dynamic JobPosting Graph -->
+	<!-- Schema data -->
 	<script type="application/ld+json">
 	<?php echo wp_json_encode( $vpdl_careers_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
 	</script>
 
 	<main id="vpdl-primary" class="vpdl-careers-page-wrapper">
 
-		<!-- Top Light Backdrop: Brand Gradient Tint + Architectural Grid -->
+		<!-- Top backdrop and hero -->
 		<div class="vpdl-careers-top-backdrop">
 			<div class="vpdl-breadcrumb-section">
 				<div class="vpdl-container vpdl-breadcrumb-container">
@@ -159,13 +154,13 @@ get_header();
 						?>
 					</h1>
 					<p class="vpdl-careers-hero-lead">
-						<?php esc_html_e( 'Volume Planning and Developments Limited (VPDL) brings together chartered engineers, planning consultants, architectural designers, technicians, and project managers under one accountable roof. Operating across Wales, South West England (Newport/Bristol), Northern England, and international development hubs, we are expanding our multidisciplinary team to meet growing UK property and construction demands.', 'vpdl-theme' ); ?>
+						<?php esc_html_e( 'VPDL brings together engineers, planning consultants, architectural designers, technicians, and project managers under one roof. Registered in England and operating across Wales, South West England (Newport/Bristol), Northern England, and Greater London.', 'vpdl-theme' ); ?>
 					</p>
 				</div>
 			</section>
 		</div>
 
-		<!-- Why Work at VPDL Culture Matrix -->
+		<!-- Culture section -->
 		<section class="vpdl-container vpdl-careers-culture-section" id="vpdl-careers-culture">
 			<div class="vpdl-careers-culture-banner" data-reveal>
 				<div class="vpdl-culture-card">
@@ -183,8 +178,8 @@ get_header();
 						<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
 					</div>
 					<div>
-						<h3><?php esc_html_e( 'Regional Hubs & Global Scope', 'vpdl-theme' ); ?></h3>
-						<p><?php esc_html_e( 'Gain direct exposure to high-yield residential conversions, Class MA repurposing schemes, and cross-border commercial and industrial development schemes.', 'vpdl-theme' ); ?></p>
+						<h3><?php esc_html_e( 'Regional Hubs & Growth Scope', 'vpdl-theme' ); ?></h3>
+						<p><?php esc_html_e( 'Gain direct exposure to high-yield residential conversions, Class MA repurposing schemes, and commercial and industrial development projects.', 'vpdl-theme' ); ?></p>
 					</div>
 				</div>
 
@@ -194,13 +189,13 @@ get_header();
 					</div>
 					<div>
 						<h3><?php esc_html_e( 'BIM & Enterprise Cloud Platforms', 'vpdl-theme' ); ?></h3>
-						<p><?php esc_html_e( 'Design using advanced Building Information Modeling (BIM), laser point-cloud surveys, and secure cloud management systems guided by in-house IT leadership.', 'vpdl-theme' ); ?></p>
+						<p><?php esc_html_e( 'Design using advanced Building Information Modeling (BIM), laser point-cloud surveys, and secure cloud management systems.', 'vpdl-theme' ); ?></p>
 					</div>
 				</div>
 			</div>
 		</section>
 
-		<!-- Dynamic Open Positions List -->
+		<!-- Open positions list -->
 		<section class="vpdl-container vpdl-careers-positions-section" id="vpdl-open-positions">
 			<div class="vpdl-section-title-wrap vpdl-mb-30" data-reveal>
 				<h2 class="vpdl-careers-section-heading"><?php esc_html_e( 'EXPLORE OPEN POSITIONS', 'vpdl-theme' ); ?></h2>
@@ -211,7 +206,20 @@ get_header();
 				<?php if ( empty( $vpdl_careers ) ) : ?>
 					<article class="vpdl-position-card">
 						<h3><?php esc_html_e( 'No Open Positions Currently Listed', 'vpdl-theme' ); ?></h3>
-						<p class="vpdl-pos-desc"><?php esc_html_e( 'We are always pleased to hear from chartered structural engineers, town planners, and architectural designers. Send your CV directly to our practice desk.', 'vpdl-theme' ); ?></p>
+						<p class="vpdl-pos-desc">
+							<?php
+							echo wp_kses(
+								__( 'We are always pleased to hear from structural engineers, town planners, and architectural designers. Send your CV to <a href="mailto:info@vpdl.co.uk">info@vpdl.co.uk</a> or message us on WhatsApp at <a href="https://wa.me/447806990035" target="_blank" rel="noopener noreferrer">+44 7806 990035</a>.', 'vpdl-theme' ),
+								array(
+									'a' => array(
+										'href'   => array(),
+										'target' => array(),
+										'rel'    => array(),
+									),
+								)
+							);
+							?>
+						</p>
 					</article>
 				<?php else : ?>
 					<?php foreach ( $vpdl_careers as $vpdl_job ) : ?>

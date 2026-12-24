@@ -1,50 +1,46 @@
 <?php
-/**
- * Template Name: Quote Calculator
- * Template Post Type: page
- *
- * 60-Second Instant Fee & Quotation Calculator: VPDL (100% Dynamic + Repeater Sync + PDF Export).
- *
- * @package VPDL_Theme
- */
+// Quote Calculator page template for VPDL.
+// Template Name: Quote Calculator
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-// 1. Read optional preset query parameters from header/service links.
+// Optional preset query parameter.
 $preset_service = isset( $_GET['service'] ) ? sanitize_key( wp_unslash( $_GET['service'] ) ) : '';
 
-// Helper to fetch dynamic options saved from views/website/page-calculator.php.
+// Helper to fetch saved options.
 $vpdl_opt = static function ( $key, $default = '' ) {
 	$val = get_option( 'vpdl_web_' . $key, $default );
 	return ( '' === $val || false === $val ) ? $default : (string) $val;
 };
 
-// Dynamic Links & Contact.
-$vpdl_phone_display = $vpdl_opt( 'calc_phone_display', '+447806990035' );
-$vpdl_phone_link    = $vpdl_opt( 'calc_phone_link', 'tel:+447806990035' );
+// Contact and page links.
+$vpdl_phone_display = $vpdl_opt( 'calc_phone_display', '+44 7806 990035' );
+$vpdl_wa_link       = 'https://wa.me/447806990035';
+$vpdl_email         = 'info@vpdl.co.uk';
 $vpdl_consult_url   = $vpdl_opt( 'calc_consult_url', home_url( '/consultation' ) );
 $vpdl_resources_url = $vpdl_opt( 'calc_resources_url', home_url( '/resources' ) );
 $vpdl_projects_url  = $vpdl_opt( 'calc_projects_url', home_url( '/projects' ) );
 
-// Dynamic Hero Header.
-$hero_kicker = $vpdl_opt( 'calc_hero_kicker', 'Instant Tariff Assessment · 60-Second Turnaround' );
+// Hero text.
+$hero_kicker = $vpdl_opt( 'calc_hero_kicker', 'Instant Fee Assessment · 60-Second Turnaround' );
 $hero_title  = $vpdl_opt( 'calc_hero_title', 'INSTANT <span class="vpdl-highlight-brand">FEE ESTIMATOR.</span>' );
 $hero_lead   = $vpdl_opt( 'calc_hero_lead', 'Configure your development parameters across town planning, architectural BIM design, Eurocode structural calculations, and party wall surveying for a transparent, itemized estimate with budget VAT allowance breakdown.' );
 
-// Dynamic Highlight Stats Repeater.
+// Stats list.
 $stats_list = get_option( 'vpdl_web_calc_stats', array() );
 if ( ! is_array( $stats_list ) || empty( $stats_list ) ) {
 	$stats_list = array(
 		array( 'label' => '60 Seconds', 'sub' => 'Instant Live Estimate' ),
-		array( 'label' => '100% Fixed', 'sub' => 'Transparent Tariff Schedule' ),
+		array( 'label' => 'Fixed Fee', 'sub' => 'Transparent Guide Schedule' ),
 		array( 'label' => 'Zero Obligation', 'sub' => 'Free Preliminary Assessment' ),
 		array( 'label' => 'Save up to 25%', 'sub' => 'Integrated Multi-Stage Bundles' ),
 	);
 }
 
-// Dynamic Step Headings & Subtexts.
+// Step headings.
 $step1_badge   = $vpdl_opt( 'calc_step1_badge', 'Step 01' );
 $step1_title   = $vpdl_opt( 'calc_step1_title', 'Select Project Typology & Scale' );
 $step1_subtext = $vpdl_opt( 'calc_step1_subtext', 'Choose your primary development scope and adjust estimated internal floor area:' );
@@ -55,9 +51,9 @@ $step2_subtext = $vpdl_opt( 'calc_step2_subtext', 'Toggle the statutory and tech
 
 $step3_badge   = $vpdl_opt( 'calc_step3_badge', 'Step 03' );
 $step3_title   = $vpdl_opt( 'calc_step3_title', 'Lock Estimate & Direct Brief Transmission' );
-$step3_subtext = $vpdl_opt( 'calc_step3_subtext', 'Submit your calculated configuration directly to our principal engineering desk for preliminary verification:' );
+$step3_subtext = $vpdl_opt( 'calc_step3_subtext', 'Submit your calculated configuration directly to our engineering desk for preliminary verification:' );
 
-// Dynamic Project Typologies Repeater.
+// Project typologies.
 $typology_list = get_option( 'vpdl_web_calc_typologies', array() );
 if ( ! is_array( $typology_list ) || empty( $typology_list ) ) {
 	$typology_list = array(
@@ -68,7 +64,7 @@ if ( ! is_array( $typology_list ) || empty( $typology_list ) ) {
 	);
 }
 
-// Dynamic Slider, Currency & VAT Budget Settings.
+// Slider and currency settings.
 $currency       = $vpdl_opt( 'calc_currency', '£' );
 $vat_rate       = (float) $vpdl_opt( 'calc_vat_rate', '20' );
 $area_min       = (int) $vpdl_opt( 'calc_area_min', '15' );
@@ -79,7 +75,7 @@ $area_min_label = $vpdl_opt( 'calc_area_min_label', '(Single Kitchen/Side Pod)' 
 $area_mid_label = $vpdl_opt( 'calc_area_mid_label', '120 m² (Average Full Home)' );
 $area_max_label = $vpdl_opt( 'calc_area_max_label', '(Major Complex Scheme)' );
 
-// Dynamic Service Disciplines Repeater.
+// Service disciplines.
 $discipline_list = get_option( 'vpdl_web_calc_disciplines', array() );
 if ( ! is_array( $discipline_list ) || empty( $discipline_list ) ) {
 	$discipline_list = array(
@@ -103,7 +99,7 @@ if ( ! is_array( $discipline_list ) || empty( $discipline_list ) ) {
 			'slug'            => 'structural',
 			'title'           => 'Structural Calculations & Design',
 			'badge'           => 'Structural',
-			'desc'            => 'Chartered Eurocode 3 engineering calculation booklet, universal steel beams (RSJs), padstone bearings, moment connections, and Building Control packs.',
+			'desc'            => 'Eurocode 3 engineering calculation booklet, universal steel beams (RSJs), padstone bearings, moment connections, and Building Control packs.',
 			'fee'             => '975.00',
 			'default_checked' => 1,
 		),
@@ -126,7 +122,7 @@ if ( ! is_array( $discipline_list ) || empty( $discipline_list ) ) {
 	);
 }
 
-// Compute Initial Selected Scope, Services & Totals.
+// Initial totals.
 $first_typology_title = ! empty( $typology_list[0]['title'] ) ? (string) $typology_list[0]['title'] : 'Rear / Side Extension';
 $init_subtotal        = 0.0;
 $init_services        = array();
@@ -139,16 +135,16 @@ foreach ( $discipline_list as $ds ) {
 $init_vat   = round( $init_subtotal * ( $vat_rate / 100 ), 2 );
 $init_grand = round( $init_subtotal + $init_vat, 2 );
 
-// Dynamic Form Button, Summary Card & Bottom Guidance.
+// Summary and bottom guidance text.
 $submit_btn_text = $vpdl_opt( 'calc_submit_btn_text', 'Lock Estimate & Book Free Consultation' );
-$summary_kicker  = $vpdl_opt( 'calc_summary_kicker', 'Real-Time Tariff Breakdown' );
+$summary_kicker  = $vpdl_opt( 'calc_summary_kicker', 'Real-Time Fee Breakdown' );
 $summary_title   = $vpdl_opt( 'calc_summary_title', 'Fee Estimate' );
-$summary_note    = $vpdl_opt( 'calculator_note', 'We do not charge clients any separate VAT. The VAT allowance shown here is included strictly for client budgeting of the total estimated price.' );
-$guarantee_title = $vpdl_opt( 'calc_guarantee_title', 'Zero-Dispute Statutory Guarantee' );
-$guarantee_desc  = $vpdl_opt( 'calc_guarantee_desc', 'All Eurocode structural calculations and architectural drawings are warranted for local authority & Building Control compliance.' );
+$summary_note    = $vpdl_opt( 'calculator_note', 'VPDL does not charge VAT. Any VAT allowance shown here is included strictly for client budgeting of the total estimated price.' );
+$guarantee_title = $vpdl_opt( 'calc_guarantee_title', 'Statutory Compliance Focus' );
+$guarantee_desc  = $vpdl_opt( 'calc_guarantee_desc', 'Structural calculations and architectural drawings are prepared for local authority and Building Control compliance.' );
 $guidance_tag    = $vpdl_opt( 'calc_guidance_tag', 'Statutory Knowledge Base' );
 $guidance_title  = $vpdl_opt( 'calc_guidance_title', 'CONFUSED ABOUT PERMITTED DEVELOPMENT OR PARTY WALL NOTICES?' );
-$guidance_desc   = $vpdl_opt( 'calc_guidance_desc', 'Review our comprehensive guides covering Class MA commercial conversions, permitted extensions, staircase headroom limits, and mandatory neighbor notice lead times.' );
+$guidance_desc   = $vpdl_opt( 'calc_guidance_desc', 'Review our guides covering Class MA commercial conversions, permitted extensions, staircase headroom limits, and mandatory neighbor notice lead times.' );
 
 $vpdl_calc_schema = array(
 	'@context' => 'https://schema.org',
@@ -184,7 +180,7 @@ $vpdl_calc_schema = array(
 			),
 			'provider'            => array(
 				'@type' => 'ProfessionalService',
-				'name'  => 'Volume Planning & Developments Ltd',
+				'name'  => 'VPDL',
 				'url'   => home_url( '/' ),
 			),
 		),
@@ -194,12 +190,12 @@ $vpdl_calc_schema = array(
 get_header();
 ?>
 
-	<!-- Schema.org JSON-LD Structured Data: WebApplication + BreadcrumbList -->
+	<!-- Schema data -->
 	<script type="application/ld+json">
 	<?php echo wp_json_encode( $vpdl_calc_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
 	</script>
 
-	<!-- PDF Download Button Styles Only (Existing layout unchanged) -->
+	<!-- PDF button styles -->
 	<style>
 		.vpdl-pdf-export-wrap {
 			margin: 14px 0;
@@ -226,16 +222,13 @@ get_header();
 		}
 	</style>
 
-	<!-- =========================================================
-	     FEE CALCULATOR BODY CONTENT (DYNAMIC VPDL BRAND SYSTEM)
-	     ========================================================= -->
 	<main id="vpdl-primary" class="vpdl-calculator-page-wrapper" data-preset-service="<?php echo esc_attr( $preset_service ); ?>" data-currency="<?php echo esc_attr( $currency ); ?>" data-vat-rate="<?php echo esc_attr( (string) $vat_rate ); ?>">
 
-		<!-- Top Architectural Datum & Backdrop -->
+		<!-- Hero backdrop -->
 		<div class="vpdl-calculator-top-backdrop">
 			<div class="vpdl-blueprint-grid-overlay" aria-hidden="true"></div>
 
-			<!-- Centered Glassmorphic Breadcrumb Trail -->
+			<!-- Breadcrumb -->
 			<div class="vpdl-breadcrumb-section">
 				<div class="vpdl-container vpdl-breadcrumb-container">
 					<nav class="vpdl-breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
@@ -252,7 +245,7 @@ get_header();
 				</div>
 			</div>
 
-			<!-- Centered Hero Header -->
+			<!-- Hero header -->
 			<section class="vpdl-calculator-hero vpdl-centered-hero" id="vpdl-calculator-hero">
 				<div class="vpdl-container vpdl-hero-container" data-reveal>
 					<div class="vpdl-hero-kicker-pill">
@@ -264,7 +257,7 @@ get_header();
 					</h1>
 					<p class="vpdl-hero-lead"><?php echo esc_html( $hero_lead ); ?></p>
 
-					<!-- Dynamic Fast Benchmark Chips (Repeater) -->
+					<!-- Stats strip -->
 					<div class="vpdl-hero-stats-band">
 						<?php foreach ( $stats_list as $idx => $stat ) : ?>
 							<?php if ( $idx > 0 ) : ?>
@@ -280,14 +273,14 @@ get_header();
 			</section>
 		</div>
 
-		<!-- Calculator Main Layout Section -->
+		<!-- Calculator layout -->
 		<section class="vpdl-container vpdl-calculator-main-section" id="vpdl-calculator-main">
 			<div class="vpdl-calc-grid-layout" data-reveal>
 
-				<!-- Left Column: Interactive Configuration Matrix -->
+				<!-- Left column: controls -->
 				<div class="vpdl-calc-controls-card" id="vpdl-calc-controls">
 
-					<!-- STEP 1: TYPOLOGY -->
+					<!-- Step 1: Typology -->
 					<div class="vpdl-step-header">
 						<span class="vpdl-step-badge"><?php echo esc_html( $step1_badge ); ?></span>
 						<div>
@@ -327,7 +320,7 @@ get_header();
 						</div>
 					</fieldset>
 
-					<!-- SLIDER: GROSS INTERNAL AREA -->
+					<!-- Floor area slider -->
 					<div class="vpdl-calc-section-group vpdl-slider-group-box">
 						<div class="vpdl-range-header">
 							<div>
@@ -352,7 +345,7 @@ get_header();
 						</div>
 					</div>
 
-					<!-- STEP 2: PROFESSIONAL SERVICE DISCIPLINES -->
+					<!-- Step 2: Disciplines -->
 					<div class="vpdl-step-header vpdl-mt-42">
 						<span class="vpdl-step-badge vpdl-step-badge-purple"><?php echo esc_html( $step2_badge ); ?></span>
 						<div>
@@ -389,7 +382,7 @@ get_header();
 						<?php endforeach; ?>
 					</div>
 
-					<!-- STEP 3: DIRECT CONSULTATION HAND-OFF INTAKE -->
+					<!-- Step 3: Lead form -->
 					<div class="vpdl-step-header vpdl-mt-42">
 						<span class="vpdl-step-badge vpdl-step-badge-black"><?php echo esc_html( $step3_badge ); ?></span>
 						<div>
@@ -415,17 +408,17 @@ get_header();
 						<div class="vpdl-form-inputs-grid">
 							<div class="vpdl-form-field">
 								<label for="vpdlLeadName"><?php esc_html_e( 'Full Name', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input type="text" id="vpdlLeadName" name="client_name" required placeholder="<?php esc_attr_e( 'e.g. David Jenkins', 'vpdl-theme' ); ?>" class="vpdl-calc-input" autocomplete="name">
+								<input type="text" id="vpdlLeadName" name="client_name" required placeholder="<?php esc_attr_e( 'Your name', 'vpdl-theme' ); ?>" class="vpdl-calc-input" autocomplete="name">
 							</div>
 
 							<div class="vpdl-form-field">
 								<label for="vpdlLeadEmail"><?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input type="email" id="vpdlLeadEmail" name="client_email" required placeholder="<?php esc_attr_e( 'e.g. david@example.com', 'vpdl-theme' ); ?>" class="vpdl-calc-input" autocomplete="email">
+								<input type="email" id="vpdlLeadEmail" name="client_email" required placeholder="<?php esc_attr_e( 'you@example.com', 'vpdl-theme' ); ?>" class="vpdl-calc-input" autocomplete="email">
 							</div>
 
 							<div class="vpdl-form-field">
-								<label for="vpdlLeadPhone"><?php esc_html_e( 'Phone / Mobile', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input type="tel" id="vpdlLeadPhone" name="client_phone" required placeholder="<?php esc_attr_e( 'e.g. +44 7911 123456', 'vpdl-theme' ); ?>" class="vpdl-calc-input" autocomplete="tel">
+								<label for="vpdlLeadPhone"><?php esc_html_e( 'WhatsApp / Mobile', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
+								<input type="tel" id="vpdlLeadPhone" name="client_phone" required placeholder="<?php esc_attr_e( '+44 7806 990035', 'vpdl-theme' ); ?>" class="vpdl-calc-input" autocomplete="tel">
 							</div>
 
 							<div class="vpdl-form-field">
@@ -454,7 +447,7 @@ get_header();
 
 				</div>
 
-				<!-- Right Column: Real-Time Sticky Quotation Invoice -->
+				<!-- Right column: sticky summary -->
 				<aside class="vpdl-calc-summary-deck" id="vpdl-calc-summary">
 					<div class="vpdl-summary-sticky-card">
 
@@ -465,11 +458,11 @@ get_header();
 							</div>
 							<span class="vpdl-statutory-badge">
 								<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"></polyline></svg>
-								<?php esc_html_e( 'Fixed Tariff', 'vpdl-theme' ); ?>
+								<?php esc_html_e( 'Fixed Guide', 'vpdl-theme' ); ?>
 							</span>
 						</div>
 
-						<!-- Active Project Scope Banner -->
+						<!-- Selected scope -->
 						<div class="vpdl-selected-scheme-banner">
 							<div>
 								<span class="vpdl-scheme-title-label"><?php esc_html_e( 'Selected Typology', 'vpdl-theme' ); ?></span>
@@ -478,10 +471,10 @@ get_header();
 							<span class="vpdl-scheme-area-badge" id="vpdlDisplaySchemeArea"><?php echo esc_html( $area_default . ' m²' ); ?></span>
 						</div>
 
-						<!-- Dynamically populated breakdown lines -->
+						<!-- Breakdown list -->
 						<div class="vpdl-summary-breakdown-list" id="vpdlSummaryList"></div>
 
-						<!-- Totals Matrix -->
+						<!-- Totals -->
 						<div class="vpdl-summary-math-deck">
 							<div class="vpdl-math-row">
 								<span><?php esc_html_e( 'Net Professional Fee', 'vpdl-theme' ); ?></span>
@@ -491,7 +484,6 @@ get_header();
 								<span>
 									<?php
 									printf(
-										/* translators: %s: VAT percentage */
 										esc_html__( 'VAT Budget Allowance (%s%%)', 'vpdl-theme' ),
 										esc_html( number_format( $vat_rate, 1 ) )
 									);
@@ -512,7 +504,7 @@ get_header();
 							<?php echo esc_html( $summary_note ); ?>
 						</p>
 
-						<!-- Download Estimate as PDF Button -->
+						<!-- Download PDF button -->
 						<div class="vpdl-pdf-export-wrap">
 							<button type="button" id="vpdlBtnDownloadPdf" class="vpdl-btn-calc-pdf">
 								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -537,14 +529,11 @@ get_header();
 							</div>
 						</div>
 
-						<!-- Fast Call Link -->
+						<!-- WhatsApp link -->
 						<div class="vpdl-summary-direct-contact">
 							<small><?php esc_html_e( 'Need to verify specific structural constraints?', 'vpdl-theme' ); ?></small>
-							<a href="<?php echo esc_url( $vpdl_phone_link ); ?>">
-								<?php
-								/* translators: %s: telephone number */
-								printf( esc_html__( 'Direct Desk: %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) );
-								?>
+							<a href="<?php echo esc_url( $vpdl_wa_link ); ?>" target="_blank" rel="noopener noreferrer">
+								<?php printf( esc_html__( 'WhatsApp: %s', 'vpdl-theme' ), esc_html( $vpdl_phone_display ) ); ?>
 							</a>
 						</div>
 
@@ -554,7 +543,7 @@ get_header();
 			</div>
 		</section>
 
-		<!-- Bottom Feasibility Guidance Ribbon -->
+		<!-- Bottom guidance ribbon -->
 		<section class="vpdl-container vpdl-calc-bottom-guidance-section" id="vpdl-calc-guidance">
 			<div class="vpdl-guidance-callout-card" data-reveal>
 				<div>
@@ -669,9 +658,7 @@ get_header();
 
 		updateCalc();
 
-		// =========================================================
-		// EXPORT ALL CALCULATOR DATA AS A CLEAN A4 PDF QUOTATION
-		// =========================================================
+		// Export PDF quotation.
 		var pdfBtn = document.getElementById('vpdlBtnDownloadPdf');
 		if (pdfBtn) {
 			pdfBtn.addEventListener('click', function() {
@@ -722,6 +709,7 @@ get_header();
 
 				var summaryNote = <?php echo wp_json_encode( $summary_note ); ?>;
 				var deskPhone   = <?php echo wp_json_encode( $vpdl_phone_display ); ?>;
+				var deskEmail   = <?php echo wp_json_encode( $vpdl_email ); ?>;
 
 				var docHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
 					'<title>' + esc(refCode) + ' - VPDL Fee Estimate</title>' +
@@ -751,7 +739,7 @@ get_header();
 						'.pdf-footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #64748B; display: flex; justify-content: space-between; }' +
 					'</style></head><body>' +
 					'<div class="pdf-header">' +
-						'<div><h1 class="brand-title">VOLUME PLANNING &amp; DEVELOPMENTS LTD</h1><div class="brand-sub">Town Planning · Architecture &amp; BIM · Structural Engineering · Party Wall Surveying</div></div>' +
+						'<div><h1 class="brand-title">VPDL</h1><div class="brand-sub">Registered in England · Town Planning · Architecture &amp; BIM · Structural Engineering · Party Wall Surveying</div></div>' +
 						'<div class="ref-block"><strong>' + esc(refCode) + '</strong><span>Date: ' + esc(todayStr) + '</span></div>' +
 					'</div>' +
 					'<div class="meta-grid">' +
@@ -774,7 +762,7 @@ get_header();
 					'</div>' +
 					(clientNotes ? '<div class="notes-box"><strong>Client Project Constraints / Notes:</strong><br>' + esc(clientNotes) + '</div>' : '') +
 					'<div class="notes-box">' + esc(summaryNote) + '</div>' +
-					'<div class="pdf-footer"><span>Direct Engineering Desk: ' + esc(deskPhone) + '</span><span>Indicative Quotation · Generated via VPDL Fee Estimator</span></div>' +
+					'<div class="pdf-footer"><span>WhatsApp: ' + esc(deskPhone) + ' · Email: ' + esc(deskEmail) + '</span><span>Indicative Quotation · Generated via VPDL Fee Estimator</span></div>' +
 					'</body></html>';
 
 				printWin.document.open();

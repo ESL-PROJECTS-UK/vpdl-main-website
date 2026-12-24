@@ -1,43 +1,29 @@
 <?php
-/**
- * Template Name: Contact
- * Template Post Type: page
- *
- * Contact Page Template: VPDL.
- *
- * @package VPDL_Theme
- */
+// Contact page template for VPDL.
+// Template Name: Contact
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-$vpdl_phone_display   = '+44 (0) 3333 44 5807';
-$vpdl_phone_link      = 'tel:+443333445807';
-$vpdl_email           = 'vpdl.uk@gmail.com';
+$vpdl_phone_display   = '+44 7806 990035';
+$vpdl_wa_link         = 'https://wa.me/447806990035';
+$vpdl_email           = 'info@vpdl.co.uk';
 $vpdl_contact_url     = home_url( '/contact' );
-$vpdl_map_embed_url   = 'https://maps.google.com/maps?q=182-184+High+Street+North,+East+Ham,+London+E6+2JA&t=&z=15&ie=UTF8&iwloc=&output=embed';
-$vpdl_map_dir_url     = 'https://www.google.com/maps/dir/?api=1&destination=182-184+High+Street+North+London+E6+2JA';
 $vpdl_prefill_subject = isset( $_GET['subject'] ) ? sanitize_text_field( wp_unslash( $_GET['subject'] ) ) : '';
 
 $vpdl_contact_schema = array(
 	'@context'                  => 'https://schema.org',
 	'@type'                     => 'ProfessionalService',
-	'name'                      => 'Volume Planning and Developments Limited',
+	'name'                      => 'VPDL',
 	'url'                       => home_url( '/' ),
-	'telephone'                 => '+44 3333 445 807',
+	'telephone'                 => '+44 7806 990035',
 	'email'                     => $vpdl_email,
-	'address'                   => array(
-		'@type'           => 'PostalAddress',
-		'streetAddress'   => 'ESL Office 256B, 182-184 High Street North',
-		'addressLocality' => 'London',
-		'postalCode'      => 'E6 2JA',
-		'addressCountry'  => 'GB',
-	),
 	'openingHoursSpecification' => array(
 		'@type'     => 'OpeningHoursSpecification',
 		'dayOfWeek' => array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday' ),
-		'opens'     => '08:33',
+		'opens'     => '08:30',
 		'closes'    => '17:30',
 	),
 	'areaServed'                => array( 'London', 'Newport', 'Bristol', 'South Wales', 'Northern England' ),
@@ -46,19 +32,17 @@ $vpdl_contact_schema = array(
 get_header();
 ?>
 
-	<!-- Schema.org JSON-LD Structured Data: Local / Professional Service -->
+	<!-- Schema data -->
 	<script type="application/ld+json">
 	<?php echo wp_json_encode( $vpdl_contact_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
 	</script>
 
-	<!-- =========================================================
-	     CONTACT PAGE BODY CONTENT (ALIGNED WITH OFFICIAL VPDL PALETTE)
-	     ========================================================= -->
+	<!-- Contact page -->
 	<main id="vpdl-primary" class="vpdl-contact-page-wrapper">
 
-		<!-- Top Light Backdrop: Brand Gradient Tint + Architectural Grid -->
+		<!-- Top backdrop and hero -->
 		<div class="vpdl-contact-top-backdrop">
-			<!-- Centered Glassmorphic Breadcrumb Trail -->
+			<!-- Breadcrumb -->
 			<div class="vpdl-breadcrumb-section">
 				<div class="vpdl-container vpdl-breadcrumb-container">
 					<nav class="vpdl-breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>">
@@ -75,31 +59,31 @@ get_header();
 				</div>
 			</div>
 
-			<!-- Centered Contact Hero Header -->
+			<!-- Hero header -->
 			<section class="vpdl-contact-hero vpdl-centered-hero" id="vpdl-contact-hero">
 				<div class="vpdl-container vpdl-hero-container" data-reveal>
 					<div class="vpdl-mono-tag"><?php esc_html_e( 'Client Direct Contact', 'vpdl-theme' ); ?></div>
 					<h1>
 						<?php
 						echo wp_kses(
-							__( 'CONNECT WITH <span class="vpdl-highlight-brand">OUR DIRECTORS.</span>', 'vpdl-theme' ),
+							__( 'CONNECT WITH <span class="vpdl-highlight-brand">OUR TEAM.</span>', 'vpdl-theme' ),
 							array( 'span' => array( 'class' => array() ) )
 						);
 						?>
 					</h1>
-					<p><?php esc_html_e( 'Whether you are initiating a planning submission, requiring structural engineering sign-off, exploring buy-to-let investments, or inquiring about our partner programme, our directors and consultants are available for confidential consultations.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Whether you are initiating a planning submission, requiring structural engineering sign-off, exploring buy-to-let investments, or inquiring about our partner programme, our consultants are available for confidential consultations.', 'vpdl-theme' ); ?></p>
 				</div>
 			</section>
 		</div>
 
-		<!-- Contact Main Layout -->
+		<!-- Contact main layout -->
 		<section class="vpdl-container vpdl-contact-main-section" id="vpdl-contact-main">
 			<div class="vpdl-contact-layout" data-reveal>
 
-				<!-- Direct Company Info Card (Schema.org Microdata) -->
+				<!-- Contact info card -->
 				<aside class="vpdl-contact-info-card" id="vpdl-contact-info-card" aria-label="<?php esc_attr_e( 'Company Contact Information', 'vpdl-theme' ); ?>" itemscope itemtype="https://schema.org/ProfessionalService">
-					<h3 itemprop="name"><?php esc_html_e( 'Volume Planning & Developments Ltd', 'vpdl-theme' ); ?></h3>
-					<p class="vpdl-practice-tagline"><?php esc_html_e( 'Chartered Planning, Structural Engineering, Architectural Design, Project Management & High-Yield Property Investment.', 'vpdl-theme' ); ?></p>
+					<h3 itemprop="name"><?php esc_html_e( 'VPDL', 'vpdl-theme' ); ?></h3>
+					<p class="vpdl-practice-tagline"><?php esc_html_e( 'Planning, Structural Engineering, Architectural Design, Project Management & Property Investment Consultancy.', 'vpdl-theme' ); ?></p>
 
 					<div class="vpdl-contact-detail-row">
 						<div class="vpdl-icon-bubble vpdl-bubble-red">
@@ -108,8 +92,8 @@ get_header();
 							</svg>
 						</div>
 						<div>
-							<strong><?php esc_html_e( 'Head Office & Inquiries', 'vpdl-theme' ); ?></strong>
-							<a href="<?php echo esc_url( $vpdl_phone_link ); ?>" itemprop="telephone"><?php echo esc_html( $vpdl_phone_display ); ?></a>
+							<strong><?php esc_html_e( 'WhatsApp Direct', 'vpdl-theme' ); ?></strong>
+							<a href="<?php echo esc_url( $vpdl_wa_link ); ?>" target="_blank" rel="noopener noreferrer" itemprop="telephone"><?php echo esc_html( $vpdl_phone_display ); ?></a>
 						</div>
 					</div>
 
@@ -121,13 +105,12 @@ get_header();
 							</svg>
 						</div>
 						<div>
-							<strong><?php esc_html_e( 'Executive Desk Email', 'vpdl-theme' ); ?></strong>
+							<strong><?php esc_html_e( 'Email Desk', 'vpdl-theme' ); ?></strong>
 							<a href="<?php echo esc_url( 'mailto:' . antispambot( $vpdl_email ) ); ?>" itemprop="email"><?php echo esc_html( antispambot( $vpdl_email ) ); ?></a>
 						</div>
 					</div>
 
-					<!-- UK Practice Location -->
-					<div class="vpdl-contact-detail-row" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+					<div class="vpdl-contact-detail-row">
 						<div class="vpdl-icon-bubble vpdl-bubble-blue">
 							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 								<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -135,16 +118,11 @@ get_header();
 							</svg>
 						</div>
 						<div>
-							<strong><?php esc_html_e( 'London Practice Location', 'vpdl-theme' ); ?></strong>
-							<span class="vpdl-address-text">
-								<span itemprop="streetAddress"><?php esc_html_e( 'ESL Office 256B, 182-184 High Street North', 'vpdl-theme' ); ?></span><br>
-								<span itemprop="addressLocality"><?php esc_html_e( 'London', 'vpdl-theme' ); ?></span>, <span itemprop="postalCode"><?php esc_html_e( 'E6 2JA', 'vpdl-theme' ); ?></span><br>
-								<span itemprop="addressCountry"><?php esc_html_e( 'United Kingdom', 'vpdl-theme' ); ?></span>
-							</span>
+							<strong><?php esc_html_e( 'Registration', 'vpdl-theme' ); ?></strong>
+							<span class="vpdl-address-text"><?php esc_html_e( 'Registered in England', 'vpdl-theme' ); ?></span>
 						</div>
 					</div>
 
-					<!-- Regional & International Hubs Row -->
 					<div class="vpdl-contact-detail-row">
 						<div class="vpdl-icon-bubble vpdl-bubble-purple">
 							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -154,17 +132,9 @@ get_header();
 							</svg>
 						</div>
 						<div>
-							<strong><?php esc_html_e( 'Regional Hubs & International Desk', 'vpdl-theme' ); ?></strong>
+							<strong><?php esc_html_e( 'Coverage Areas', 'vpdl-theme' ); ?></strong>
 							<span class="vpdl-hubs-text">
-								<?php
-								echo wp_kses(
-									__( '&bull; <strong>UK Hubs:</strong> Newport &middot; Bristol &middot; Northern England<br>&bull; <strong>Overseas / MENA Contact:</strong> Dhaka, Bangladesh (Engr. Mir Salauddin)', 'vpdl-theme' ),
-									array(
-										'strong' => array(),
-										'br'     => array(),
-									)
-								);
-								?>
+								<?php esc_html_e( 'London · Newport · Bristol · South Wales · Northern England', 'vpdl-theme' ); ?>
 							</span>
 						</div>
 					</div>
@@ -182,12 +152,12 @@ get_header();
 						</div>
 					</div>
 
-					<!-- Trust & Credentials Bar -->
+					<!-- Summary notes -->
 					<div class="vpdl-trust-bar">
 						<div>
 							<?php
 							echo wp_kses(
-								__( '<strong>Company No:</strong> 08456916 (England &amp; Wales)', 'vpdl-theme' ),
+								__( '<strong>Status:</strong> Registered in England', 'vpdl-theme' ),
 								array( 'strong' => array() )
 							);
 							?>
@@ -211,12 +181,12 @@ get_header();
 					</div>
 				</aside>
 
-				<!-- General Inquiry Form -->
+				<!-- Contact form -->
 				<div class="vpdl-contact-form-box" id="vpdl-contact-form-box">
 					<div class="vpdl-form-header">
 						<div>
 							<h2><?php esc_html_e( 'Send a Direct Message', 'vpdl-theme' ); ?></h2>
-							<p><?php esc_html_e( 'Direct escalation to practice leadership and chartered consultants.', 'vpdl-theme' ); ?></p>
+							<p><?php esc_html_e( 'Direct escalation to our consultancy team.', 'vpdl-theme' ); ?></p>
 						</div>
 					</div>
 
@@ -231,17 +201,17 @@ get_header();
 						<div class="vpdl-form-grid">
 							<div>
 								<label class="vpdl-form-label" for="vpdlContactName"><?php esc_html_e( 'Your Full Name', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="text" id="vpdlContactName" name="contactName" required placeholder="<?php esc_attr_e( 'e.g. David Morrison', 'vpdl-theme' ); ?>" autocomplete="name">
+								<input class="vpdl-form-control" type="text" id="vpdlContactName" name="contactName" required placeholder="<?php esc_attr_e( 'Your name', 'vpdl-theme' ); ?>" autocomplete="name">
 							</div>
 
 							<div>
-								<label class="vpdl-form-label" for="vpdlContactEmail"><?php esc_html_e( 'Corporate or Personal Email', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<input class="vpdl-form-control" type="email" id="vpdlContactEmail" name="contactEmail" required placeholder="<?php esc_attr_e( 'david@example.com', 'vpdl-theme' ); ?>" autocomplete="email">
+								<label class="vpdl-form-label" for="vpdlContactEmail"><?php esc_html_e( 'Email Address', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
+								<input class="vpdl-form-control" type="email" id="vpdlContactEmail" name="contactEmail" required placeholder="<?php esc_attr_e( 'you@example.com', 'vpdl-theme' ); ?>" autocomplete="email">
 							</div>
 
 							<div>
-								<label class="vpdl-form-label" for="vpdlContactPhone"><?php esc_html_e( 'Contact Telephone (Optional)', 'vpdl-theme' ); ?></label>
-								<input class="vpdl-form-control" type="tel" id="vpdlContactPhone" name="contactPhone" placeholder="<?php esc_attr_e( '+44 7911 123456', 'vpdl-theme' ); ?>" autocomplete="tel">
+								<label class="vpdl-form-label" for="vpdlContactPhone"><?php esc_html_e( 'WhatsApp / Phone (Optional)', 'vpdl-theme' ); ?></label>
+								<input class="vpdl-form-control" type="tel" id="vpdlContactPhone" name="contactPhone" placeholder="<?php esc_attr_e( '+44 7806 990035', 'vpdl-theme' ); ?>" autocomplete="tel">
 							</div>
 
 							<div>
@@ -268,16 +238,17 @@ get_header();
 									name="contactSubject"
 									required
 									value="<?php echo esc_attr( $vpdl_prefill_subject ); ?>"
-									placeholder="<?php esc_attr_e( 'e.g. Structural Calculations & Planning Submission - Bentry Road Scheme', 'vpdl-theme' ); ?>"
+									placeholder="<?php esc_attr_e( 'e.g. Structural Calculations & Planning Submission', 'vpdl-theme' ); ?>"
 								>
 							</div>
 
 							<div class="vpdl-form-group-full">
 								<label class="vpdl-form-label" for="vpdlContactMessage"><?php esc_html_e( 'Project Scope & Site Details', 'vpdl-theme' ); ?> <span class="vpdl-required-star">*</span></label>
-								<textarea class="vpdl-form-control" id="vpdlContactMessage" name="contactMessage" required placeholder="<?php esc_attr_e( 'Please outline property postcode/location, project scope (e.g. house extension, commercial conversion, warehouse, new build), current RIBA stage, or key timelines...', 'vpdl-theme' ); ?>"></textarea>
+								<textarea class="vpdl-form-control" id="vpdlContactMessage" name="contactMessage" required placeholder="<?php esc_attr_e( 'Please outline property postcode/location, project scope, current stage, or key timelines...', 'vpdl-theme' ); ?>"></textarea>
 							</div>
 
 							<div class="vpdl-form-group-full vpdl-submit-wrap">
+								<small style="display:block;margin-bottom:10px;color:#4b5563;"><?php esc_html_e( 'Note: VPDL does not charge VAT. Any VAT shown in estimates is for client budgeting purposes only.', 'vpdl-theme' ); ?></small>
 								<button type="submit" id="vpdlContactSubmitBtn" class="vpdl-btn-brand-submit">
 									<span><?php esc_html_e( 'Transmit Direct Inquiry', 'vpdl-theme' ); ?></span>
 									<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -291,42 +262,6 @@ get_header();
 					</form>
 				</div>
 
-			</div>
-		</section>
-
-		<!-- Interactive Google Map Section -->
-		<section class="vpdl-container vpdl-map-section" id="vpdl-map-section" data-reveal>
-			<div class="vpdl-map-card-wrapper">
-				<div class="vpdl-map-floating-tag">
-					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--vpdl-red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-						<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-						<circle cx="12" cy="10" r="3"></circle>
-					</svg>
-					<div>
-						<div class="vpdl-map-tag-title"><?php esc_html_e( 'Practice Office & Client Desk', 'vpdl-theme' ); ?></div>
-						<div class="vpdl-map-tag-address"><?php esc_html_e( '182-184 High Street North, London E6 2JA', 'vpdl-theme' ); ?></div>
-					</div>
-				</div>
-
-				<iframe
-					class="vpdl-contact-google-map"
-					title="<?php esc_attr_e( 'Volume Planning & Developments Ltd Practice Location', 'vpdl-theme' ); ?>"
-					src="<?php echo esc_url( $vpdl_map_embed_url ); ?>"
-					allowfullscreen=""
-					loading="lazy"
-					referrerpolicy="no-referrer-when-downgrade">
-				</iframe>
-
-				<div class="vpdl-map-footer-bar">
-					<span class="vpdl-map-footer-text"><?php esc_html_e( 'Serving London, Newport, Bristol, Northern England, and international development schemes.', 'vpdl-theme' ); ?></span>
-					<a href="<?php echo esc_url( $vpdl_map_dir_url ); ?>" target="_blank" rel="noopener noreferrer" class="vpdl-map-directions-link">
-						<?php esc_html_e( 'Get Directions', 'vpdl-theme' ); ?>
-						<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false">
-							<line x1="7" y1="17" x2="17" y2="7"></line>
-							<polyline points="7 7 17 7 17 17"></polyline>
-						</svg>
-					</a>
-				</div>
 			</div>
 		</section>
 	</main>

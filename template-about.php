@@ -1,29 +1,21 @@
 <?php
-/**
- * Template Name: About
- * Template Post Type: page
- *
- * Corporate Profile & Practice Governance.
- * Executive practice overview, leadership, chronology, and operational model for VPDL.
- *
- * @package VPDL_Theme
- */
+// About page template for VPDL.
+// Template Name: About
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
 get_header();
 ?>
 
-<!-- =========================================================
-     CORPORATE PROFILE / ABOUT US - VOLUME PLANNING & DEVELOPMENTS LTD
-     ========================================================= -->
+<!-- About page -->
 <main id="vpdl-primary" class="vpdl-about-page-wrapper">
 
-	<!-- Top Light Backdrop: Brand Gradient Tint + Architectural Grid -->
+	<!-- Top backdrop and hero -->
 	<div class="vpdl-about-top-backdrop">
-		<!-- Centered Glassmorphic Breadcrumb Trail -->
+		<!-- Breadcrumb -->
 		<div class="vpdl-breadcrumb-section">
 			<div class="vpdl-container vpdl-breadcrumb-container">
 				<nav class="vpdl-breadcrumb-glass" aria-label="<?php esc_attr_e( 'Breadcrumb', 'vpdl-theme' ); ?>" itemscope itemtype="https://schema.org/BreadcrumbList">
@@ -46,7 +38,7 @@ get_header();
 			</div>
 		</div>
 
-		<!-- Centered Executive Hero Section -->
+		<!-- Hero section -->
 		<section class="vpdl-about-hero vpdl-centered-hero" id="vpdl-about-hero">
 			<div class="vpdl-container vpdl-hero-container" data-reveal>
 				<h1>
@@ -61,17 +53,17 @@ get_header();
 					?>
 				</h1>
 				<p class="vpdl-about-hero-lead">
-					<?php esc_html_e( 'Volume Planning & Developments Ltd (VPDL) provides comprehensive project management, civil and structural engineering, planning design, and high-yield property investment consultancy across Wales, South West England (Newport/Bristol), Northern England, and international hubs.', 'vpdl-theme' ); ?>
+					<?php esc_html_e( 'VPDL provides comprehensive project management, civil and structural engineering, planning design, and property investment consultancy across Wales, South West England (Newport/Bristol), Northern England, and Greater London. Registered in England.', 'vpdl-theme' ); ?>
 				</p>
 			</div>
 		</section>
 	</div>
 
-	<!-- Institutional Philosophy Matrix -->
+	<!-- Philosophy cards -->
 	<section class="vpdl-container vpdl-about-philosophy-section" id="vpdl-philosophy">
 		<div class="vpdl-philosophy-grid" data-reveal>
 
-			<!-- Pillar 01 -->
+			<!-- Pillar 1 -->
 			<div class="vpdl-phil-card">
 				<div class="vpdl-phil-header">
 					<span class="vpdl-phil-code"><?php esc_html_e( '01 / PROJECT & PROPERTY MANAGEMENT', 'vpdl-theme' ); ?></span>
@@ -83,7 +75,7 @@ get_header();
 				<p><?php esc_html_e( 'Our integrated Property Management Team (IPM) and Project Management Consultancy (PMC) deliver comprehensive management solutions for commercial and residential developments from conception to completion.', 'vpdl-theme' ); ?></p>
 			</div>
 
-			<!-- Pillar 02 -->
+			<!-- Pillar 2 -->
 			<div class="vpdl-phil-card">
 				<div class="vpdl-phil-header">
 					<span class="vpdl-phil-code"><?php esc_html_e( '02 / DEVELOPMENT CONSULTING', 'vpdl-theme' ); ?></span>
@@ -95,7 +87,7 @@ get_header();
 				<p><?php esc_html_e( 'We provide implementable solutions to planning, architectural, and development challenges, helping clients and investors maximize asset values across sites, buildings, and conversion schemes.', 'vpdl-theme' ); ?></p>
 			</div>
 
-			<!-- Pillar 03 -->
+			<!-- Pillar 3 -->
 			<div class="vpdl-phil-card">
 				<div class="vpdl-phil-header">
 					<span class="vpdl-phil-code"><?php esc_html_e( '03 / STRUCTURAL & BUILDING CONSULTANCY', 'vpdl-theme' ); ?></span>
@@ -110,7 +102,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- Operational Model / Cluster -->
+	<!-- Methodology section -->
 	<section class="vpdl-about-zone vpdl-about-methodology-zone" id="vpdl-methodology">
 		<div class="vpdl-container">
 			<div class="vpdl-about-grid" data-reveal>
@@ -138,22 +130,20 @@ get_header();
 						?>
 					</h2>
 					<p class="vpdl-about-methodology-lead">
-						<?php esc_html_e( 'Our practice brings together designers, technicians, surveyors, and planning consultants under one roof. We eliminate delivery fragmentation by providing 360-degree coordination between structural engineers, contractors, insurers, and letting agents.', 'vpdl-theme' ); ?>
+						<?php esc_html_e( 'Our practice brings together designers, technicians, surveyors, and planning consultants under one roof. We reduce delivery fragmentation by providing 360-degree coordination between structural engineers, contractors, insurers, and letting agents.', 'vpdl-theme' ); ?>
 					</p>
 
 					<div class="vpdl-value-cards">
-						<!-- Value Point 1 -->
 						<div class="vpdl-value-card">
 							<div class="vpdl-value-icon-box vpdl-badge-red">
 								<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
 							</div>
 							<div>
-								<strong><?php esc_html_e( 'Regional Presence & Overseas Hubs', 'vpdl-theme' ); ?></strong>
-								<p><?php esc_html_e( 'Established operations across Newport, Bristol, Wales, and Northern England, combined with our Dhaka liaison office for international development projects.', 'vpdl-theme' ); ?></p>
+								<strong><?php esc_html_e( 'Regional Presence Across the UK', 'vpdl-theme' ); ?></strong>
+								<p><?php esc_html_e( 'Established operations across Newport, Bristol, Wales, Northern England, and Greater London.', 'vpdl-theme' ); ?></p>
 							</div>
 						</div>
 
-						<!-- Value Point 2 -->
 						<div class="vpdl-value-card">
 							<div class="vpdl-value-icon-box vpdl-badge-purple">
 								<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
@@ -164,7 +154,6 @@ get_header();
 							</div>
 						</div>
 
-						<!-- Value Point 3 -->
 						<div class="vpdl-value-card">
 							<div class="vpdl-value-icon-box vpdl-badge-blue">
 								<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -181,7 +170,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- Executive Leadership Section -->
+	<!-- Leadership section (SVG avatars only, no personal names) -->
 	<section class="vpdl-leadership-section" id="vpdl-executive-leadership">
 		<div class="vpdl-container">
 			<div class="vpdl-leadership-header">
@@ -200,68 +189,62 @@ get_header();
 					</h2>
 				</div>
 				<p class="vpdl-leadership-subtitle">
-					<?php esc_html_e( 'Our directors and lead consultants bring over 50 years of collective experience across civil and structural engineering, international development, and secure enterprise infrastructure.', 'vpdl-theme' ); ?>
+					<?php esc_html_e( 'Our directors and lead consultants bring over 50 years of collective experience across civil and structural engineering, operations management, and enterprise IT systems.', 'vpdl-theme' ); ?>
 				</p>
 			</div>
 
 			<div class="vpdl-leadership-grid" data-reveal>
 
-				<!-- Leader 01 -->
+				<!-- Role 1 -->
 				<article class="vpdl-leader-card">
-					<div class="vpdl-leader-photo">
-						<img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1000&q=86" alt="<?php esc_attr_e( 'Engr. Mir Salauddin - Founder & Principal Consultant', 'vpdl-theme' ); ?>" width="1000" height="1000" loading="lazy" decoding="async">
-						<div class="vpdl-leader-overlay">
-							<a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="vpdl-leader-social-btn" aria-label="<?php esc_attr_e( 'Connect with Mir Salauddin on LinkedIn', 'vpdl-theme' ); ?>">
-								<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28m1.39 9.74v-8.37H5.07v8.37h2.78z"></path></svg>
-							</a>
-						</div>
+					<div class="vpdl-leader-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
+						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="32" cy="22" r="10"></circle>
+							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+						</svg>
 					</div>
 					<div class="vpdl-leader-info">
 						<div class="vpdl-leader-head-meta">
 							<small><?php esc_html_e( 'Founder & Principal Consultant', 'vpdl-theme' ); ?></small>
 							<span class="vpdl-leader-creds"><?php esc_html_e( '25+ Yrs Experience', 'vpdl-theme' ); ?></span>
 						</div>
-						<h3><?php esc_html_e( 'Engr. Mir Salauddin', 'vpdl-theme' ); ?></h3>
-						<p><?php esc_html_e( 'Founder and active personnel across construction and infrastructure projects, managing major commercial and residential schemes from conception to completion.', 'vpdl-theme' ); ?></p>
+						<h3><?php esc_html_e( 'Principal Consultant', 'vpdl-theme' ); ?></h3>
+						<p><?php esc_html_e( 'Leads construction and infrastructure projects, overseeing major commercial and residential schemes from conception to completion.', 'vpdl-theme' ); ?></p>
 					</div>
 				</article>
 
-				<!-- Leader 02 -->
+				<!-- Role 2 -->
 				<article class="vpdl-leader-card">
-					<div class="vpdl-leader-photo">
-						<img src="https://images.unsplash.com/photo-1744301062835-b5b8fd23251b?auto=format&fit=crop&w=1000&q=86" alt="<?php esc_attr_e( 'Kaniz Fatema - Director', 'vpdl-theme' ); ?>" width="1000" height="1000" loading="lazy" decoding="async">
-						<div class="vpdl-leader-overlay">
-							<a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="vpdl-leader-social-btn" aria-label="<?php esc_attr_e( 'Connect with Kaniz Fatema on LinkedIn', 'vpdl-theme' ); ?>">
-								<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28m1.39 9.74v-8.37H5.07v8.37h2.78z"></path></svg>
-							</a>
-						</div>
+					<div class="vpdl-leader-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
+						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="32" cy="22" r="10"></circle>
+							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+						</svg>
 					</div>
 					<div class="vpdl-leader-info">
 						<div class="vpdl-leader-head-meta">
 							<small><?php esc_html_e( 'Director', 'vpdl-theme' ); ?></small>
 							<span class="vpdl-leader-creds"><?php esc_html_e( '10+ Yrs HR Leadership', 'vpdl-theme' ); ?></span>
 						</div>
-						<h3><?php esc_html_e( 'Kaniz Fatema', 'vpdl-theme' ); ?></h3>
+						<h3><?php esc_html_e( 'Operations Director', 'vpdl-theme' ); ?></h3>
 						<p><?php esc_html_e( 'Directs organizational governance, diversity & inclusion initiatives, policy compliance, employee relations, and strategic performance management.', 'vpdl-theme' ); ?></p>
 					</div>
 				</article>
 
-				<!-- Leader 03 -->
+				<!-- Role 3 -->
 				<article class="vpdl-leader-card">
-					<div class="vpdl-leader-photo">
-						<img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1000&q=86" alt="<?php esc_attr_e( 'Nigran Islam Mizan - Director & IT Manager', 'vpdl-theme' ); ?>" width="1000" height="1000" loading="lazy" decoding="async">
-						<div class="vpdl-leader-overlay">
-							<a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="vpdl-leader-social-btn" aria-label="<?php esc_attr_e( 'Connect with Nigran Islam Mizan on LinkedIn', 'vpdl-theme' ); ?>">
-								<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28m1.39 9.74v-8.37H5.07v8.37h2.78z"></path></svg>
-							</a>
-						</div>
+					<div class="vpdl-leader-photo" style="display:flex;align-items:center;justify-content:center;background:#f3f4f6;min-height:240px;">
+						<svg viewBox="0 0 64 64" width="96" height="96" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="32" cy="22" r="10"></circle>
+							<path d="M14 54c0-10 8-16 18-16s18 6 18 16"></path>
+						</svg>
 					</div>
 					<div class="vpdl-leader-info">
 						<div class="vpdl-leader-head-meta">
 							<small><?php esc_html_e( 'Director & IT Manager', 'vpdl-theme' ); ?></small>
 							<span class="vpdl-leader-creds"><?php esc_html_e( '15+ Yrs Tech Systems', 'vpdl-theme' ); ?></span>
 						</div>
-						<h3><?php esc_html_e( 'Nigran Islam Mizan', 'vpdl-theme' ); ?></h3>
+						<h3><?php esc_html_e( 'IT & BIM Director', 'vpdl-theme' ); ?></h3>
 						<p><?php esc_html_e( 'Certified System & Network Administrator directing business-relevant software integration, technical operations, and enterprise data security.', 'vpdl-theme' ); ?></p>
 					</div>
 				</article>
@@ -270,7 +253,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- Track Record / Milestone Progression -->
+	<!-- Timeline section -->
 	<section class="vpdl-timeline-section" id="vpdl-chronology">
 		<div class="vpdl-container">
 			<div class="vpdl-mono-tag vpdl-mb-12"><?php esc_html_e( 'Chronology', 'vpdl-theme' ); ?></div>
@@ -287,7 +270,6 @@ get_header();
 			</h2>
 
 			<div class="vpdl-timeline-grid" data-reveal>
-				<!-- Milestone 1 -->
 				<div class="vpdl-timeline-item">
 					<div class="vpdl-timeline-item-top">
 						<span class="vpdl-timeline-year">2013</span>
@@ -297,27 +279,24 @@ get_header();
 					<p><?php esc_html_e( 'VPDL commenced providing development services to UK property owners and commercial clients, covering structural design and building works.', 'vpdl-theme' ); ?></p>
 				</div>
 
-				<!-- Milestone 2 -->
 				<div class="vpdl-timeline-item">
 					<div class="vpdl-timeline-item-top">
 						<span class="vpdl-timeline-year">2018</span>
 						<span class="vpdl-timeline-tag vpdl-tag-purple"><?php esc_html_e( 'Regional Hubs', 'vpdl-theme' ); ?></span>
 					</div>
 					<h4><?php esc_html_e( 'Regional Expansion', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( 'Solidified operations across Newport, Bristol, and Northern England, expanding high-yield buy-to-let sourcing and structural surveying.', 'vpdl-theme' ); ?></p>
+					<p><?php esc_html_e( 'Expanded operations across Newport, Bristol, and Northern England, growing buy-to-let sourcing and structural surveying.', 'vpdl-theme' ); ?></p>
 				</div>
 
-				<!-- Milestone 3 -->
 				<div class="vpdl-timeline-item">
 					<div class="vpdl-timeline-item-top">
 						<span class="vpdl-timeline-year">2022</span>
 						<span class="vpdl-timeline-tag vpdl-tag-blue"><?php esc_html_e( 'Cross-Border', 'vpdl-theme' ); ?></span>
 					</div>
-					<h4><?php esc_html_e( 'International Portfolio', 'vpdl-theme' ); ?></h4>
-					<p><?php esc_html_e( 'Delivered major overseas designs including multi-use industrial warehouses in Johor, Malaysia, and vertical developments in Dhaka, Bangladesh.', 'vpdl-theme' ); ?></p>
+					<h4><?php esc_html_e( 'Commercial & Residential Growth', 'vpdl-theme' ); ?></h4>
+					<p><?php esc_html_e( 'Delivered major commercial, industrial, and residential design packages across multiple regions.', 'vpdl-theme' ); ?></p>
 				</div>
 
-				<!-- Milestone 4 -->
 				<div class="vpdl-timeline-item">
 					<div class="vpdl-timeline-item-top">
 						<span class="vpdl-timeline-year">2026</span>
@@ -330,7 +309,7 @@ get_header();
 		</div>
 	</section>
 
-	<!-- Governance & Practice Capabilities Bar -->
+	<!-- Governance bar -->
 	<section class="vpdl-container vpdl-about-governance-section" id="vpdl-governance">
 		<div class="vpdl-governance-bar" data-reveal>
 			<div class="vpdl-gov-item">
@@ -351,7 +330,7 @@ get_header();
 				<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--vpdl-blue)" stroke-width="2" aria-hidden="true" focusable="false"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
 				<div>
 					<strong><?php esc_html_e( 'Enterprise Cloud Infrastructure', 'vpdl-theme' ); ?></strong>
-					<span><?php esc_html_e( 'Secure cloud management systems ensuring complete client document integrity and project transparency.', 'vpdl-theme' ); ?></span>
+					<span><?php esc_html_e( 'Secure cloud management systems supporting client document integrity and project transparency.', 'vpdl-theme' ); ?></span>
 				</div>
 			</div>
 		</div>

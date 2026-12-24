@@ -1,22 +1,17 @@
 <?php
-/**
- * Template Name: Projects
- * Template Post Type: page
- *
- * Projects Portfolio & Visual Gallery: VPDL (100% Dynamic + Pulse API Sync).
- *
- * @package VPDL_Theme
- */
+// Projects page template for VPDL.
+// Template Name: Projects
+// Template Post Type: page
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
 $vpdl_single_project_base = home_url( '/project-single' );
 $vpdl_calc_url            = home_url( '/quote-calculator' );
 $vpdl_consult_url         = home_url( '/consultation' );
 
-// 1. Fetch remote Projects bundle from Pulse API (with caching).
+// Fetch projects from Pulse API.
 $vpdl_remote_projects_data = array();
 if ( function_exists( 'planning_vpdl_fetch_pulse_data' ) ) {
 	$remote = planning_vpdl_fetch_pulse_data(
@@ -49,16 +44,16 @@ $vpdl_proj_opt = static function ( $key, $default = '' ) use ( $vpdl_remote_proj
 	return $default;
 };
 
-// Dynamic Hero & Map Settings.
+// Hero and map settings.
 $hero_kicker           = $vpdl_proj_opt( 'hero_kicker', 'Multidisciplinary Project Delivery' );
 $hero_title            = $vpdl_proj_opt( 'hero_title', 'PROJECTS SHAPED <span class="vpdl-highlight-brand">WITH RIGOUR.</span>' );
-$hero_lead             = $vpdl_proj_opt( 'hero_lead', 'From complex residential alterations and high-density commercial conversions to industrial warehouses and high-yield property investment portfolios.' );
+$hero_lead             = $vpdl_proj_opt( 'hero_lead', 'From complex residential alterations and high-density commercial conversions to industrial warehouses and property investment portfolios.' );
 $vpdl_regional_map_url = $vpdl_proj_opt(
 	'map_embed_url',
 	'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d158858.4734005888!2d-3.0805569!3d51.5877429!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4871e44fefb4d7f5%3A0x6b9d62d2948bc8c4!2sNewport%2C%20UK!5e0!3m2!1sen!2suk!4v1710000000000!5m2!1sen!2suk'
 );
 
-// Dynamic Hero Stats Repeater.
+// Hero stats list.
 $stats_list = array();
 if ( ! empty( $vpdl_remote_projects_data['stats'] ) && is_array( $vpdl_remote_projects_data['stats'] ) ) {
 	$stats_list = $vpdl_remote_projects_data['stats'];
@@ -77,7 +72,7 @@ if ( empty( $stats_list ) ) {
 	);
 }
 
-// Dynamic Projects List.
+// Projects list.
 $projects_list = array();
 if ( ! empty( $vpdl_remote_projects_data['projects'] ) && is_array( $vpdl_remote_projects_data['projects'] ) ) {
 	$projects_list = array_values( $vpdl_remote_projects_data['projects'] );
@@ -114,27 +109,27 @@ if ( empty( $projects_list ) ) {
 			'short_desc' => 'Comprehensive layout reconfiguration creating expansive office space, modern client waiting area, board meeting rooms, employee breakout facilities, and health-focused circulation pathways.',
 		),
 		array(
-			'slug'       => 'johor-warehouse',
+			'slug'       => 'industrial-warehouse',
 			'title'      => 'Major Industrial Warehouse Complex',
 			'category'   => 'industrial',
 			'badge'      => 'Industrial & Logistics',
 			'uplift'     => '120k sq ft Clear Span',
 			'discipline' => 'Industrial Design · Logistics Layout',
-			'location'   => 'Johor, Malaysia',
+			'location'   => 'England, UK',
 			'image_url'  => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-			'image_alt'  => 'Johor Multi-Use Industrial Warehouse Facility Design',
+			'image_alt'  => 'Multi-Use Industrial Warehouse Facility Design',
 			'short_desc' => 'Multi-use industrial/office warehouse design delivering high-capacity logistics space, integrated administration suites, meeting hubs, staff facilities, and functional vehicular circulation.',
 		),
 		array(
-			'slug'       => 'dhaka-residential',
+			'slug'       => 'vertical-residential',
 			'title'      => 'Vertical Residential Development',
 			'category'   => 'residential',
 			'badge'      => 'Vertical Development',
 			'uplift'     => '700 → 1,800 sqm',
 			'discipline' => 'Structural Design · Planning Stage',
-			'location'   => 'Dhaka, Bangladesh',
+			'location'   => 'England, UK',
 			'image_url'  => 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
-			'image_alt'  => 'Dhaka Vertical Residential Development and Engineering Design',
+			'image_alt'  => 'Vertical Residential Development and Engineering Design',
 			'short_desc' => 'Planning and structural engineering drawings for a major vertical residential extension, scaling total gross building area from 700 sqm up to 1,800 sqm with modern open-plan living and landscape integration.',
 		),
 		array(
@@ -164,7 +159,7 @@ if ( empty( $projects_list ) ) {
 	);
 }
 
-// Count projects per category dynamically.
+// Count projects per category.
 $cat_counts = array(
 	'all'         => count( $projects_list ),
 	'residential' => 0,
@@ -179,7 +174,7 @@ foreach ( $projects_list as $p_item ) {
 	}
 }
 
-// Dynamic Visual Gallery Repeater.
+// Gallery list.
 $gallery_list = array();
 if ( ! empty( $vpdl_remote_projects_data['gallery'] ) && is_array( $vpdl_remote_projects_data['gallery'] ) ) {
 	$gallery_list = $vpdl_remote_projects_data['gallery'];
@@ -200,7 +195,7 @@ if ( empty( $gallery_list ) ) {
 	);
 }
 
-// Dynamic Regional Hubs Repeater.
+// Regional hubs list.
 $hubs_list = array();
 if ( ! empty( $vpdl_remote_projects_data['hubs'] ) && is_array( $vpdl_remote_projects_data['hubs'] ) ) {
 	$hubs_list = $vpdl_remote_projects_data['hubs'];
@@ -219,7 +214,7 @@ if ( empty( $hubs_list ) ) {
 	);
 }
 
-// Build dynamic Schema.org ItemList.
+// Build schema item list.
 $schema_items = array();
 $pos          = 1;
 foreach ( $projects_list as $p_row ) {
@@ -270,16 +265,14 @@ $vpdl_projects_schema = array(
 get_header();
 ?>
 
-	<!-- Schema.org JSON-LD Structured Data: CollectionPage + BreadcrumbList -->
+	<!-- Schema data -->
 	<script type="application/ld+json">
 	<?php echo wp_json_encode( $vpdl_projects_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); ?>
 	</script>
 
 	<main id="vpdl-primary" class="vpdl-projects-page-wrapper">
 
-		<!-- =========================================================
-		     1. ARCHITECTURAL HERO & METRIC STRIP
-		     ========================================================= -->
+		<!-- Hero and stats -->
 		<div class="vpdl-projects-top-backdrop">
 			<div class="vpdl-blueprint-grid-overlay" aria-hidden="true"></div>
 
@@ -325,9 +318,7 @@ get_header();
 			</section>
 		</div>
 
-		<!-- =========================================================
-		     02. PORTFOLIO SHOWCASE & INTERACTIVE FILTER DECK
-		     ========================================================= -->
+		<!-- Projects grid and filters -->
 		<section class="vpdl-container vpdl-projects-portfolio-section" id="vpdl-portfolio-section">
 
 			<div class="vpdl-filter-deck-wrapper" data-reveal>
@@ -356,7 +347,6 @@ get_header();
 				<div class="vpdl-filter-view-note"><?php esc_html_e( 'Showing verified case studies with engineering specifications', 'vpdl-theme' ); ?></div>
 			</div>
 
-			<!-- Dynamic Projects Grid -->
 			<div class="vpdl-projects-grid" id="vpdlProjectsGrid" data-reveal>
 				<?php foreach ( $projects_list as $p_idx => $prj ) : ?>
 					<?php
@@ -402,9 +392,7 @@ get_header();
 			</div>
 		</section>
 
-		<!-- =========================================================
-		     03. VISUAL GALLERY & LIGHTBOX ZOOM (Serves #vpdl-gallery link)
-		     ========================================================= -->
+		<!-- Visual gallery -->
 		<section class="vpdl-gallery-section" id="vpdl-gallery">
 			<div class="vpdl-container">
 
@@ -449,9 +437,7 @@ get_header();
 			</div>
 		</section>
 
-		<!-- =========================================================
-		     04. GOOGLE MAP & REGIONAL PROJECT MANAGEMENT HUB
-		     ========================================================= -->
+		<!-- Regional coverage map -->
 		<section class="vpdl-management-map-section" id="vpdl-management-map">
 			<div class="vpdl-container">
 
@@ -461,7 +447,7 @@ get_header();
 						<div>
 							<div class="vpdl-mono-tag vpdl-mono-tag-red-tint"><?php esc_html_e( 'Regional Delivery', 'vpdl-theme' ); ?></div>
 							<h2><?php esc_html_e( 'ON-SITE PROJECT MANAGEMENT & COVERAGE', 'vpdl-theme' ); ?></h2>
-							<p><?php esc_html_e( 'Our chartered engineers and project administrators oversee live schemes, coordinate with local Building Control officers, and audit critical structural bearings across our regional operational hubs.', 'vpdl-theme' ); ?></p>
+							<p><?php esc_html_e( 'Our engineers and project administrators oversee live schemes, coordinate with local Building Control officers, and audit critical structural bearings across our regional operational hubs.', 'vpdl-theme' ); ?></p>
 
 							<div class="vpdl-hub-list">
 								<?php foreach ( $hubs_list as $h_idx => $hb ) : ?>
@@ -493,7 +479,6 @@ get_header();
 						</div>
 					</div>
 
-					<!-- Embedded Map View Container -->
 					<div class="vpdl-management-map-frame">
 						<iframe
 							id="vpdlRegionalMapIframe"
@@ -507,13 +492,13 @@ get_header();
 					</div>
 				</div>
 
-				<!-- Bottom Feasibility Prompt Ribbon -->
+				<!-- Bottom CTA ribbon -->
 				<div class="vpdl-field-equal-footer vpdl-mt-45" data-reveal>
 					<div class="vpdl-field-equal-footer-left">
 						<span class="vpdl-start-badge"><?php esc_html_e( 'START', 'vpdl-theme' ); ?></span>
 						<div>
 							<strong class="vpdl-projects-footer-title"><?php esc_html_e( 'Have a Site Requiring Engineering or Management Oversight?', 'vpdl-theme' ); ?></strong>
-							<small class="vpdl-projects-footer-desc"><?php esc_html_e( 'Arrange a preliminary feasibility audit and structural review with our practice directors free of charge.', 'vpdl-theme' ); ?></small>
+							<small class="vpdl-projects-footer-desc"><?php esc_html_e( 'Arrange a preliminary feasibility audit and structural review with our team free of charge.', 'vpdl-theme' ); ?></small>
 						</div>
 					</div>
 					<a class="vpdl-btn-brand-submit" href="<?php echo esc_url( $vpdl_consult_url ); ?>">
@@ -525,9 +510,7 @@ get_header();
 			</div>
 		</section>
 
-		<!-- =========================================================
-		     05. FULL-SCREEN LIGHTBOX MODAL
-		     ========================================================= -->
+		<!-- Lightbox modal -->
 		<div class="vpdl-gallery-lightbox-modal" id="vpdlGalleryLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="<?php esc_attr_e( 'Visual Gallery Lightbox', 'vpdl-theme' ); ?>">
 			<div class="vpdl-gallery-lightbox-box">
 				<button type="button" class="vpdl-lightbox-close-btn" id="vpdlCloseGalleryLightboxBtn" aria-label="<?php esc_attr_e( 'Close image viewer', 'vpdl-theme' ); ?>">&times;</button>
